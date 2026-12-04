@@ -23,18 +23,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: Build static site
+      - name: Build static site into ./dist
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}
-        run: npm run build
+          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY || vars.TURNSTILE_SITE_KEY }}
+        run: |
+          npm run build
+          test -f dist/index.html
+          test -f dist/.nojekyll
+          test ! -e dist/SETUP.md
+          test ! -e dist/supabase
+          test ! -e dist/src
 
-      - name: Upload Pages artifact
+      - name: Upload Pages artifact (./dist only)
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
