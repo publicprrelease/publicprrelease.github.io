@@ -5,6 +5,9 @@
   var SB = root.PPRSupabase;
   var RATE_KEY = "ppr_submit_timestamps";
   var loadedAt = Date.now();
+  var currentStep = 1;
+  var turnstileToken = "";
+  var turnstileWidgetId = null;
 
   function getRecentSubmissions() {
     try {
@@ -28,13 +31,149 @@
     }
   }
 
-  function showStatus(kind, msg) {
+  function showGlobalStatus(kind, msg) {
     var box = document.getElementById("submit-status");
     if (!box) return;
     box.className = "alert " + (kind === "ok" ? "alert-ok" : kind === "warn" ? "alert-warn" : "alert-err");
     box.textContent = msg;
     box.hidden = false;
-    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function clearGlobalStatus() {
+    var box = document.getElementById("submit-status");
+    if (box) box.hidden = true;
+  }
+
+  function setFieldError(errId, msg) {
+    var el = document.getElementById(errId);
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.hidden = false;
+    } else {
+      el.textContent = "";
+      el.hidden = true;
+    }
+  }
+
+  function setStep(stepNum) {
+    currentStep = stepNum;
+    [1, 2, 3].forEach(function (n) {
+      var panel = document.getElementById("wizard-step-" + n);
+      var pill = document.getElementById("step-pill-" + n);
+      if (panel) panel.hidden = n !== stepNum;
+      if (pill) {
+        pill.classList.remove("is-active", "is-done");
+        if (n === stepNum) pill.classList.add("is-active");
+        else if (n < stepNum) pill.classList.add("is-done");
+      }
+    });
+    clearGlobalStatus();
+  }
+
+  function validateStep1() {
+    var ok = true;
+    var title = document.getElementById("field-title").value.trim();
+    var summary = document.getElementById("field-summary").value.trim();
+    var category = document.getElementById("field-category").value.trim();
+
+    if (title.length < 8 || title.length > 180) {
+      setFieldError("err-title", "Headline must be between 8 and 180 characters (60–110 recommended).");
+      ok = false;
+    } else {
+      setFieldError("err-title", "");
+    }
+
+    if (summary.length < 20 || summary.length > 450) {
+      setFieldError("err-summary", "Summary must be between 20 and 450 characters (150–300 recommended).");
+      ok = false;
+    } else {
+      setFieldError("err-summary", "");
+    }
+
+    if (S.CATEGORIES.indexOf(category) === -1) {
+      setFieldError("err-category", "Please choose a category.");
+      ok = false;
+    } else {
+      setFieldError("err-category", "");
+    }
+
+    return ok;
+  }
+
+  function validateStep2() {
+    var editor = document.getElementById("rte-body");
+    var plain = S.stripHtml(editor ? editor.innerHTML : "");
+    if (plain.length < 80) {
+      setFieldError("err-body", "Please write at least 80 characters in the release body.");
+      return false;
+    }
+    setFieldError("err-body", "");
+    return true;
+  }
+
+  function validateStep3() {
+    var ok = true;
+    var company = document.getElementById("field-company").value.trim();
+    var website = document.getElementById("field-website").value.trim();
+    var email = document.getElementById("field-contact-email").value.trim();
+
+    if (company.length < 2) {
+      setFieldError("err-company", "Please enter your company or organization name.");
+      ok = false;
+    } else {
+      setFieldError("err-company", "");
+    }
+
+    if (website && !S.isSafeHttpUrl(website)) {
+      setFieldError("err-website", "Website must start with https:// or http://");
+      ok = false;
+    } else {
+      setFieldError("err-website", "");
+    }
+
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      setFieldError("err-email", "Please enter a valid media contact email address.");
+      ok = false;
+    } else {
+      setFieldError("err-email", "");
+    }
+
+    var cfg = root.PPR_CONFIG || {};
+    if (cfg.TURNSTILE_SITE_KEY && !turnstileToken) {
+      setFieldError("err-turnstile", "Please complete the Cloudflare Turnstile check.");
+      ok = false;
+    } else {
+      setFieldError("err-turnstile", "");
+    }
+
+    return ok;
+  }
+
+  function initCounters() {
+    var titleEl = document.getElementById("field-title");
+    var titleCounter = document.getElementById("counter-title");
+    if (titleEl && titleCounter) {
+      var updateTitle = function () {
+        var len = titleEl.value.trim().length;
+        titleCounter.textContent = len + " chars (ideal 60–110)";
+        titleCounter.className = "char-counter" + (len >= 60 && len <= 110 ? " is-ideal" : len > 110 ? " is-warn" : "");
+      };
+      titleEl.addEventListener("input", updateTitle);
+      updateTitle();
+    }
+
+    var sumEl = document.getElementById("field-summary");
+    var sumCounter = document.getElementById("counter-summary");
+    if (sumEl && sumCounter) {
+      var updateSum = function () {
+        var len = sumEl.value.trim().length;
+        sumCounter.textContent = len + " chars (ideal 150–300)";
+        sumCounter.className = "char-counter" + (len >= 150 && len <= 300 ? " is-ideal" : len > 300 ? " is-warn" : "");
+      };
+      sumEl.addEventListener("input", updateSum);
+      updateSum();
+    }
   }
 
   function initRichTextEditor() {
@@ -60,16 +199,11 @@
       document.execCommand(cmd, false, val);
     });
 
-    // Clean pasted HTML to prevent messy inline styles
     editor.addEventListener("paste", function (e) {
       var html = e.clipboardData && e.clipboardData.getData("text/html");
-      var text = e.clipboardData && e.clipboardData.getData("text/plain");
       if (html) {
         e.preventDefault();
-        var cleaned = S.sanitizeRichHtml(html, { allowDofollow: false });
-        document.execCommand("insertHTML", false, cleaned);
-      } else if (text) {
-        // default plain text paste is fine
+        document.execCommand("insertHTML", false, S.sanitizeRichHtml(html, { allowDofollow: false }));
       }
     });
   }
@@ -81,79 +215,142 @@
 
     input.addEventListener("change", function () {
       preview.innerHTML = "";
+      setFieldError("err-image", "");
       var file = input.files && input.files[0];
       if (!file) return;
       if (file.size > 2 * 1024 * 1024) {
-        showStatus("err", "Image exceeds 2 MB limit. Please choose a smaller PNG, JPG, or WebP file.");
+        setFieldError("err-image", "Image exceeds 2 MB limit.");
         input.value = "";
         return;
       }
       var allowed = ["image/png", "image/jpeg", "image/webp", "image/gif"];
       if (allowed.indexOf(file.type) === -1) {
-        showStatus("err", "Unsupported image type. Allowed formats: PNG, JPG, WebP, GIF.");
+        setFieldError("err-image", "Allowed formats: PNG, JPG, WebP, GIF.");
         input.value = "";
         return;
       }
       var img = document.createElement("img");
       img.alt = "Selected press image preview";
       img.style.maxWidth = "260px";
-      img.style.marginTop = "0.5rem";
-      img.style.borderRadius = "4px";
-      img.style.border = "1px solid #dfdcd3";
+      img.style.marginTop = "0.6rem";
+      img.style.borderRadius = "6px";
+      img.style.border = "1px solid #e1e7ef";
       img.src = URL.createObjectURL(file);
       preview.appendChild(img);
     });
   }
 
+  function initTurnstile() {
+    var cfg = root.PPR_CONFIG || {};
+    var box = document.getElementById("turnstile-wrap");
+    var widgetEl = document.getElementById("cf-turnstile-widget");
+    if (!box || !widgetEl) return;
+
+    if (!cfg.TURNSTILE_SITE_KEY) {
+      box.hidden = true;
+      return;
+    }
+
+    box.hidden = false;
+    var tryRender = function () {
+      if (root.turnstile && typeof root.turnstile.render === "function") {
+        turnstileWidgetId = root.turnstile.render("#cf-turnstile-widget", {
+          sitekey: cfg.TURNSTILE_SITE_KEY,
+          callback: function (token) {
+            turnstileToken = token;
+            setFieldError("err-turnstile", "");
+          },
+          "expired-callback": function () {
+            turnstileToken = "";
+          }
+        });
+      } else {
+        setTimeout(tryRender, 200);
+      }
+    };
+
+    var script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.defer = true;
+    script.onload = tryRender;
+    document.head.appendChild(script);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    initCounters();
     initRichTextEditor();
     initImagePreview();
+    initTurnstile();
+    setStep(1);
 
     var form = document.getElementById("press-submit-form");
     if (!form) return;
 
     var cfg = SB.getConfig();
     var configNotice = document.getElementById("config-missing-notice");
-    if (configNotice && !cfg.configured) {
-      configNotice.hidden = false;
+    if (configNotice && !cfg.configured) configNotice.hidden = false;
+
+    var next1 = document.getElementById("next-step-1");
+    if (next1) next1.addEventListener("click", function () { if (validateStep1()) setStep(2); });
+
+    var prev2 = document.getElementById("prev-step-2");
+    if (prev2) prev2.addEventListener("click", function () { setStep(1); });
+
+    var next2 = document.getElementById("next-step-2");
+    if (next2) next2.addEventListener("click", function () { if (validateStep2()) setStep(3); });
+
+    var prev3 = document.getElementById("prev-step-3");
+    if (prev3) prev3.addEventListener("click", function () { setStep(2); });
+
+    var anotherBtn = document.getElementById("submit-another-btn");
+    if (anotherBtn) {
+      anotherBtn.addEventListener("click", function () {
+        document.getElementById("submit-success-screen").hidden = true;
+        document.getElementById("submit-wizard-wrap").hidden = false;
+        setStep(1);
+      });
     }
 
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
+      clearGlobalStatus();
 
-      var submitBtn = document.getElementById("submit-release-btn");
+      if (!validateStep1()) { setStep(1); return; }
+      if (!validateStep2()) { setStep(2); return; }
+      if (!validateStep3()) { setStep(3); return; }
+
       var hpField = document.getElementById("hp-fax");
       if (hpField && hpField.value.trim() !== "") {
-        // Honeypot tripped: silently mimic success without inserting
-        showStatus("ok", "Thank you. Your press release has been received for editorial review.");
+        document.getElementById("submit-wizard-wrap").hidden = true;
+        document.getElementById("submit-success-screen").hidden = false;
         form.reset();
         return;
       }
 
       if (Date.now() - loadedAt < 1000) {
-        showStatus("err", "Please take a moment to review your submission before sending.");
+        showGlobalStatus("err", "Please review your details briefly before submitting.");
         return;
       }
 
       var recent = getRecentSubmissions();
       if (recent.length >= 3) {
-        showStatus("err", "Rate limit reached: you can submit up to 3 press releases per hour from this browser.");
+        showGlobalStatus("err", "Rate limit reached: maximum 3 submissions per hour from this browser.");
         return;
       }
       if (recent.length > 0 && Date.now() - recent[recent.length - 1] < 30000) {
-        showStatus("warn", "Please wait at least 30 seconds between submissions.");
+        showGlobalStatus("warn", "Please wait at least 30 seconds between submissions.");
         return;
       }
 
       var title = document.getElementById("field-title").value.trim();
       var summary = document.getElementById("field-summary").value.trim();
       var editor = document.getElementById("rte-body");
-      var rawBody = editor ? editor.innerHTML : "";
-      var body = S.sanitizeRichHtml(rawBody, { allowDofollow: false });
-      var plainBody = S.stripHtml(body);
+      var body = S.sanitizeRichHtml(editor ? editor.innerHTML : "", { allowDofollow: false });
       var category = document.getElementById("field-category").value.trim();
       var tagsRaw = document.getElementById("field-tags").value.trim();
       var company = document.getElementById("field-company").value.trim();
+      var companyAbout = document.getElementById("field-company-about").value.trim();
       var website = document.getElementById("field-website").value.trim();
       var dateline = document.getElementById("field-dateline").value.trim();
       var contactName = document.getElementById("field-contact-name").value.trim();
@@ -161,47 +358,19 @@
       var fileInput = document.getElementById("field-image");
       var imageFile = fileInput && fileInput.files && fileInput.files[0];
 
-      if (title.length < 8 || title.length > 180) {
-        showStatus("err", "Headline must be between 8 and 180 characters.");
-        return;
-      }
-      if (summary.length < 20 || summary.length > 450) {
-        showStatus("err", "Summary must be between 20 and 450 characters.");
-        return;
-      }
-      if (plainBody.length < 80) {
-        showStatus("err", "Release body must contain at least 80 characters of plain text.");
-        return;
-      }
-      if (S.CATEGORIES.indexOf(category) === -1) {
-        showStatus("err", "Please choose a valid category.");
-        return;
-      }
-      if (company.length < 2) {
-        showStatus("err", "Please enter the issuing company or organization name.");
-        return;
-      }
-      if (website && !S.isSafeHttpUrl(website)) {
-        showStatus("err", "Company website must begin with http:// or https://");
-        return;
-      }
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contactEmail)) {
-        showStatus("err", "Please provide a valid media contact email address.");
-        return;
-      }
-
       var spamCheck = S.checkSpam({ title: title, summary: summary, body: body, company: company });
       if (!spamCheck.ok) {
-        showStatus("err", spamCheck.reason);
+        showGlobalStatus("err", spamCheck.reason);
         return;
       }
 
       var currentCfg = SB.getConfig();
       if (!currentCfg.configured) {
-        showStatus("err", "Supabase is not configured yet. Follow SETUP.md and update config.js first.");
+        showGlobalStatus("err", "Supabase is not configured yet. Follow SETUP.md and fill in config.js.");
         return;
       }
 
+      var submitBtn = document.getElementById("submit-release-btn");
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Submitting...";
@@ -212,54 +381,89 @@
         if (imageFile) {
           var ext = (imageFile.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
           var safeSlug = S.slugify(title).slice(0, 48) || "release";
-          var path = "submissions/" + Date.now() + "-" + safeSlug + "." + ext;
-          uploadedImageUrl = await SB.storageUpload("release-images", path, imageFile, false);
+          uploadedImageUrl = await SB.storageUpload(
+            "release-images",
+            "submissions/" + Date.now() + "-" + safeSlug + "." + ext,
+            imageFile,
+            false
+          );
         }
 
         var tags = tagsRaw
-          ? tagsRaw
-              .split(",")
-              .map(function (t) { return t.trim(); })
-              .filter(Boolean)
-              .slice(0, 8)
+          ? tagsRaw.split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 8)
           : [];
-
         var uniqueSlug = (S.slugify(title).slice(0, 80) || "release") + "-" + Date.now().toString(36).slice(-4);
 
-        var payload = {
-          slug: uniqueSlug,
-          title: title,
-          summary: summary,
-          body: body,
-          category: category,
-          tags: tags,
-          company: company,
-          company_slug: S.slugify(company) || "company",
-          website: website || null,
-          dateline: dateline || null,
-          contact_name: contactName || null,
-          contact_email: contactEmail,
-          image_url: uploadedImageUrl,
-          status: "pending",
-          is_featured: false,
-          allow_dofollow: false,
-          promo_id: null
-        };
+        var runtimeCfg = root.PPR_CONFIG || {};
+        if (runtimeCfg.TURNSTILE_SITE_KEY) {
+          var efRes = await fetch(currentCfg.url + "/functions/v1/submit-release", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: currentCfg.key,
+              Authorization: "Bearer " + currentCfg.key
+            },
+            body: JSON.stringify({
+              title: title,
+              summary: summary,
+              body: body,
+              category: category,
+              tags: tags,
+              company: company,
+              company_about: companyAbout,
+              website: website,
+              dateline: dateline,
+              contact_name: contactName,
+              contact_email: contactEmail,
+              image_url: uploadedImageUrl,
+              fax_number: hpField ? hpField.value : "",
+              turnstileToken: turnstileToken
+            })
+          });
+          var efJson = await efRes.json();
+          if (!efRes.ok) {
+            throw new Error(efJson.error || "Turnstile verification or submission failed.");
+          }
+        } else {
+          await SB.restInsert(
+            "releases",
+            {
+              slug: uniqueSlug,
+              title: title,
+              summary: summary,
+              body: body,
+              category: category,
+              tags: tags,
+              company: company,
+              company_slug: S.slugify(company) || "company",
+              company_about: companyAbout || null,
+              website: website || null,
+              dateline: dateline || null,
+              contact_name: contactName || null,
+              contact_email: contactEmail,
+              image_url: uploadedImageUrl,
+              status: "pending",
+              is_featured: false,
+              allow_dofollow: false,
+              promo_id: null
+            },
+            { returnRepresentation: false, useAuth: false }
+          );
+        }
 
-        await SB.restInsert("releases", payload, { returnRepresentation: false, useAuth: false });
         recordSubmission();
         form.reset();
         if (editor) editor.innerHTML = "";
         var preview = document.getElementById("image-preview-wrap");
         if (preview) preview.innerHTML = "";
-        showStatus(
-          "ok",
-          'Submitted! "' +
-            title +
-            '" is now in our editorial queue with status "pending". Once approved by an editor, it will be published on the wire.'
-        );
+        turnstileToken = "";
+        if (root.turnstile && turnstileWidgetId !== null) root.turnstile.reset(turnstileWidgetId);
+        initCounters();
+
+        document.getElementById("submit-wizard-wrap").hidden = true;
+        document.getElementById("submit-success-screen").hidden = false;
       } catch (err) {
-        showStatus("err", "Submission failed: " + (err && err.message ? err.message : "Unknown error"));
+        showGlobalStatus("err", "Submission failed: " + (err && err.message ? err.message : "Unknown error"));
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;

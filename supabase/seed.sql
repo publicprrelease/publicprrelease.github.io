@@ -1,19 +1,18 @@
 -- =============================================================================
 -- Public PR Release - Optional Sample Seed Data (3 Approved Releases + Promos)
 -- =============================================================================
--- Run AFTER schema.sql in the Supabase SQL Editor if you want the 3 sample
--- releases and sample promo blocks populated inside your Supabase database.
--- =============================================================================
 
-INSERT INTO public.promotions (id, title, text, url, image_url, placement, is_active)
+INSERT INTO public.promotions (id, title, text, url, button_label, image_url, placement, pinned_category, is_active)
 VALUES
   (
     '11111111-1111-4111-8111-111111111101',
     'Meetanshi Magento & Shopify Extensions',
     'Trusted ecommerce extensions, payment integrations, and performance tools built for growing online stores.',
     'https://meetanshi.com/',
+    'Explore Extensions',
     'https://publicprrelease.github.io/assets/img/promo-meetanshi.svg',
-    'sidebar',
+    'sidebar_card',
+    'eCommerce',
     true
   ),
   (
@@ -21,8 +20,10 @@ VALUES
     'Max Estates Commercial & Residential Developments',
     'Explore sustainable Grade-A workspaces and thoughtfully planned residential communities across NCR.',
     'https://maxestates.in/',
+    'View Properties',
     'https://publicprrelease.github.io/assets/img/promo-max-estates.svg',
     'in_article',
+    'Real Estate',
     true
   ),
   (
@@ -30,14 +31,16 @@ VALUES
     'Ora Digital Workspace & Wellness',
     'Discover modern design-led solutions from Ora built for focused teams and everyday clarity.',
     'https://ora.example.com/',
+    'Discover Ora',
     'https://publicprrelease.github.io/assets/img/promo-ora.svg',
-    'footer_banner',
+    'footer_strip',
+    NULL,
     true
   )
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.releases (
-  id, slug, title, summary, body, category, tags, company, company_slug,
+  id, slug, title, summary, body, category, tags, company, company_slug, company_about,
   website, dateline, contact_name, contact_email, image_url,
   status, is_featured, allow_dofollow, promo_id, submitted_at, published_at
 )
@@ -52,6 +55,7 @@ VALUES
     ARRAY['Energy Tech', 'Infrastructure', 'IoT', 'Smart Grid'],
     'Veridian Grid Inc.',
     'veridian-grid-inc',
+    'Veridian Grid Inc. develops open-standards telemetry and grid reliability software for municipal utilities, public power agencies, and rural electric cooperatives across North America.',
     'https://veridiangrid.example.com/',
     'AUSTIN, TX',
     'Marcus Chen',
@@ -74,6 +78,7 @@ VALUES
     ARRAY['Retail Tech', 'Accessibility', 'Checkout', 'SaaS'],
     'Kestrel Commerce',
     'kestrel-commerce',
+    'Kestrel Commerce builds automated quality assurance and accessibility compliance tools for independent ecommerce brands and digital agencies.',
     'https://kestrelcommerce.example.com/',
     'PORTLAND, OR',
     'Elena Rostova',
@@ -96,6 +101,7 @@ VALUES
     ARRAY['Commercial Real Estate', 'Green Building', 'Urban Development', 'Sustainability'],
     'Northbridge Urban Developments',
     'northbridge-urban-developments',
+    'Northbridge Urban Developments plans and delivers low-carbon commercial campuses and transit-oriented urban districts across major Indian metropolitan corridors.',
     'https://northbridgeurban.example.com/',
     'PUNE, INDIA',
     'Ananya Kulkarni',

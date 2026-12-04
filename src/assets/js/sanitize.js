@@ -126,9 +126,9 @@
         if (!isSafeHttpUrl(href)) {
           return "<span>";
         }
-        var rel = "nofollow noopener noreferrer";
+        var rel = "nofollow noopener";
         if (allowDofollow && !dofollowUsed) {
-          rel = "noopener noreferrer";
+          rel = "noopener";
           dofollowUsed = true;
         }
         return '<a href="' + escapeHtml(href) + '" target="_blank" rel="' + rel + '">';

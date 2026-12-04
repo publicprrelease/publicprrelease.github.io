@@ -1,15 +1,14 @@
 -- =============================================================================
 -- Public PR Release - Supabase Postgres Schema, Triggers, RLS & Storage Policies
 -- =============================================================================
--- Run this entire script in the Supabase SQL Editor (Dashboard -> SQL Editor).
+-- Run this script in the Supabase SQL Editor (Dashboard -> SQL Editor).
+-- Safe to re-run on an existing project (uses IF NOT EXISTS / ADD COLUMN IF NOT EXISTS).
 -- Never expose your service_role key in frontend code or GitHub repositories.
 -- =============================================================================
 
--- 1. Extensions
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- 2. Admin allowlist table ("my account only")
--- After creating your Auth user in Supabase, insert your user_id & email here.
+-- 1. Admin allowlist ("my account only")
 CREATE TABLE IF NOT EXISTS public.admin_users (
   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email text UNIQUE NOT NULL,
@@ -17,9 +16,8 @@ CREATE TABLE IF NOT EXISTS public.admin_users (
 );
 
 ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
--- No public RLS policies on admin_users: only service_role / SQL Editor manages it.
 
--- 3. Admin check helper (SECURITY DEFINER so RLS can verify without exposing admin_users)
+-- 2. Admin check helper
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS boolean
 LANGUAGE sql
@@ -38,7 +36,7 @@ $$;
 REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
 
--- 4. Utility functions
+-- 3. Utility functions
 CREATE OR REPLACE FUNCTION public.slugify(input text)
 RETURNS text
 LANGUAGE sql
@@ -57,14 +55,17 @@ BEGIN
 END;
 $$;
 
--- 5. Promotions table (Sponsored blocks managed by admin)
+-- 4. Promotions table (Sponsored blocks)
 CREATE TABLE IF NOT EXISTS public.promotions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL CHECK (char_length(trim(title)) BETWEEN 2 AND 140),
   text text NOT NULL CHECK (char_length(trim(text)) BETWEEN 2 AND 500),
   url text NOT NULL CHECK (url ~* '^https?://'),
+  button_label text NOT NULL DEFAULT 'Learn More',
   image_url text CHECK (image_url IS NULL OR image_url = '' OR image_url ~* '^https?://'),
-  placement text NOT NULL CHECK (placement IN ('sidebar', 'in_article', 'footer_banner', 'exit_intent')),
+  placement text NOT NULL,
+  pinned_category text,
+  pinned_release_id uuid,
   start_date timestamptz,
   end_date timestamptz,
   is_active boolean NOT NULL DEFAULT true,
@@ -72,6 +73,15 @@ CREATE TABLE IF NOT EXISTS public.promotions (
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT promotions_valid_dates CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date)
 );
+
+-- Upgrade columns & placement constraint safely if table already existed
+ALTER TABLE public.promotions ADD COLUMN IF NOT EXISTS button_label text NOT NULL DEFAULT 'Learn More';
+ALTER TABLE public.promotions ADD COLUMN IF NOT EXISTS pinned_category text;
+ALTER TABLE public.promotions ADD COLUMN IF NOT EXISTS pinned_release_id uuid;
+ALTER TABLE public.promotions DROP CONSTRAINT IF EXISTS promotions_placement_check;
+ALTER TABLE public.promotions
+  ADD CONSTRAINT promotions_placement_check
+  CHECK (placement IN ('homepage_banner', 'sidebar_card', 'sidebar', 'in_article', 'footer_strip', 'footer_banner', 'exit_intent'));
 
 DROP TRIGGER IF EXISTS trg_promotions_updated_at ON public.promotions;
 CREATE TRIGGER trg_promotions_updated_at
@@ -117,7 +127,7 @@ CREATE POLICY "Admin can delete promotions"
   TO authenticated
   USING (public.is_admin());
 
--- 6. Releases table
+-- 5. Releases table
 CREATE TABLE IF NOT EXISTS public.releases (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   slug text UNIQUE NOT NULL,
@@ -128,6 +138,7 @@ CREATE TABLE IF NOT EXISTS public.releases (
   tags text[] NOT NULL DEFAULT '{}',
   company text NOT NULL CHECK (char_length(trim(company)) BETWEEN 2 AND 120),
   company_slug text NOT NULL,
+  company_about text,
   website text CHECK (website IS NULL OR website = '' OR website ~* '^https?://'),
   dateline text,
   contact_name text,
@@ -142,6 +153,8 @@ CREATE TABLE IF NOT EXISTS public.releases (
   published_at timestamptz,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.releases ADD COLUMN IF NOT EXISTS company_about text;
 
 CREATE INDEX IF NOT EXISTS idx_releases_status_published
   ON public.releases (status, published_at DESC NULLS LAST);
@@ -158,7 +171,7 @@ CREATE TRIGGER trg_releases_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION public.set_updated_at();
 
--- 7. Server-side submission guard: slug generation, spam check, rate limit, status lock
+-- 6. Server-side submission guard: slug generation, spam check, rate limit, status lock
 CREATE OR REPLACE FUNCTION public.releases_before_insert()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -180,7 +193,6 @@ DECLARE
   ];
   v_term text;
 BEGIN
-  -- Trim key fields
   NEW.title := trim(NEW.title);
   NEW.summary := trim(NEW.summary);
   NEW.body := trim(NEW.body);
@@ -188,7 +200,6 @@ BEGIN
   NEW.contact_email := lower(trim(NEW.contact_email));
   NEW.company_slug := coalesce(nullif(public.slugify(NEW.company), ''), 'company');
 
-  -- Enforce safe defaults for non-admin submissions
   IF NOT v_admin THEN
     NEW.status := 'pending';
     NEW.is_featured := false;
@@ -197,7 +208,6 @@ BEGIN
     NEW.published_at := NULL;
     NEW.admin_notes := NULL;
 
-    -- Rate limit: max 3 submissions per email per hour, max 40 anonymous submissions per hour globally
     SELECT count(*) INTO v_recent_email_count
     FROM public.releases
     WHERE contact_email = NEW.contact_email
@@ -222,7 +232,6 @@ BEGIN
     END IF;
   END IF;
 
-  -- Basic spam term filter
   v_combined := lower(NEW.title || ' ' || NEW.summary || ' ' || NEW.body || ' ' || NEW.company);
   FOREACH v_term IN ARRAY v_spam_terms LOOP
     IF position(v_term IN v_combined) > 0 THEN
@@ -231,7 +240,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- Generate unique slug
   v_base_slug := coalesce(nullif(public.slugify(coalesce(nullif(NEW.slug, ''), NEW.title)), ''), 'release');
   v_base_slug := left(v_base_slug, 90);
   v_candidate := v_base_slug;
@@ -271,7 +279,7 @@ CREATE TRIGGER trg_releases_before_update
   FOR EACH ROW
   EXECUTE FUNCTION public.releases_before_update();
 
--- 8. Row Level Security on releases
+-- 7. Row Level Security on releases
 ALTER TABLE public.releases ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public can view approved releases" ON public.releases;
@@ -312,13 +320,13 @@ CREATE POLICY "Admin can delete releases"
   TO authenticated
   USING (public.is_admin());
 
--- 9. Storage bucket for release & promo images
+-- 8. Storage bucket for release & promo images
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'release-images',
   'release-images',
   true,
-  2097152, -- 2 MB
+  2097152,
   ARRAY['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 )
 ON CONFLICT (id) DO UPDATE SET

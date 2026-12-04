@@ -3,6 +3,7 @@
 
   var S = root.PPRSanitize;
   var SB = root.PPRSupabase;
+  var FALLBACK_IMG = "/assets/img/fallback-release.svg";
 
   var state = {
     releases: [],
@@ -30,17 +31,7 @@
     var d = new Date(iso);
     if (isNaN(d.getTime())) return "";
     var pad = function (n) { return String(n).padStart(2, "0"); };
-    return (
-      d.getFullYear() +
-      "-" +
-      pad(d.getMonth() + 1) +
-      "-" +
-      pad(d.getDate()) +
-      "T" +
-      pad(d.getHours()) +
-      ":" +
-      pad(d.getMinutes())
-    );
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
   }
 
   function fromLocalInputValue(val) {
@@ -59,47 +50,57 @@
     renderCounts();
     renderReleaseTable();
     renderPromoTable();
-    populatePromoSelect();
+    populatePromoSelects();
   }
 
   function renderCounts() {
-    var counts = { pending: 0, approved: 0, rejected: 0, all: state.releases.length };
+    var counts = { pending: 0, approved: 0, rejected: 0 };
     state.releases.forEach(function (r) {
       if (counts[r.status] !== undefined) counts[r.status] += 1;
     });
-    ["pending", "approved", "rejected", "all"].forEach(function (k) {
+    ["pending", "approved", "rejected"].forEach(function (k) {
       var badge = document.getElementById("count-" + k);
       if (badge) badge.textContent = "(" + counts[k] + ")";
     });
+    var pBadge = document.getElementById("count-promotions");
+    if (pBadge) pBadge.textContent = "(" + state.promotions.length + ")";
   }
 
-  function populatePromoSelect() {
+  function populatePromoSelects() {
     var sel = document.getElementById("edit-promo-id");
-    if (!sel) return;
-    var current = sel.value;
-    sel.innerHTML = '<option value="">-- Use Default Placement Rotation --</option>';
-    state.promotions.forEach(function (p) {
-      var opt = document.createElement("option");
-      opt.value = p.id;
-      opt.textContent = p.title + " [" + p.placement + (p.is_active ? "" : " - OFF") + "]";
-      sel.appendChild(opt);
-    });
-    if (current) sel.value = current;
+    if (sel) {
+      var cur = sel.value;
+      sel.innerHTML = '<option value="">-- Use Default Placement Rotation --</option>';
+      state.promotions.forEach(function (p) {
+        var opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.title + " [" + p.placement + (p.is_active ? "" : " - OFF") + "]";
+        sel.appendChild(opt);
+      });
+      if (cur) sel.value = cur;
+    }
+
+    var relSel = document.getElementById("promo-pinned-release");
+    if (relSel) {
+      var curRel = relSel.value;
+      relSel.innerHTML = '<option value="">-- Not pinned to a specific release --</option>';
+      state.releases.forEach(function (r) {
+        var opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = r.title.slice(0, 70) + " (" + r.status + ")";
+        relSel.appendChild(opt);
+      });
+      if (curRel) relSel.value = curRel;
+    }
   }
 
   function renderReleaseTable() {
     var tbody = document.getElementById("admin-releases-body");
     if (!tbody) return;
 
-    var filtered =
-      state.activeTab === "all"
-        ? state.releases
-        : state.releases.filter(function (r) {
-            return r.status === state.activeTab;
-          });
-
+    var filtered = state.releases.filter(function (r) { return r.status === state.activeTab; });
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6">No releases in this queue.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6">No releases in "' + S.escapeHtml(state.activeTab) + '".</td></tr>';
       return;
     }
 
@@ -108,55 +109,67 @@
         var promoName = "";
         if (r.promo_id) {
           var found = state.promotions.find(function (p) { return p.id === r.promo_id; });
-          promoName = found ? found.title : "Attached Promo";
+          promoName = found ? found.title : "Pinned Promo";
         }
-        var viewLink =
-          r.status === "approved"
-            ? '<div><a href="/release/?slug=' + encodeURIComponent(r.slug) + '" target="_blank">Preview Live</a></div>'
-            : "";
-
         return (
           '<tr data-id="' + S.escapeHtml(r.id) + '">' +
           "<td><strong>" + S.escapeHtml(r.title) + "</strong>" +
-          '<div class="hint">' + S.escapeHtml(r.company) + " • " + S.escapeHtml(r.category) + "</div>" +
-          (promoName ? '<div class="hint">Promo: ' + S.escapeHtml(promoName) + "</div>" : "") +
-          viewLink +
+          '<div class="field-meta-row" style="justify-content:flex-start;gap:0.6rem;"><span>' + S.escapeHtml(r.company) + "</span><span>•</span><span>" + S.escapeHtml(r.category) + "</span></div>" +
+          (promoName ? '<div style="font-size:0.78rem;color:#4d5d73;">Pinned promo: ' + S.escapeHtml(promoName) + "</div>" : "") +
           "</td>" +
           '<td><span class="status-pill status-' + S.escapeHtml(r.status) + '">' + S.escapeHtml(r.status) + "</span></td>" +
-          "<td>" +
-          (r.is_featured ? '<span class="badge badge-accent">Featured</span>' : "<span>Standard</span>") +
-          "</td>" +
-          "<td>" +
-          (r.allow_dofollow ? '<span class="badge badge-accent">Dofollow (1)</span>' : '<span class="badge">Nofollow</span>') +
-          "</td>" +
+          "<td>" + (r.is_featured ? '<span class="badge badge-featured">Featured</span>' : "<span>Standard</span>") + "</td>" +
+          "<td>" + (r.allow_dofollow ? '<span class="badge badge-featured">Dofollow (1)</span>' : '<span class="badge">Nofollow</span>') + "</td>" +
           "<td>" + S.escapeHtml(S.formatDate(r.published_at || r.submitted_at)) + "</td>" +
           '<td><div class="action-row">' +
-          (r.status !== "approved"
-            ? '<button type="button" class="btn btn-primary btn-sm" data-act="approve" data-id="' + S.escapeHtml(r.id) + '">Approve</button>'
-            : "") +
-          (r.status !== "rejected"
-            ? '<button type="button" class="btn btn-secondary btn-sm" data-act="reject" data-id="' + S.escapeHtml(r.id) + '">Reject</button>'
-            : "") +
-          '<button type="button" class="btn btn-secondary btn-sm" data-act="edit" data-id="' + S.escapeHtml(r.id) + '">Edit</button>' +
-          '<button type="button" class="btn btn-secondary btn-sm" data-act="toggle-featured" data-id="' + S.escapeHtml(r.id) + '">' +
-          (r.is_featured ? "Unfeature" : "Feature") +
-          "</button>" +
-          '<button type="button" class="btn btn-secondary btn-sm" data-act="toggle-dofollow" data-id="' + S.escapeHtml(r.id) + '">' +
-          (r.allow_dofollow ? "Set Nofollow" : "Set Dofollow") +
-          "</button>" +
+          '<button type="button" class="btn btn-outline btn-sm" data-act="preview" data-id="' + S.escapeHtml(r.id) + '">Preview</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-act="edit" data-id="' + S.escapeHtml(r.id) + '">Edit</button>' +
+          (r.status !== "approved" ? '<button type="button" class="btn btn-accent btn-sm" data-act="approve" data-id="' + S.escapeHtml(r.id) + '">Approve</button>' : "") +
+          (r.status !== "rejected" ? '<button type="button" class="btn btn-outline btn-sm" data-act="reject" data-id="' + S.escapeHtml(r.id) + '">Reject</button>' : "") +
+          '<button type="button" class="btn btn-outline btn-sm" data-act="toggle-featured" data-id="' + S.escapeHtml(r.id) + '">' + (r.is_featured ? "Unfeature" : "Feature") + "</button>" +
+          '<button type="button" class="btn btn-outline btn-sm" data-act="toggle-dofollow" data-id="' + S.escapeHtml(r.id) + '">' + (r.allow_dofollow ? "Set Nofollow" : "Set Dofollow") + "</button>" +
           '<button type="button" class="btn btn-danger btn-sm" data-act="delete" data-id="' + S.escapeHtml(r.id) + '">Delete</button>' +
-          "</div></td>" +
-          "</tr>"
+          "</div></td></tr>"
         );
       })
       .join("");
+  }
+
+  function openReleasePreview(id) {
+    var r = state.releases.find(function (item) { return item.id === id; });
+    if (!r) return;
+    var modal = document.getElementById("release-preview-modal");
+    var content = document.getElementById("release-preview-content");
+    if (!modal || !content) return;
+
+    var hasWebsite = S.isSafeHttpUrl(r.website);
+    var websiteRel = r.allow_dofollow ? "noopener" : "nofollow noopener";
+    var bodyHtml = S.sanitizeRichHtml(r.body, {
+      allowDofollow: Boolean(r.allow_dofollow),
+      primaryLinkAlreadyGranted: Boolean(r.allow_dofollow && hasWebsite)
+    });
+    var imgSrc = r.image_url && S.isSafeAssetOrHttpUrl(r.image_url) ? r.image_url : FALLBACK_IMG;
+
+    content.innerHTML =
+      '<div style="margin-bottom:0.5rem;"><span class="badge badge-cat">' + S.escapeHtml(r.category) + '</span> <span class="status-pill status-' + S.escapeHtml(r.status) + '">' + S.escapeHtml(r.status) + "</span></div>" +
+      '<h2 style="font-size:1.6rem;margin:0.4rem 0;">' + S.escapeHtml(r.title) + "</h2>" +
+      '<p style="color:#4d5d73;margin:0 0 0.75rem;">' + S.escapeHtml(r.summary) + "</p>" +
+      '<p style="font-size:0.86rem;font-weight:600;">' + S.escapeHtml(r.dateline ? r.dateline + ", " : "") + S.escapeHtml(S.formatDate(r.published_at || r.submitted_at)) + "</p>" +
+      '<img src="' + S.escapeHtml(imgSrc) + '" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:6px;margin-bottom:1rem;">' +
+      '<div class="article-body">' + bodyHtml + "</div>" +
+      '<div class="info-box"><strong>About ' + S.escapeHtml(r.company) + "</strong><p style=\"margin:0.35rem 0 0;\">" + S.escapeHtml(r.company_about || r.company) + "</p>" +
+      (hasWebsite ? '<p style="margin:0.35rem 0 0;"><a href="' + S.escapeHtml(r.website) + '" target="_blank" rel="' + websiteRel + '">' + S.escapeHtml(r.website) + "</a></p>" : "") +
+      "</div>" +
+      '<div class="info-box"><strong>Media Contact:</strong> ' + S.escapeHtml(r.contact_name || "Press Desk") + " &lt;" + S.escapeHtml(r.contact_email) + "&gt;</div>";
+
+    modal.hidden = false;
   }
 
   function openReleaseEditor(id) {
     var r = state.releases.find(function (item) { return item.id === id; });
     if (!r) return;
     state.editingReleaseId = id;
-    populatePromoSelect();
+    populatePromoSelects();
 
     document.getElementById("edit-release-id").value = r.id;
     document.getElementById("edit-title").value = r.title || "";
@@ -166,6 +179,7 @@
     document.getElementById("edit-category").value = r.category || "Technology";
     document.getElementById("edit-tags").value = Array.isArray(r.tags) ? r.tags.join(", ") : "";
     document.getElementById("edit-company").value = r.company || "";
+    document.getElementById("edit-company-about").value = r.company_about || "";
     document.getElementById("edit-website").value = r.website || "";
     document.getElementById("edit-dateline").value = r.dateline || "";
     document.getElementById("edit-contact-name").value = r.contact_name || "";
@@ -194,36 +208,36 @@
     var tbody = document.getElementById("admin-promos-body");
     if (!tbody) return;
     if (state.promotions.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5">No promotional blocks created yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6">No sponsored promotions created yet.</td></tr>';
       return;
     }
 
     tbody.innerHTML = state.promotions
       .map(function (p) {
-        var schedule =
-          (p.start_date ? S.formatDate(p.start_date) : "Immediate") +
-          " → " +
-          (p.end_date ? S.formatDate(p.end_date) : "Ongoing");
+        var schedule = (p.start_date ? S.formatDate(p.start_date) : "Now") + " → " + (p.end_date ? S.formatDate(p.end_date) : "Ongoing");
+        var pinLabel = "Global";
+        if (p.pinned_release_id) {
+          var rel = state.releases.find(function (r) { return r.id === p.pinned_release_id; });
+          pinLabel = "Release: " + (rel ? rel.title.slice(0, 32) + "..." : p.pinned_release_id);
+        } else if (p.pinned_category) {
+          pinLabel = "Category: " + p.pinned_category;
+        }
 
         return (
           "<tr>" +
           "<td><strong>" + S.escapeHtml(p.title) + '</strong> <span class="badge badge-sponsored">Sponsored</span>' +
-          '<div class="hint">' + S.escapeHtml(p.text) + "</div>" +
-          '<div class="hint"><a href="' + S.escapeHtml(p.url) + '" target="_blank" rel="sponsored noopener noreferrer">' + S.escapeHtml(p.url) + "</a></div>" +
+          '<div style="font-size:0.82rem;color:#4d5d73;margin:0.2rem 0;">' + S.escapeHtml(p.text) + "</div>" +
+          '<div style="font-size:0.8rem;"><a href="' + S.escapeHtml(p.url) + '" target="_blank" rel="sponsored noopener">' + S.escapeHtml(p.url) + "</a> (" + S.escapeHtml(p.button_label || "Learn More") + ")</div>" +
           "</td>" +
           "<td><code>" + S.escapeHtml(p.placement) + "</code></td>" +
+          "<td>" + S.escapeHtml(pinLabel) + "</td>" +
           "<td>" + S.escapeHtml(schedule) + "</td>" +
-          "<td>" +
-          (p.is_active ? '<span class="status-pill status-approved">ON</span>' : '<span class="status-pill status-rejected">OFF</span>') +
-          "</td>" +
+          "<td>" + (p.is_active ? '<span class="status-pill status-approved">ON</span>' : '<span class="status-pill status-rejected">OFF</span>') + "</td>" +
           '<td><div class="action-row">' +
-          '<button type="button" class="btn btn-secondary btn-sm" data-promo-act="toggle" data-id="' + S.escapeHtml(p.id) + '">' +
-          (p.is_active ? "Turn Off" : "Turn On") +
-          "</button>" +
-          '<button type="button" class="btn btn-secondary btn-sm" data-promo-act="edit" data-id="' + S.escapeHtml(p.id) + '">Edit</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-promo-act="toggle" data-id="' + S.escapeHtml(p.id) + '">' + (p.is_active ? "Turn Off" : "Turn On") + "</button>" +
+          '<button type="button" class="btn btn-outline btn-sm" data-promo-act="edit" data-id="' + S.escapeHtml(p.id) + '">Edit</button>' +
           '<button type="button" class="btn btn-danger btn-sm" data-promo-act="delete" data-id="' + S.escapeHtml(p.id) + '">Delete</button>' +
-          "</div></td>" +
-          "</tr>"
+          "</div></td></tr>"
         );
       })
       .join("");
@@ -233,12 +247,16 @@
     var p = state.promotions.find(function (item) { return item.id === id; });
     if (!p) return;
     state.editingPromoId = id;
+    populatePromoSelects();
     document.getElementById("promo-id").value = p.id;
     document.getElementById("promo-title").value = p.title || "";
     document.getElementById("promo-text").value = p.text || "";
     document.getElementById("promo-url").value = p.url || "";
+    document.getElementById("promo-button-label").value = p.button_label || "Learn More";
     document.getElementById("promo-image-url").value = p.image_url || "";
-    document.getElementById("promo-placement").value = p.placement || "sidebar";
+    document.getElementById("promo-placement").value = p.placement === "sidebar" ? "sidebar_card" : p.placement === "footer_banner" ? "footer_strip" : p.placement || "sidebar_card";
+    document.getElementById("promo-pinned-category").value = p.pinned_category || "";
+    document.getElementById("promo-pinned-release").value = p.pinned_release_id || "";
     document.getElementById("promo-start-date").value = toLocalInputValue(p.start_date);
     document.getElementById("promo-end-date").value = toLocalInputValue(p.end_date);
     document.getElementById("promo-is-active").checked = Boolean(p.is_active);
@@ -251,6 +269,7 @@
     var form = document.getElementById("promo-form");
     if (form) form.reset();
     document.getElementById("promo-id").value = "";
+    document.getElementById("promo-button-label").value = "Learn More";
     document.getElementById("promo-is-active").checked = true;
     document.getElementById("promo-form-heading").textContent = "Create Sponsored Promo Block";
     document.getElementById("promo-save-btn").textContent = "Create Promo Block";
@@ -265,14 +284,11 @@
       if (dashBox) dashBox.hidden = true;
       return;
     }
-
     try {
       await loadAllData();
       if (loginBox) loginBox.hidden = true;
       if (dashBox) dashBox.hidden = false;
-      if (userLabel && session.user && session.user.email) {
-        userLabel.textContent = session.user.email;
-      }
+      if (userLabel && session.user && session.user.email) userLabel.textContent = session.user.email;
     } catch (err) {
       showAdminAlert("err", "Unable to load admin workspace: " + err.message);
       if (loginBox) loginBox.hidden = false;
@@ -311,7 +327,6 @@
       });
     }
 
-    // Tabs
     var tabButtons = document.querySelectorAll("[data-admin-tab]");
     tabButtons.forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -319,7 +334,7 @@
         tabButtons.forEach(function (b) { b.setAttribute("aria-selected", b === btn ? "true" : "false"); });
         var releasesSec = document.getElementById("tab-panel-releases");
         var promosSec = document.getElementById("tab-panel-promos");
-        if (tab === "promos") {
+        if (tab === "promotions") {
           releasesSec.hidden = true;
           promosSec.hidden = false;
         } else {
@@ -331,7 +346,13 @@
       });
     });
 
-    // Release quick actions
+    var previewCloseBtn = document.getElementById("close-preview-modal-btn");
+    var previewModal = document.getElementById("release-preview-modal");
+    if (previewCloseBtn && previewModal) {
+      previewCloseBtn.addEventListener("click", function () { previewModal.hidden = true; });
+      previewModal.addEventListener("click", function (e) { if (e.target === previewModal) previewModal.hidden = true; });
+    }
+
     var releasesBody = document.getElementById("admin-releases-body");
     if (releasesBody) {
       releasesBody.addEventListener("click", async function (e) {
@@ -344,20 +365,14 @@
         if (!rel) return;
 
         try {
-          if (act === "edit") {
-            openReleaseEditor(id);
-            return;
-          }
+          if (act === "preview") { openReleasePreview(id); return; }
+          if (act === "edit") { openReleaseEditor(id); return; }
           if (act === "approve") {
-            await SB.restUpdate(
-              "releases",
-              "id=eq." + encodeURIComponent(id),
-              {
-                status: "approved",
-                published_at: rel.published_at || new Date().toISOString()
-              }
-            );
-            showAdminAlert("ok", 'Approved "' + rel.title + '". Static rebuild runs via GitHub Action webhook or push.');
+            await SB.restUpdate("releases", "id=eq." + encodeURIComponent(id), {
+              status: "approved",
+              published_at: rel.published_at || new Date().toISOString()
+            });
+            showAdminAlert("ok", 'Approved "' + rel.title + '".');
           } else if (act === "reject") {
             await SB.restUpdate("releases", "id=eq." + encodeURIComponent(id), { status: "rejected" });
             showAdminAlert("warn", 'Rejected "' + rel.title + '".');
@@ -379,7 +394,6 @@
       });
     }
 
-    // Release edit form save
     var editForm = document.getElementById("release-edit-form");
     if (editForm) {
       editForm.addEventListener("submit", async function (e) {
@@ -390,18 +404,12 @@
         var status = document.getElementById("edit-status").value;
         var allowDofollow = document.getElementById("edit-dofollow").checked;
         var website = document.getElementById("edit-website").value.trim();
-        var rawBody = document.getElementById("edit-body").value;
-        var sanitizedBody = S.sanitizeRichHtml(rawBody, {
+        var sanitizedBody = S.sanitizeRichHtml(document.getElementById("edit-body").value, {
           allowDofollow: allowDofollow,
           primaryLinkAlreadyGranted: Boolean(allowDofollow && S.isSafeHttpUrl(website))
         });
 
-        var tags = document
-          .getElementById("edit-tags")
-          .value.split(",")
-          .map(function (t) { return t.trim(); })
-          .filter(Boolean);
-
+        var tags = document.getElementById("edit-tags").value.split(",").map(function (t) { return t.trim(); }).filter(Boolean);
         var company = document.getElementById("edit-company").value.trim();
         var payload = {
           title: document.getElementById("edit-title").value.trim(),
@@ -412,6 +420,7 @@
           tags: tags,
           company: company,
           company_slug: S.slugify(company) || "company",
+          company_about: document.getElementById("edit-company-about").value.trim() || null,
           website: website || null,
           dateline: document.getElementById("edit-dateline").value.trim() || null,
           contact_name: document.getElementById("edit-contact-name").value.trim() || null,
@@ -442,7 +451,6 @@
     var closeEditBtn = document.getElementById("close-edit-panel-btn");
     if (closeEditBtn) closeEditBtn.addEventListener("click", closeReleaseEditor);
 
-    // Promo form save & upload
     var promoForm = document.getElementById("promo-form");
     if (promoForm) {
       promoForm.addEventListener("submit", async function (e) {
@@ -464,8 +472,11 @@
             title: document.getElementById("promo-title").value.trim(),
             text: document.getElementById("promo-text").value.trim(),
             url: document.getElementById("promo-url").value.trim(),
+            button_label: document.getElementById("promo-button-label").value.trim() || "Learn More",
             image_url: imageUrl || null,
             placement: document.getElementById("promo-placement").value,
+            pinned_category: document.getElementById("promo-pinned-category").value || null,
+            pinned_release_id: document.getElementById("promo-pinned-release").value || null,
             start_date: fromLocalInputValue(document.getElementById("promo-start-date").value),
             end_date: fromLocalInputValue(document.getElementById("promo-end-date").value),
             is_active: document.getElementById("promo-is-active").checked
@@ -501,9 +512,8 @@
         if (!promo) return;
 
         try {
-          if (act === "edit") {
-            loadPromoIntoForm(id);
-          } else if (act === "toggle") {
+          if (act === "edit") loadPromoIntoForm(id);
+          else if (act === "toggle") {
             await SB.restUpdate("promotions", "id=eq." + encodeURIComponent(id), { is_active: !promo.is_active });
             await loadAllData();
             showAdminAlert("ok", "Promotion status updated.");
@@ -519,10 +529,7 @@
       });
     }
 
-    // Restore session if already signed in
     var token = await SB.getValidAccessToken();
-    if (token) {
-      verifyAndEnterDashboard(SB.readSession());
-    }
+    if (token) verifyAndEnterDashboard(SB.readSession());
   });
 })(window);
