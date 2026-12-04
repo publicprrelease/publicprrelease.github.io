@@ -1,0 +1,229 @@
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.PPRSanitize = factory();
+  }
+})(typeof self !== "undefined" ? self : globalThis, function () {
+  "use strict";
+
+  var CATEGORIES = [
+    "Technology",
+    "eCommerce",
+    "Real Estate",
+    "Business",
+    "Health",
+    "Finance"
+  ];
+
+  var SPAM_TERMS = [
+    "viagra",
+    "cialis",
+    "casino online",
+    "online gambling",
+    "porn",
+    "xxx",
+    "payday loan",
+    "crypto giveaway",
+    "guaranteed profit",
+    "wire transfer scam",
+    "buy followers",
+    "hacked account",
+    "darkweb",
+    "escort service"
+  ];
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function slugify(input) {
+    return String(input || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function isSafeHttpUrl(url) {
+    if (!url || typeof url !== "string") return false;
+    var trimmed = url.trim();
+    return /^https?:\/\/[^\s"'<>]+$/i.test(trimmed);
+  }
+
+  function isSafeAssetOrHttpUrl(url) {
+    if (!url || typeof url !== "string") return false;
+    var trimmed = url.trim();
+    if (/^\/assets\/img\/[a-zA-Z0-9._-]+$/.test(trimmed)) return true;
+    return isSafeHttpUrl(trimmed);
+  }
+
+  function stripHtml(html) {
+    return String(html || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function sanitizeRichHtml(rawHtml, options) {
+    var opts = options || {};
+    var allowDofollow = Boolean(opts.allowDofollow);
+    var dofollowUsed = Boolean(opts.primaryLinkAlreadyGranted);
+
+    var html = String(rawHtml || "");
+    // Remove dangerous blocks completely
+    html = html
+      .replace(/<\s*(script|style|iframe|object|embed|svg|math|form|input|textarea|button|select)[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, "")
+      .replace(/<\s*(script|style|iframe|object|embed|form|input|textarea|button|select|meta|link|base)[^>]*\/?>/gi, "")
+      .replace(/<!--[\s\S]*?-->/g, "");
+
+    var allowedTags = {
+      p: true,
+      br: true,
+      strong: true,
+      b: true,
+      em: true,
+      i: true,
+      u: true,
+      h2: true,
+      h3: true,
+      h4: true,
+      ul: true,
+      ol: true,
+      li: true,
+      blockquote: true,
+      code: true,
+      a: true
+    };
+
+    // Normalize <div> / <h1> to <p> / <h2>
+    html = html
+      .replace(/<\s*h1(\b[^>]*)>/gi, "<h2>")
+      .replace(/<\/\s*h1\s*>/gi, "</h2>")
+      .replace(/<\s*div(\b[^>]*)>/gi, "<p>")
+      .replace(/<\/\s*div\s*>/gi, "</p>");
+
+    // Process tags cleanly
+    html = html.replace(/<\/?([a-zA-Z0-9]+)(\s[^>]*)?\/?>/g, function (match, tagName, attrs) {
+      var tag = tagName.toLowerCase();
+      if (!allowedTags[tag]) {
+        return "";
+      }
+      var isClosing = match.indexOf("</") === 0;
+      if (isClosing) {
+        return "</" + tag + ">";
+      }
+      if (tag === "br") {
+        return "<br>";
+      }
+      if (tag === "a") {
+        var hrefMatch = (attrs || "").match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+        var href = hrefMatch ? (hrefMatch[1] || hrefMatch[2] || hrefMatch[3] || "").trim() : "";
+        if (!isSafeHttpUrl(href)) {
+          return "<span>";
+        }
+        var rel = "nofollow noopener noreferrer";
+        if (allowDofollow && !dofollowUsed) {
+          rel = "noopener noreferrer";
+          dofollowUsed = true;
+        }
+        return '<a href="' + escapeHtml(href) + '" target="_blank" rel="' + rel + '">';
+      }
+      return "<" + tag + ">";
+    });
+
+    // If plain text without <p>, wrap lines in paragraphs
+    if (!/<(p|h2|h3|h4|ul|ol|blockquote)\b/i.test(html)) {
+      var parts = html
+        .split(/\n{2,}/)
+        .map(function (chunk) {
+          return chunk.trim();
+        })
+        .filter(Boolean);
+      if (parts.length > 0) {
+        html = parts
+          .map(function (chunk) {
+            return "<p>" + chunk.replace(/\n/g, "<br>") + "</p>";
+          })
+          .join("");
+      }
+    }
+
+    return html.trim();
+  }
+
+  function injectInArticlePromo(bodyHtml, promoHtml) {
+    if (!promoHtml) return bodyHtml;
+    var count = 0;
+    var inserted = false;
+    var out = String(bodyHtml || "").replace(/<\/p>/gi, function (match) {
+      count += 1;
+      if (count === 2 && !inserted) {
+        inserted = true;
+        return match + "\n" + promoHtml;
+      }
+      return match;
+    });
+    if (!inserted) {
+      out += "\n" + promoHtml;
+    }
+    return out;
+  }
+
+  function checkSpam(fields) {
+    var title = String(fields.title || "").trim();
+    var summary = String(fields.summary || "").trim();
+    var body = String(fields.body || "").trim();
+    var company = String(fields.company || "").trim();
+    var combined = (title + " " + summary + " " + stripHtml(body) + " " + company).toLowerCase();
+
+    for (var i = 0; i < SPAM_TERMS.length; i++) {
+      if (combined.indexOf(SPAM_TERMS[i]) !== -1) {
+        return { ok: false, reason: "Submission contains prohibited promotional terms." };
+      }
+    }
+
+    var linkMatches = body.match(/https?:\/\//gi) || [];
+    if (linkMatches.length > 5) {
+      return { ok: false, reason: "Too many external links in release body (maximum 5 allowed)." };
+    }
+
+    var letters = title.replace(/[^a-zA-Z]/g, "");
+    var upper = title.replace(/[^A-Z]/g, "");
+    if (letters.length >= 12 && upper.length / letters.length > 0.8) {
+      return { ok: false, reason: "Please use standard title case rather than ALL CAPS in the headline." };
+    }
+
+    return { ok: true };
+  }
+
+  function formatDate(isoStr) {
+    if (!isoStr) return "";
+    var d = new Date(isoStr);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "UTC"
+    });
+  }
+
+  return {
+    CATEGORIES: CATEGORIES,
+    SPAM_TERMS: SPAM_TERMS,
+    escapeHtml: escapeHtml,
+    slugify: slugify,
+    isSafeHttpUrl: isSafeHttpUrl,
+    isSafeAssetOrHttpUrl: isSafeAssetOrHttpUrl,
+    stripHtml: stripHtml,
+    sanitizeRichHtml: sanitizeRichHtml,
+    injectInArticlePromo: injectInArticlePromo,
+    checkSpam: checkSpam,
+    formatDate: formatDate
+  };
+});

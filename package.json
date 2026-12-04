@@ -1,0 +1,15 @@
+{
+  "name": "publicprrelease-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free, independent press release distribution wire hosted on GitHub Pages with Supabase backend.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test:e2e": "node scripts/test-e2e.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

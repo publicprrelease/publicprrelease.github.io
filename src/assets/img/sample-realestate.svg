@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <rect width="800" height="420" fill="#EAE7DF"/>
+  <rect x="110" y="120" width="160" height="220" fill="#2A343D"/>
+  <rect x="290" y="76" width="210" height="264" fill="#1D252C"/>
+  <rect x="520" y="148" width="170" height="192" fill="#3B4752"/>
+  <rect x="135" y="150" width="35" height="30" fill="#D5D2CA"/>
+  <rect x="195" y="150" width="35" height="30" fill="#D5D2CA"/>
+  <rect x="135" y="205" width="35" height="30" fill="#D5D2CA"/>
+  <rect x="195" y="205" width="35" height="30" fill="#D5D2CA"/>
+  <rect x="320" y="110" width="44" height="36" fill="#FAF9F6"/>
+  <rect x="385" y="110" width="44" height="36" fill="#FAF9F6"/>
+  <rect x="445" y="110" width="30" height="36" fill="#9E2A2B"/>
+  <rect x="320" y="170" width="44" height="36" fill="#FAF9F6"/>
+  <rect x="385" y="170" width="44" height="36" fill="#FAF9F6"/>
+  <rect x="0" y="340" width="800" height="80" fill="#16181D"/>
+  <text x="64" y="382" font-family="Georgia, serif" font-size="23" font-weight="700" fill="#FAF9F6">Northbridge Urban • The Baner Commons</text>
+</svg>
