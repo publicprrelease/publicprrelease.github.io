@@ -135,6 +135,7 @@
           "<td><strong>" + S.escapeHtml(r.title) + "</strong>" +
           (r.is_demo ? ' <span class="badge">Demo</span>' : "") +
           '<div class="field-meta-row" style="justify-content:flex-start;gap:0.6rem;"><span>' + S.escapeHtml(r.company) + "</span><span>•</span><span>" + S.escapeHtml(r.category) + "</span></div>" +
+          '<div style="font-size:0.78rem;color:#4d5d73;">From: ' + S.escapeHtml(r.contact_name || "no name") + " &lt;" + S.escapeHtml(r.contact_email || "") + "&gt;</div>" +
           (promoName ? '<div style="font-size:0.78rem;color:#4d5d73;">Pinned promo: ' + S.escapeHtml(promoName) + "</div>" : "") +
           "</td>" +
           '<td><span class="status-pill status-' + S.escapeHtml(r.status) + '">' + S.escapeHtml(r.status) + "</span></td>" +
@@ -177,7 +178,7 @@
     var websiteRel = r.allow_dofollow ? "noopener" : "nofollow noopener";
     var bodyHtml = S.sanitizeRichHtml(r.body, {
       allowDofollow: Boolean(r.allow_dofollow),
-      primaryLinkAlreadyGranted: Boolean(r.allow_dofollow && hasWebsite)
+      primaryLinkAlreadyGranted: false
     });
 
     content.innerHTML =
@@ -190,6 +191,17 @@
       '<div class="info-box"><strong>About ' + S.escapeHtml(r.company) + "</strong><p style=\"margin:0.35rem 0 0;\">" + S.escapeHtml(r.company_about || r.company) + "</p>" +
       (hasWebsite ? '<p style="margin:0.35rem 0 0;"><a href="' + S.escapeHtml(r.website) + '" target="_blank" rel="' + websiteRel + '">' + S.escapeHtml(r.website) + "</a></p>" : "") +
       "</div>" +
+      '<div class="info-box"><strong>Submission details</strong>' +
+      '<table class="detail-table" style="width:100%;font-size:0.86rem;margin-top:0.4rem;"><tbody>' +
+      "<tr><td>Submitted by</td><td>" + S.escapeHtml(r.contact_name || "(no name given)") + "</td></tr>" +
+      "<tr><td>Contact email</td><td>" + S.escapeHtml(r.contact_email || "") + "</td></tr>" +
+      "<tr><td>Company</td><td>" + S.escapeHtml(r.company || "") + "</td></tr>" +
+      "<tr><td>Website</td><td>" + S.escapeHtml(r.website || "(none)") + "</td></tr>" +
+      "<tr><td>Category / tags</td><td>" + S.escapeHtml(r.category || "") + " / " + S.escapeHtml(Array.isArray(r.tags) ? r.tags.join(", ") : "") + "</td></tr>" +
+      "<tr><td>Submitted at</td><td>" + S.escapeHtml(r.submitted_at || "") + "</td></tr>" +
+      "<tr><td>Source</td><td>" + (source === "submissions" ? "Public submit form (submissions table)" : "Releases table (edited or loaded by an editor)") + "</td></tr>" +
+      "<tr><td>Status</td><td>" + S.escapeHtml(r.status || "") + "</td></tr>" +
+      "</tbody></table></div>" +
       '<div class="info-box"><strong>Media Contact:</strong> ' + S.escapeHtml(r.contact_name || "Press Desk") + " &lt;" + S.escapeHtml(r.contact_email) + "&gt;</div>";
 
     modal.hidden = false;

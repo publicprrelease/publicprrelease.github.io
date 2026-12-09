@@ -443,7 +443,7 @@ function renderReleaseCard(r, headingTag = "h3") {
   const compSlug = r.company_slug || S.slugify(r.company);
   const imgHtml =
     r.image_url && S.isSafeAssetOrHttpUrl(r.image_url)
-      ? `<a class="release-card-img" href="/releases/${encodeURIComponent(r.slug)}/"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.title)}" loading="lazy" width="800" height="420"></a>`
+      ? `<a class="release-card-img" href="/releases/${encodeURIComponent(r.slug)}/"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.image_alt || r.title)}" loading="lazy" width="800" height="420"></a>`
       : "";
   const dateIso = r.published_at || r.submitted_at || "";
 
@@ -501,7 +501,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
 
   let sanitizedBody = S.sanitizeRichHtml(r.body, {
     allowDofollow,
-    primaryLinkAlreadyGranted: Boolean(allowDofollow && hasWebsite)
+    primaryLinkAlreadyGranted: false
   });
   if (inArticlePromo) {
     sanitizedBody = S.injectInArticlePromo(sanitizedBody, renderPromoBlock(inArticlePromo, "in_article"));
@@ -509,7 +509,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
 
   const heroImg =
     r.image_url && S.isSafeAssetOrHttpUrl(r.image_url)
-      ? `<figure class="article-hero"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.title)}" width="800" height="420" fetchpriority="high"></figure>`
+      ? `<figure class="article-hero"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.image_alt || r.title)}" width="800" height="420" fetchpriority="high">${r.image_credit ? `<figcaption class="image-credit">${S.escapeHtml(r.image_credit)}</figcaption>` : ""}</figure>`
       : "";
 
   const tagsHtml = (r.tags || [])
@@ -634,7 +634,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
         </div>
         <p class="policy-note">${
           allowDofollow
-            ? 'One editorial-approved dofollow link is active on this release; any additional outbound links carry rel="nofollow".'
+            ? 'Two editorial-approved dofollow links are active on this release: the first link in the text and the issuer website above. Any other outbound links carry rel="nofollow".'
             : 'Release outbound links carry rel="nofollow" by default.'
         }</p>
       </section>
@@ -1338,7 +1338,7 @@ window.PPR_CONFIG = ${JSON.stringify(
           <time datetime="${S.escapeHtml(dateIso)}">${S.escapeHtml(S.formatDate(dateIso))}</time>
         </div>
       </div>
-      ${hasImg ? `<a class="featured-media" href="/releases/${encodeURIComponent(f.slug)}/"><img src="${S.escapeHtml(f.image_url)}" alt="${S.escapeHtml(f.title)}" width="800" height="420" fetchpriority="high"></a>` : ""}
+      ${hasImg ? `<a class="featured-media" href="/releases/${encodeURIComponent(f.slug)}/"><img src="${S.escapeHtml(f.image_url)}" alt="${S.escapeHtml(f.image_alt || f.title)}" width="800" height="420" fetchpriority="high"></a>` : ""}
     </article>`;
       })
       .join("\n")}

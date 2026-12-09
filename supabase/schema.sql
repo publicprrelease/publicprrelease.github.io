@@ -460,3 +460,7 @@ DROP POLICY IF EXISTS "Admin can delete release images" ON storage.objects;
 CREATE POLICY "Admin can delete release images"
   ON storage.objects FOR DELETE TO authenticated
   USING (bucket_id = 'release-images' AND public.is_admin());
+
+-- Optional image alt text and credit line for release images
+ALTER TABLE public.releases ADD COLUMN IF NOT EXISTS image_alt text;
+ALTER TABLE public.releases ADD COLUMN IF NOT EXISTS image_credit text;
