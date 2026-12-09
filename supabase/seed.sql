@@ -11,7 +11,7 @@ VALUES
   (
     '11111111-1111-4111-8111-111111111101',
     'Meetanshi Magento & Shopify Extensions',
-    'Trusted ecommerce extensions, payment integrations, and performance tools built for growing online stores.',
+    'Magento 2 extensions, Shopify apps and ecommerce development services.',
     'https://meetanshi.com/',
     'Explore Meetanshi',
     NULL,
@@ -21,8 +21,8 @@ VALUES
   ),
   (
     '11111111-1111-4111-8111-111111111102',
-    'Max Estates Commercial & Residential Developments',
-    'Explore sustainable Grade-A workspaces and thoughtfully planned residential communities across NCR.',
+    'Max Estates',
+    'Commercial and residential developments in Delhi NCR, built around well-being.',
     'https://maxestates.in/',
     'View Max Estates',
     NULL,
@@ -32,9 +32,9 @@ VALUES
   ),
   (
     '11111111-1111-4111-8111-111111111103',
-    'ORA',
-    'Discover modern solutions from ORA. Update your exact destination URL in Admin.',
-    'https://publicprrelease.github.io/#todo-ora-url',
+    'ORA Group',
+    'Mumbai-based group with interests in real estate, land development, education, hospitality and warehousing.',
+    'https://ora.in/',
     'Visit ORA',
     NULL,
     'footer_strip',

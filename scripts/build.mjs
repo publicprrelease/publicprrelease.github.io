@@ -1300,26 +1300,18 @@ window.PPR_CONFIG = ${JSON.stringify(
   const latestFeed = releases.filter((r) => !featuredSlugs.has(r.slug));
   const allDisplayCards = latestFeed.length ? latestFeed : releases;
 
-  const heroHtml = `<section class="hero-section">
-  <div class="container hero-inner">
-    <span class="hero-eyebrow">Open Editorial Press Wire</span>
-    <h1 class="hero-title">Free Press Release Distribution</h1>
-    <p class="hero-sub">Publish verified company announcements, product launches, and milestones to journalists and search engines at zero cost.</p>
-    <div class="hero-actions">
-      <a class="btn btn-accent" href="/submit/">Submit Free PR</a>
-      <a class="btn btn-outline" href="#latest-releases">Browse Releases</a>
-    </div>
-    <div class="trust-strip" aria-label="Wire guarantees">
-      <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span> Free forever</span>
-      <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span> Reviewed by editors</span>
-      <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span> Indexed by Google</span>
-    </div>
+  const todayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date());
+  const heroHtml = `<section class="masthead-strip" aria-label="About this wire">
+  <div class="container masthead-inner">
+    <h1 class="masthead-title">${S.escapeHtml(cfg.SITE_NAME)}</h1>
+    <p class="masthead-sub">An independent wire for company announcements. An editor reads every release before it is published.</p>
+    <p class="masthead-meta"><time datetime="${new Date().toISOString().slice(0, 10)}">${S.escapeHtml(todayLabel)}</time> <span aria-hidden="true">&middot;</span> <a href="/submit/">Submit a release</a> <span aria-hidden="true">&middot;</span> <a href="/editorial-policy/">Editorial policy</a></p>
   </div>
 </section>`;
 
   const featuredHtml = featuredLead.length
     ? `<section class="section-block" aria-label="Featured releases">
-  <div class="section-head"><h2>Featured Releases</h2><a href="/newswire/">Full Newswire &rarr;</a></div>
+  <div class="section-head"><h2>Top story</h2><a href="/newswire/">Full Newswire &rarr;</a></div>
   <div class="featured-grid">
     ${featuredLead
       .map((f) => {
@@ -1393,8 +1385,8 @@ ${featuredHtml}
 
 <section id="latest-releases" class="section-block" aria-label="Latest releases">
   <div class="section-head">
-    <h2>Latest Releases</h2>
-    <a href="/rss.xml">RSS Feed &rarr;</a>
+    <h2>Latest releases</h2>
+    <a href="/rss.xml">RSS feed</a>
   </div>
   <div id="wire-release-list" class="cards-grid">
     ${allDisplayCards.length ? allDisplayCards.map((r) => renderReleaseCard(r, "h3")).join("\n") : '<div class="card prose-card" style="grid-column:1/-1;"><p>No approved press releases yet. <a href="/submit/">Submit the first announcement.</a></p></div>'}
