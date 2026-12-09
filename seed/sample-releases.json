@@ -3,7 +3,7 @@
     {
       "id": "11111111-1111-4111-8111-111111111101",
       "title": "Meetanshi Magento & Shopify Extensions",
-      "text": "Trusted ecommerce extensions, payment integrations, and performance tools built for growing online stores.",
+      "text": "Magento 2 extensions, Shopify apps and ecommerce development services.",
       "url": "https://meetanshi.com/",
       "button_label": "Explore Meetanshi",
       "image_url": null,
@@ -16,8 +16,8 @@
     },
     {
       "id": "11111111-1111-4111-8111-111111111102",
-      "title": "Max Estates Commercial & Residential Developments",
-      "text": "Explore sustainable Grade-A workspaces and thoughtfully planned residential communities across NCR.",
+      "title": "Max Estates",
+      "text": "Commercial and residential developments in Delhi NCR, built around well-being.",
       "url": "https://maxestates.in/",
       "button_label": "View Max Estates",
       "image_url": null,
@@ -30,9 +30,9 @@
     },
     {
       "id": "11111111-1111-4111-8111-111111111103",
-      "title": "ORA",
-      "text": "Discover modern solutions from ORA. (TODO: update link URL in Admin Promotions Manager.)",
-      "url": "https://publicprrelease.github.io/#todo-ora-url",
+      "title": "ORA Group",
+      "text": "Mumbai-based group with interests in real estate, land development, education, hospitality and warehousing.",
+      "url": "https://ora.in/",
       "button_label": "Visit ORA",
       "image_url": null,
       "placement": "footer_strip",
@@ -51,7 +51,11 @@
       "summary": "Demo announcement showing how an approved Technology press release renders with dateline, body formatting, issuer profile, and media contact details.",
       "body": "<p><strong>AUSTIN, TX</strong> — <em>Demo release for layout preview. Replace or delete once real submissions are approved.</em> Veridian Grid Inc. announced the availability of GridPulse 3.0, an open-standards telemetry platform built for municipal electric utilities and rural cooperatives managing distribution substations.</p><p>Unlike legacy supervisory systems requiring specialized gateway appliances, GridPulse runs on existing industrial Linux controllers and translates Modbus, DNP3, and IEC 61850 streams into unified health diagnostics.</p><h2>Designed for Engineering Teams</h2><p>Utility operators manage hundreds of feeder lines with lean field crews. GridPulse surfaces early thermal drift, harmonic distortion, and tap-changer wear alerts inside standard maintenance workflows.</p>",
       "category": "Technology",
-      "tags": ["Energy Tech", "Infrastructure", "Smart Grid"],
+      "tags": [
+        "Energy Tech",
+        "Infrastructure",
+        "Smart Grid"
+      ],
       "company": "Veridian Grid Inc. (Demo)",
       "company_slug": "veridian-grid-inc-demo",
       "company_about": "Demo issuer record illustrating the About the Issuer section on a published press release.",
@@ -78,7 +82,11 @@
       "summary": "Demo announcement illustrating an eCommerce release card, category classification, sponsored placement, and nofollow media contact block.",
       "body": "<p><strong>PORTLAND, OR</strong> — <em>Demo release for layout preview.</em> Kestrel Commerce introduced CheckoutCheck, an automated accessibility verification suite tailored to independent online storefronts preparing for peak retail seasons.</p><p>Store engineering teams can connect CheckoutCheck to staging URLs or continuous integration pipelines without embedding third-party tracking scripts on live customer sessions.</p><h2>Key Verification Capabilities</h2><ul><li>Keyboard focus-order verification across payment frames</li><li>Color-contrast checks for dynamic discount badges and error banners</li><li>Exportable WCAG 2.2 AA compliance summaries</li></ul>",
       "category": "eCommerce",
-      "tags": ["Retail Tech", "Accessibility", "Checkout"],
+      "tags": [
+        "Retail Tech",
+        "Accessibility",
+        "Checkout"
+      ],
       "company": "Kestrel Commerce (Demo)",
       "company_slug": "kestrel-commerce-demo",
       "company_about": "Demo issuer record illustrating how ecommerce companies appear on the wire.",
@@ -105,7 +113,11 @@
       "summary": "Demo announcement illustrating a Real Estate press release with dateline, project milestones, and in-article sponsored placement.",
       "body": "<p><strong>PUNE, INDIA</strong> — <em>Demo release for layout preview.</em> Northbridge Urban Developments announced the groundbreaking of The Baner Commons, a 1.4-million-square-foot mixed-use commercial and civic campus engineered for water and energy efficiency.</p><p>The district pairs shaded pedestrian courtyards with chilled-beam HVAC systems and rooftop solar arrays sized to offset daytime base load.</p><h2>Flexible Workspaces and Transit Links</h2><p>Phase I comprises two Grade-A office towers featuring column-free floorplates, neighborhood retail, and direct sheltered walkways connecting to upcoming metro feeder routes.</p>",
       "category": "Real Estate",
-      "tags": ["Commercial Real Estate", "Urban Development", "Sustainability"],
+      "tags": [
+        "Commercial Real Estate",
+        "Urban Development",
+        "Sustainability"
+      ],
       "company": "Northbridge Urban (Demo)",
       "company_slug": "northbridge-urban-demo",
       "company_about": "Demo issuer record illustrating how commercial real estate announcements are formatted.",
