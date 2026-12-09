@@ -261,7 +261,7 @@ function renderLayout({
 }) {
   const canonicalUrl = toAbsoluteUrl(cfg.SITE_URL, canonicalPath);
   const absImage = toAbsoluteUrl(cfg.SITE_URL, ogImage);
-  const fullTitle = title === cfg.SITE_NAME ? `${cfg.SITE_NAME} — Free Press Release Distribution` : `${title} — ${cfg.SITE_NAME}`;
+  const fullTitle = title === cfg.SITE_NAME ? `${cfg.SITE_NAME} | Free Press Release Distribution` : `${title} | ${cfg.SITE_NAME}`;
 
   const ldScripts = jsonLdBlocks
     .map((block) => `<script type="application/ld+json">${JSON.stringify(block)}</script>`)
