@@ -9,12 +9,11 @@ export const TRAFFIC_GUIDES = [
     updatedAt: "2026-12-09",
     intro:
       "Journalists skim hundreds of announcements every week. A clear, factual press release puts the core news in the first paragraph, skips marketing adjectives, and includes verifiable contact details.",
-    bodyHtml: `<p class="alert alert-warn"><strong>Editorial Draft:</strong> Review and customize author details in <code>config.js</code> before promoting externally.</p>
-<h2>1. Standard Press Release Structure</h2>
+    bodyHtml: `<h2>1. Standard Press Release Structure</h2>
 <ul>
-  <li><strong>Headline (60–110 characters):</strong> State the company, action, and concrete outcome in plain title case.</li>
-  <li><strong>Summary / Deck (150–300 characters):</strong> Two factual sentences explaining why the announcement matters right now.</li>
-  <li><strong>Dateline &amp; Lead Paragraph:</strong> Start with <code>CITY, STATE —</code> followed by who, what, when, and where.</li>
+  <li><strong>Headline (60-110 characters):</strong> State the company, action, and concrete outcome in plain title case.</li>
+  <li><strong>Summary / Deck (150-300 characters):</strong> Two factual sentences explaining why the announcement matters right now.</li>
+  <li><strong>Dateline &amp; Lead Paragraph:</strong> Start with <code>CITY, STATE -</code> followed by who, what, when, and where.</li>
   <li><strong>Supporting Context &amp; Quote:</strong> Include one specific metric or timeline and one non-generic quote from a named leader.</li>
   <li><strong>Boilerplate &amp; Media Contact:</strong> Close with an About section and a direct press email address.</li>
 </ul>
@@ -23,10 +22,10 @@ export const TRAFFIC_GUIDES = [
   <p><strong>Headline:</strong> [Company Name] Launches [Product / Initiative] to [Concrete Outcome]</p>
   <p><strong>Summary:</strong> [Company Name] today introduced [product/milestone], helping [target audience] achieve [measurable result] starting [date/region].</p>
   <p><strong>Body:</strong></p>
-  <p><strong>[CITY, STATE]</strong> — [Company Name] today announced [core announcement] for [audience or market]. Available starting [date], the [product/program] addresses [specific problem] by [how it works].</p>
+  <p><strong>[CITY, STATE]</strong>, [Company Name] today announced [core announcement] for [audience or market]. Available starting [date], the [product/program] addresses [specific problem] by [how it works].</p>
   <p>[Paragraph 2: Key facts, specifications, pricing, availability, or regional scope.]</p>
   <p>"[Direct, specific quote from named executive]," said [Full Name], [Title] at [Company Name].</p>
-  <p><strong>About [Company Name]:</strong> [2–3 factual sentences covering founding year, headquarters, and core business.]</p>
+  <p><strong>About [Company Name]:</strong> [2-3 factual sentences covering founding year, headquarters, and core business.]</p>
   <p><strong>Media Contact:</strong> [Name], [Email], [Website]</p>
 </div>
 <h2>3. Common Mistakes That Delay Approval</h2>
@@ -55,9 +54,8 @@ export const TRAFFIC_GUIDES = [
     publishedAt: "2026-12-09",
     updatedAt: "2026-12-09",
     intro:
-      "Real estate announcements earn media coverage when they report concrete project figures—square footage, location, transit proximity, sustainability certifications, and handover timelines—rather than vague lifestyle claims.",
-    bodyHtml: `<p class="alert alert-warn"><strong>Editorial Draft:</strong> Review and customize author details in <code>config.js</code> before promoting externally.</p>
-<h2>1. What Real Estate Reporters Look For</h2>
+      "Real estate announcements earn media coverage when they report concrete project figures-square footage, location, transit proximity, sustainability certifications, and handover timelines-rather than vague lifestyle claims.",
+    bodyHtml: `<h2>1. What Real Estate Reporters Look For</h2>
 <ul>
   <li><strong>Exact location &amp; corridor:</strong> Name the city, neighborhood, and nearby transit or commercial hubs.</li>
   <li><strong>Project scale:</strong> State total square footage, unit count, floorplate size, or capital commitment.</li>
@@ -67,7 +65,7 @@ export const TRAFFIC_GUIDES = [
 <div class="template-box">
   <p><strong>Headline:</strong> [Developer Name] Breaks Ground on [Sq. Ft.] Mixed-Use Commercial Campus in [City]</p>
   <p><strong>Summary:</strong> Construction has begun on [Project Name], adding [number] square feet of Grade-A workspace and neighborhood retail near [Transit Corridor], with Phase I completion scheduled for [Quarter Year].</p>
-  <p><strong>[CITY, COUNTRY]</strong> — [Developer Name] today announced the groundbreaking of [Project Name], a [size] commercial and retail development located in [District]. Engineered for [sustainability standard], the campus integrates [key design/utility facts].</p>
+  <p><strong>[CITY, COUNTRY]</strong>, [Developer Name] today announced the groundbreaking of [Project Name], a [size] commercial and retail development located in [District]. Engineered for [sustainability standard], the campus integrates [key design/utility facts].</p>
   <p>Phase I includes [number] towers offering [floorplate] square-foot floorplates and [parking/transit details]. Pre-leasing opens in [Quarter Year].</p>
   <p>"[Specific statement on tenant demand, engineering, or delivery timeline]," said [Name], [Title] at [Developer Name].</p>
 </div>
@@ -98,8 +96,7 @@ export const TRAFFIC_GUIDES = [
     updatedAt: "2026-12-09",
     intro:
       "Choosing between a free press release wire and a paid distribution service depends on whether you need public web indexing and an official archive URL or regulated financial disclosure syndication.",
-    bodyHtml: `<p class="alert alert-warn"><strong>Editorial Draft:</strong> Review and customize author details in <code>config.js</code> before promoting externally.</p>
-<h2>1. Side-by-Side Comparison</h2>
+    bodyHtml: `<h2>1. Side-by-Side Comparison</h2>
 <table class="compare-table">
   <thead>
     <tr>
@@ -112,7 +109,7 @@ export const TRAFFIC_GUIDES = [
     <tr>
       <td><strong>Cost per Release</strong></td>
       <td>$0 (Free forever)</td>
-      <td>$100 – $1,500+ per release</td>
+      <td>$100 - $1,500+ per release</td>
     </tr>
     <tr>
       <td><strong>Best Use Case</strong></td>
@@ -132,7 +129,7 @@ export const TRAFFIC_GUIDES = [
   </tbody>
 </table>
 <h2>2. When Free Distribution Is Enough</h2>
-<p>For most startups, software teams, regional businesses, and agencies, an editor-vetted static press release page paired with direct journalist outreach outperforms expensive bulk wire syndication—which mostly duplicates text across low-readership partner feeds.</p>
+<p>For most startups, software teams, regional businesses, and agencies, an editor-vetted static press release page paired with direct journalist outreach outperforms expensive bulk wire syndication-which mostly duplicates text across low-readership partner feeds.</p>
 <h2>3. When Paid Wires Make Sense</h2>
 <p>Publicly traded corporations issuing quarterly earnings or material disclosures often rely on legacy paid wires specifically for regulatory compliance and institutional terminal feeds.</p>`,
     faqs: [
