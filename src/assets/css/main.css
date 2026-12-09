@@ -624,3 +624,58 @@ main { flex: 1; padding: 2rem 0 3.5rem; }
 .footer-grid ul { list-style: none; margin: 0; padding: 0; }
 .footer-grid li { margin-bottom: 0.42rem; }
 .footer-bottom { padding-top: 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; font-size: 0.82rem; color: #b4c2d4; }
+
+
+/* Issuer Logo, Trust Elements, Demo Badge & Guide Templates */
+.issuer-row { display: inline-flex; align-items: center; gap: 0.45rem; }
+.issuer-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  background: #fff;
+  flex-shrink: 0;
+}
+.issuer-monogram {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--navy);
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.badge-demo { background: #eef1f6; color: #3d4b5e; border-color: #cbd5e1; }
+.trust-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.15rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+.article-meta-bar { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 0.6rem; }
+.template-box {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--navy);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  margin: 1.25rem 0;
+  font-size: 0.94rem;
+}
+.faq-list { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 1rem; }
+.faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem; }
+.faq-item h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.faq-item p { margin: 0; font-size: 0.94rem; color: var(--ink-muted); }
+.compare-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.92rem; }
+.compare-table th, .compare-table td { border: 1px solid var(--border); padding: 0.65rem 0.75rem; text-align: left; }
+.compare-table th { background: var(--surface); color: var(--navy); }

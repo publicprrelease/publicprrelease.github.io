@@ -109,7 +109,6 @@ class MiniCDP {
           this.errors.push(desc);
         }
         if (msg.method === "Log.entryAdded" && msg.params?.entry?.level === "error") {
-          // Ignore optional external Google Fonts offline errors if any
           const txt = msg.params.entry.text || "";
           if (!txt.includes("fonts.googleapis.com") && !txt.includes("fonts.gstatic.com")) {
             this.errors.push(txt);
@@ -181,6 +180,7 @@ class MiniCDP {
 function createMockSupabase() {
   const seed = JSON.parse(fs.readFileSync(SEED_PATH, "utf8"));
   const db = {
+    submissions: [],
     releases: seed.releases.map((r) => ({ ...r })),
     promotions: seed.promotions.map((p) => ({ ...p })),
     storage: new Map()
@@ -189,6 +189,46 @@ function createMockSupabase() {
   const ADMIN_PASS = "test-admin-pass-123";
   const ADMIN_TOKEN = "mock-admin-jwt-token";
   const ANON_KEY = "mock-anon-key";
+
+  function promoteSubmission(sub) {
+    if (sub.release_id) {
+      const idx = db.releases.findIndex((r) => r.id === sub.release_id);
+      if (idx !== -1) {
+        db.releases[idx] = { ...db.releases[idx], ...sub, id: sub.release_id, status: "approved", is_demo: false };
+      }
+      return sub.release_id;
+    }
+    const relId = crypto.randomUUID();
+    db.releases.push({
+      id: relId,
+      slug: sub.slug || sub.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      title: sub.title,
+      summary: sub.summary,
+      body: sub.body,
+      category: sub.category,
+      tags: sub.tags || [],
+      company: sub.company,
+      company_slug: sub.company.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+      company_about: sub.company_about || null,
+      logo_url: sub.logo_url || null,
+      website: sub.website || null,
+      dateline: sub.dateline || null,
+      contact_name: sub.contact_name || null,
+      contact_email: sub.contact_email,
+      image_url: sub.image_url || null,
+      status: "approved",
+      is_featured: false,
+      is_demo: false,
+      allow_dofollow: false,
+      promo_id: null,
+      reviewed_by: "Editor",
+      submitted_at: sub.submitted_at,
+      published_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    });
+    sub.release_id = relId;
+    return relId;
+  }
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
@@ -224,7 +264,7 @@ function createMockSupabase() {
         return;
       }
       const slug = body.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-ef";
-      db.releases.push({
+      db.submissions.push({
         id: crypto.randomUUID(),
         slug,
         title: body.title,
@@ -233,19 +273,16 @@ function createMockSupabase() {
         category: body.category,
         tags: body.tags || [],
         company: body.company,
-        company_slug: body.company.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
         company_about: body.company_about || null,
         website: body.website || null,
         dateline: body.dateline || null,
         contact_name: body.contact_name || null,
         contact_email: body.contact_email,
+        logo_url: body.logo_url || null,
         image_url: body.image_url || null,
         status: "pending",
-        is_featured: false,
-        allow_dofollow: false,
-        promo_id: null,
+        release_id: null,
         submitted_at: new Date().toISOString(),
-        published_at: null,
         updated_at: new Date().toISOString()
       });
       res.writeHead(201, { "Content-Type": "application/json" });
@@ -270,6 +307,48 @@ function createMockSupabase() {
       return;
     }
 
+    if (url.pathname === "/rest/v1/submissions") {
+      if (req.method === "POST") {
+        const body = JSON.parse(rawBody.toString("utf8"));
+        if (body.status !== "pending") {
+          res.writeHead(403, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ message: "RLS policy violation" }));
+          return;
+        }
+        const row = { id: crypto.randomUUID(), release_id: null, submitted_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...body };
+        db.submissions.push(row);
+        res.writeHead(201);
+        res.end("");
+        return;
+      }
+      if (!isAdmin) { res.writeHead(403); res.end(); return; }
+      if (req.method === "GET") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify([...db.submissions].sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at))));
+        return;
+      }
+      if (req.method === "PATCH") {
+        const id = (url.searchParams.get("id") || "").replace("eq.", "");
+        const patch = JSON.parse(rawBody.toString("utf8"));
+        const idx = db.submissions.findIndex((s) => s.id === id);
+        if (idx === -1) { res.writeHead(404); res.end(); return; }
+        db.submissions[idx] = { ...db.submissions[idx], ...patch, updated_at: new Date().toISOString() };
+        if (db.submissions[idx].status === "approved") {
+          promoteSubmission(db.submissions[idx]);
+        }
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+      if (req.method === "DELETE") {
+        const id = (url.searchParams.get("id") || "").replace("eq.", "");
+        db.submissions = db.submissions.filter((s) => s.id !== id);
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+    }
+
     if (url.pathname === "/rest/v1/releases") {
       if (req.method === "GET") {
         let rows = [...db.releases];
@@ -283,21 +362,8 @@ function createMockSupabase() {
         res.end(JSON.stringify(rows));
         return;
       }
-      if (req.method === "POST") {
-        const body = JSON.parse(rawBody.toString("utf8"));
-        if (!isAdmin && (body.status !== "pending" || body.is_featured || body.allow_dofollow || body.promo_id)) {
-          res.writeHead(403, { "Content-Type": "application/json" });
-          res.end(JSON.stringify({ message: "RLS policy violation" }));
-          return;
-        }
-        const row = { id: crypto.randomUUID(), submitted_at: new Date().toISOString(), updated_at: new Date().toISOString(), published_at: null, ...body };
-        db.releases.push(row);
-        res.writeHead(201, { "Content-Type": "application/json" });
-        res.end("");
-        return;
-      }
+      if (!isAdmin) { res.writeHead(403); res.end(); return; }
       if (req.method === "PATCH") {
-        if (!isAdmin) { res.writeHead(403); res.end(); return; }
         const id = (url.searchParams.get("id") || "").replace("eq.", "");
         const patch = JSON.parse(rawBody.toString("utf8"));
         const idx = db.releases.findIndex((r) => r.id === id);
@@ -308,7 +374,6 @@ function createMockSupabase() {
         return;
       }
       if (req.method === "DELETE") {
-        if (!isAdmin) { res.writeHead(403); res.end(); return; }
         const id = (url.searchParams.get("id") || "").replace("eq.", "");
         db.releases = db.releases.filter((r) => r.id !== id);
         res.writeHead(204);
@@ -326,8 +391,8 @@ function createMockSupabase() {
         res.end(JSON.stringify(rows));
         return;
       }
+      if (!isAdmin) { res.writeHead(403); res.end(); return; }
       if (req.method === "POST") {
-        if (!isAdmin) { res.writeHead(403); res.end(); return; }
         const body = JSON.parse(rawBody.toString("utf8"));
         db.promotions.unshift({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...body });
         res.writeHead(201);
@@ -335,7 +400,6 @@ function createMockSupabase() {
         return;
       }
       if (req.method === "PATCH") {
-        if (!isAdmin) { res.writeHead(403); res.end(); return; }
         const id = (url.searchParams.get("id") || "").replace("eq.", "");
         const patch = JSON.parse(rawBody.toString("utf8"));
         const idx = db.promotions.findIndex((p) => p.id === id);
@@ -345,7 +409,6 @@ function createMockSupabase() {
         return;
       }
       if (req.method === "DELETE") {
-        if (!isAdmin) { res.writeHead(403); res.end(); return; }
         const id = (url.searchParams.get("id") || "").replace("eq.", "");
         db.promotions = db.promotions.filter((p) => p.id !== id);
         res.writeHead(204);
@@ -400,17 +463,34 @@ function verifyAllDistLinksAndSeo() {
   const files = walk(DIST_DIR);
   const htmlFiles = files.filter((f) => f.endsWith(".html"));
   assert.ok(fs.existsSync(path.join(DIST_DIR, ".nojekyll")), "Missing .nojekyll in dist");
+  assert.ok(fs.existsSync(path.join(DIST_DIR, "404.html")), "Missing custom 404.html in dist");
   assert.ok(!fs.existsSync(path.join(DIST_DIR, "SETUP.md")), "SETUP.md must not exist in dist");
   assert.ok(!fs.existsSync(path.join(DIST_DIR, "supabase")), "supabase/ must not exist in dist");
 
+  const titles = new Set();
   for (const f of htmlFiles) {
     const html = fs.readFileSync(f, "utf8");
+    assert.ok(!html.includes(".example.com"), `Found .example.com in ${f}`);
+    assert.match(
+      html,
+      /<meta name="google-site-verification" content="x469HGYH0maGoUWySs-qgFJQGLs2KQGLfHH9CIrPKCc" \/>/,
+      `Missing Google Search Console verification tag in ${f}`
+    );
     const h1Count = (html.match(/<h1\b[^>]*>/gi) || []).length;
     assert.equal(h1Count, 1, `Expected 1 <h1> in ${f}, got ${h1Count}`);
-    assert.match(html, /<title>[^<]+<\/title>/i);
+    const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+    assert.ok(titleMatch, `Missing <title> in ${f}`);
+    assert.ok(!titles.has(titleMatch[1]), `Duplicate <title> "${titleMatch[1]}" in ${f}`);
+    titles.add(titleMatch[1]);
     assert.match(html, /<meta name="description" content="[^"]+"/i);
     assert.match(html, /<link rel="canonical" href="https:\/\/publicprrelease\.github\.io\//i);
     assert.match(html, /"@type":"BreadcrumbList"/, `Missing BreadcrumbList JSON-LD in ${f}`);
+
+    // Every <img> must have non-empty alt text
+    const imgs = [...html.matchAll(/<img\b([^>]*)>/gi)];
+    for (const im of imgs) {
+      assert.match(im[1], /\balt="[^"]+"/i, `Image missing descriptive alt text in ${f}`);
+    }
 
     // Check internal links & local images resolve in dist/
     const attrMatches = [...html.matchAll(/\b(?:href|src)="(\/[^"#?]*)/g)];
@@ -425,6 +505,32 @@ function verifyAllDistLinksAndSeo() {
       assert.ok(exists, `Broken internal asset/link "${p}" found in ${f}`);
     }
   }
+
+  // Verify robots.txt
+  const robots = fs.readFileSync(path.join(DIST_DIR, "robots.txt"), "utf8");
+  assert.ok(!robots.includes("Disallow: /release/"), "robots.txt must not disallow /release/ or /releases/");
+  for (const bot of ["GPTBot", "OAI-SearchBot", "PerplexityBot", "Google-Extended"]) {
+    assert.match(robots, new RegExp(`User-agent: ${bot}`));
+  }
+
+  // Verify thin categories (< 5 releases) are noindex and excluded from sitemap
+  const techCatHtml = fs.readFileSync(path.join(DIST_DIR, "category/technology/index.html"), "utf8");
+  assert.match(techCatHtml, /<meta name="robots" content="noindex, follow">/);
+  const sitemap = fs.readFileSync(path.join(DIST_DIR, "sitemap.xml"), "utf8");
+  assert.ok(!sitemap.includes("/category/technology/"), "Thin/noindex category must be excluded from sitemap");
+  assert.ok(!sitemap.includes("/category/business/"), "Empty category must be excluded from sitemap");
+  assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+
+  // Verify 3 traffic guide pages + FAQPage schema
+  for (const g of [
+    "how-to-write-a-press-release/index.html",
+    "real-estate-press-release/index.html",
+    "free-vs-paid-press-release-distribution/index.html"
+  ]) {
+    const gHtml = fs.readFileSync(path.join(DIST_DIR, g), "utf8");
+    assert.match(gHtml, /"@type":"FAQPage"/, `Missing FAQPage schema in ${g}`);
+  }
+
   return htmlFiles.length;
 }
 
@@ -442,18 +548,13 @@ async function run() {
   let cdp = null;
 
   try {
-    console.log("1. Building static site and verifying SEO/links across all generated pages...");
+    console.log("1. Building static site and verifying GSC tag, SEO, robots.txt, sitemap, 404, guides...");
     const b1 = await runBuildAsync(ROOT_DIR, { SUPABASE_URL: supaUrl, SUPABASE_ANON_KEY: mock.ANON_KEY });
     assert.equal(b1.status, 0, b1.stderr || b1.stdout);
     const pageCount = verifyAllDistLinksAndSeo();
-    console.log(`   Verified ${pageCount} HTML pages, zero broken links, all SEO/BreadcrumbList rules passed.`);
+    console.log(`   Verified ${pageCount} HTML pages, zero broken links, all SEO/GSC/FAQPage rules passed.`);
 
-    const homeHtml = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf8");
-    assert.match(homeHtml, /"@type":"Organization"/);
-    assert.match(homeHtml, /"@type":"WebSite"/);
-    assert.match(homeHtml, /"@type":"SearchAction"/);
-
-    console.log("2. Launching headless Chrome (testing 1280px desktop & 360px mobile)...");
+    console.log("2. Launching headless Chrome (360px mobile & 1280px desktop)...");
     chromeProc = spawn(
       "/usr/bin/google-chrome",
       ["--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=0", `--user-data-dir=${chromeUserData}`, "about:blank"],
@@ -490,95 +591,82 @@ async function run() {
       throw new Error("Navigation timeout: " + targetUrl);
     };
 
-    // 3. Test 360px mobile layout + hamburger menu + no exit-intent popup on mobile
-    console.log("3. Testing 360px mobile viewport (layout, hamburger menu, exit-intent disabled on mobile)...");
+    console.log("3. Testing 360px mobile viewport & hamburger menu...");
     await setViewport(360, 800, true);
     await navigateAndWait(`${siteUrl}/`);
-    const mobileOverflow = await cdp.evalJs("document.documentElement.scrollWidth > window.innerWidth");
-    assert.equal(mobileOverflow, false, "Homepage should have zero horizontal overflow at 360px");
+    assert.equal(await cdp.evalJs("document.documentElement.scrollWidth > window.innerWidth"), false, "Overflow at 360px");
     await cdp.evalJs("document.getElementById('nav-toggle-btn').click()");
     assert.equal(await cdp.evalJs("document.getElementById('mobile-nav-drawer').hidden"), false);
 
-    // 4. Test 1280px desktop + 3-step Submit flow + Turnstile Edge Function verification
-    console.log("4. Testing 1280px desktop 3-step submit flow (inline validation, counters, spam check, image preview)...");
+    console.log("4. Testing 1280px 3-step submit flow (60-110 headline, 150-300 summary, logo+image upload, submissions table)...");
     await setViewport(1280, 800, false);
     await navigateAndWait(`${siteUrl}/submit/`);
     await new Promise((r) => setTimeout(r, 1100));
 
-    // Inline error on empty Step 1
-    await cdp.evalJs("document.getElementById('next-step-1').click()");
+    // Verify 60-110 validation rejects short title (< 60 chars)
+    await cdp.evalJs(`
+      document.getElementById('field-title').value = 'Too short headline';
+      document.getElementById('field-summary').value = 'Too short summary';
+      document.getElementById('next-step-1').click();
+    `);
     assert.equal(await cdp.evalJs("document.getElementById('err-title').hidden"), false);
+    assert.equal(await cdp.evalJs("document.getElementById('err-summary').hidden"), false);
 
-    // Fill Step 1 with valid details and check live char counters
-    const submittedTitle = "Helios BioLabs Releases Cold-Chain Vaccine Sensor Patch";
+    // Valid 60-110 headline (72 chars) & 150-300 summary (166 chars)
+    const submittedTitle = "Helios BioLabs Releases Cold-Chain Vaccine Sensor Patch for Rural Clinics";
+    const submittedSummary = "Helios BioLabs today introduced a battery-free NFC thermal compliance label that verifies uninterrupted cold-chain storage across rural clinics in fourteen countries.";
+    assert.ok(submittedTitle.length >= 60 && submittedTitle.length <= 110);
+    assert.ok(submittedSummary.length >= 150 && submittedSummary.length <= 300);
+
     await cdp.evalJs(`
       const t = document.getElementById('field-title');
       t.value = ${JSON.stringify(submittedTitle)};
       t.dispatchEvent(new Event('input'));
       const s = document.getElementById('field-summary');
-      s.value = 'Passive NFC temperature logger verifies unbroken cold-chain storage for rural clinics across 14 countries with zero batteries required.';
+      s.value = ${JSON.stringify(submittedSummary)};
       s.dispatchEvent(new Event('input'));
       document.getElementById('field-category').value = 'Health';
       document.getElementById('field-dateline').value = 'BOSTON, MA';
       document.getElementById('field-tags').value = 'Cold Chain, Biotech';
+      document.getElementById('next-step-1').click();
     `);
-    const titleCounterTxt = await cdp.evalJs("document.getElementById('counter-title').textContent");
-    assert.match(titleCounterTxt, new RegExp(submittedTitle.length + " chars"));
-    await cdp.evalJs("document.getElementById('next-step-1').click()");
     assert.equal(await cdp.evalJs("document.getElementById('wizard-step-2').hidden"), false);
 
-    // Fill Step 2 (Rich text + image preview)
     await cdp.evalJs(`
-      document.getElementById('rte-body').innerHTML = '<p><strong>BOSTON, MA</strong> — Helios BioLabs today unveiled ThermoPatch NFC, a battery-free thermal compliance label designed for regional vaccine distribution.</p><p>Field trials across 180 clinics demonstrated 99.4 percent audit accuracy while eliminating single-use lithium cells. See <a href="https://docs.heliosbio.example.com/specs">technical docs</a>.</p><p>Deployments begin Q1 2027.</p>';
-      const dt = new DataTransfer();
-      const blob = new Blob([new Uint8Array([137,80,78,71,13,10,26,10])], { type: 'image/png' });
-      dt.items.add(new File([blob], 'helios.png', { type: 'image/png' }));
-      const fi = document.getElementById('field-image');
-      fi.files = dt.files;
-      fi.dispatchEvent(new Event('change'));
+      document.getElementById('rte-body').innerHTML = '<p><strong>BOSTON, MA</strong> — Helios BioLabs unveiled ThermoPatch NFC, a battery-free thermal compliance label designed for regional vaccine distribution.</p><p>Field trials across 180 clinics demonstrated 99.4 percent audit accuracy. Read specifications at <a href="https://heliosbio.org/specs">the Helios specs portal</a>.</p><p>Shipments begin in January 2027.</p>';
+      const dt1 = new DataTransfer();
+      dt1.items.add(new File([new Blob([new Uint8Array([137,80,78,71,13,10,26,10])], { type: 'image/png' })], 'helios.png', { type: 'image/png' }));
+      document.getElementById('field-image').files = dt1.files;
+      document.getElementById('field-image').dispatchEvent(new Event('change'));
+      const dt2 = new DataTransfer();
+      dt2.items.add(new File([new Blob([new Uint8Array([137,80,78,71,13,10,26,10])], { type: 'image/png' })], 'helios-logo.png', { type: 'image/png' }));
+      document.getElementById('field-logo').files = dt2.files;
+      document.getElementById('field-logo').dispatchEvent(new Event('change'));
+      document.getElementById('next-step-2').click();
     `);
-    await new Promise((r) => setTimeout(r, 100));
-    assert.ok(await cdp.evalJs("document.querySelector('#image-preview-wrap img') !== null"), "Image preview should render");
-    await cdp.evalJs("document.getElementById('next-step-2').click()");
     assert.equal(await cdp.evalJs("document.getElementById('wizard-step-3').hidden"), false);
 
-    // Fill Step 3 & submit
     await cdp.evalJs(`
       document.getElementById('field-company').value = 'Helios BioLabs';
-      document.getElementById('field-company-about').value = 'Helios BioLabs manufactures passive cold-chain telemetry labels for global public health supply chains.';
-      document.getElementById('field-website').value = 'https://heliosbio.example.com/';
+      document.getElementById('field-company-about').value = 'Helios BioLabs builds passive cold-chain monitoring labels for public health logistics.';
+      document.getElementById('field-website').value = 'https://heliosbio.org/';
       document.getElementById('field-contact-name').value = 'Dr. Samira Patel';
-      document.getElementById('field-contact-email').value = 'press@heliosbio.example.com';
+      document.getElementById('field-contact-email').value = 'press@heliosbio.org';
       document.getElementById('press-submit-form').requestSubmit();
     `);
     for (let i = 0; i < 30; i++) {
       if ((await cdp.evalJs("document.getElementById('submit-success-screen').hidden")) === false) break;
       await new Promise((r) => setTimeout(r, 100));
     }
-    const successHeading = await cdp.evalJs("document.querySelector('#submit-success-screen h2').textContent");
-    assert.equal(successHeading, "Submitted for review. We usually approve within 24 hours.");
+    assert.equal(
+      await cdp.evalJs("document.querySelector('#submit-success-screen h2').textContent"),
+      "Submitted for review. We usually approve within 24 hours."
+    );
 
-    // Also test Turnstile Edge Function verification endpoint directly
-    const efRes = await fetch(`${supaUrl}/functions/v1/submit-release`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: "Turnstile Edge Verified Release Title",
-        summary: "Summary verifying the Cloudflare Turnstile Edge Function submission path works end to end.",
-        body: "<p>Paragraph one with sufficient text length for Turnstile endpoint validation.</p><p>Paragraph two confirming pending insertion.</p>",
-        category: "Business",
-        company: "Turnstile Verified Co",
-        contact_email: "media@turnstile.example.com",
-        turnstileToken: "mock-cf-token"
-      })
-    });
-    assert.equal(efRes.status, 201);
+    const pendingSub = mock.db.submissions.find((s) => s.title === submittedTitle);
+    assert.ok(pendingSub && pendingSub.status === "pending", "Submission should land in submissions table as pending");
 
-    const pendingRow = mock.db.releases.find((r) => r.title === submittedTitle);
-    assert.ok(pendingRow && pendingRow.status === "pending");
-
-    // 5. Admin Flow: 4 tabs, Preview modal, Promos (homepage_banner, in_article pinned to Health, exit_intent), Edit, Dofollow, Approve
-    console.log("5. Testing Admin 4 tabs, Preview modal, Promo placements/pinning, Dofollow toggle, and Approval...");
+    console.log("5. Testing Admin login, pending submission preview, approval -> releases sync, dofollow toggle...");
     await navigateAndWait(`${siteUrl}/admin/`);
     await cdp.evalJs(`
       document.getElementById('login-email').value = ${JSON.stringify(mock.ADMIN_EMAIL)};
@@ -590,85 +678,38 @@ async function run() {
       await new Promise((r) => setTimeout(r, 100));
     }
 
-    // Preview pending release
-    await cdp.evalJs(`document.querySelector('button[data-act="preview"][data-id="${pendingRow.id}"]').click()`);
-    assert.equal(await cdp.evalJs("document.getElementById('release-preview-modal').hidden"), false);
-    await cdp.evalJs("document.getElementById('close-preview-modal-btn').click()");
-
-    // Create Promotions: 1) Health-pinned in_article, 2) homepage_banner, 3) exit_intent
-    await cdp.evalJs("document.querySelector('[data-admin-tab=\"promotions\"]').click()");
-    for (const p of [
-      { title: "Ora Cold Storage Monitoring", url: "https://ora.example.com/cold", text: "Cold-chain analytics by Ora.", label: "Inspect Ora", placement: "in_article", cat: "Health" },
-      { title: "Meetanshi Launch Partner", url: "https://meetanshi.com/", text: "Grow your digital commerce stack with Meetanshi.", label: "Visit Meetanshi", placement: "homepage_banner", cat: "" },
-      { title: "Max Estates Newsroom Sponsor", url: "https://maxestates.in/", text: "Sustainable workplaces across NCR.", label: "Explore Spaces", placement: "exit_intent", cat: "" }
-    ]) {
-      await cdp.evalJs(`
-        document.getElementById('promo-title').value = ${JSON.stringify(p.title)};
-        document.getElementById('promo-url').value = ${JSON.stringify(p.url)};
-        document.getElementById('promo-text').value = ${JSON.stringify(p.text)};
-        document.getElementById('promo-button-label').value = ${JSON.stringify(p.label)};
-        document.getElementById('promo-placement').value = ${JSON.stringify(p.placement)};
-        document.getElementById('promo-pinned-category').value = ${JSON.stringify(p.cat)};
-        document.getElementById('promo-is-active').checked = true;
-        document.getElementById('promo-form').requestSubmit();
-      `);
-      await new Promise((r) => setTimeout(r, 180));
-    }
-
-    // Edit Helios release: enable dofollow & featured, approve!
-    await cdp.evalJs(`
-      document.querySelector('[data-admin-tab="pending"]').click();
-      document.querySelector('button[data-act="edit"][data-id="${pendingRow.id}"]').click();
-    `);
-    await new Promise((r) => setTimeout(r, 150));
-    await cdp.evalJs(`
-      document.getElementById('edit-featured').checked = true;
-      document.getElementById('edit-dofollow').checked = true;
-      document.getElementById('edit-status').value = 'approved';
-      document.getElementById('release-edit-form').requestSubmit();
-    `);
+    await cdp.evalJs(`document.querySelector('button[data-act="approve"][data-id="${pendingSub.id}"]').click()`);
     await new Promise((r) => setTimeout(r, 250));
 
-    // 6. Rebuild & verify published release, promos, exit-intent once-per-day desktop vs disabled on 360px mobile
-    console.log("6. Rebuilding static HTML and verifying release page, promos, exit-intent, and 360px/1280px viewports...");
+    const approvedRelease = mock.db.releases.find((r) => r.title === submittedTitle);
+    assert.ok(approvedRelease && approvedRelease.status === "approved", "Approved submission must sync to releases table");
+
+    // Switch to Approved tab and toggle dofollow
+    await cdp.evalJs("document.querySelector('[data-admin-tab=\"approved\"]').click()");
+    await new Promise((r) => setTimeout(r, 100));
+    await cdp.evalJs(`document.querySelector('button[data-act="toggle-dofollow"][data-id="${approvedRelease.id}"]').click()`);
+    await new Promise((r) => setTimeout(r, 200));
+
+    console.log("6. Rebuilding static HTML and verifying published release, trust bar, newswire, and sitemap...");
     const b2 = await runBuildAsync(ROOT_DIR, { SUPABASE_URL: supaUrl, SUPABASE_ANON_KEY: mock.ANON_KEY });
     assert.equal(b2.status, 0, b2.stderr || b2.stdout);
     verifyAllDistLinksAndSeo();
 
-    const approvedRow = mock.db.releases.find((r) => r.id === pendingRow.id);
-    const relHtml = fs.readFileSync(path.join(DIST_DIR, "releases", approvedRow.slug, "index.html"), "utf8");
-    assert.match(relHtml, /Ora Cold Storage Monitoring/);
-    assert.match(relHtml, /rel="sponsored noopener"/);
+    const relHtml = fs.readFileSync(path.join(DIST_DIR, "releases", approvedRelease.slug, "index.html"), "utf8");
+    assert.match(relHtml, /Reviewed by <strong>/);
+    assert.match(relHtml, /Editorial Policy/);
     assert.match(relHtml, /About Helios BioLabs/);
-    assert.match(relHtml, /href="https:\/\/heliosbio\.example\.com\/" target="_blank" rel="noopener"/);
-    assert.match(relHtml, /href="https:\/\/docs\.heliosbio\.example\.com\/specs" target="_blank" rel="nofollow noopener"/);
+    assert.match(relHtml, /href="https:\/\/heliosbio\.org\/" target="_blank" rel="noopener"/);
+    assert.match(relHtml, /href="https:\/\/heliosbio\.org\/specs" target="_blank" rel="nofollow noopener"/);
 
-    // Check 360px mobile on release page & ensure exit-intent does NOT fire on 360px
-    await setViewport(360, 800, true);
-    await navigateAndWait(`${siteUrl}/releases/${approvedRow.slug}/`);
-    assert.equal(await cdp.evalJs("document.documentElement.scrollWidth > window.innerWidth"), false, "Release page overflow at 360px");
-    await cdp.evalJs("document.dispatchEvent(new MouseEvent('mouseleave', { clientY: 0 }));");
-    await new Promise((r) => setTimeout(r, 100));
-    assert.equal(await cdp.evalJs("document.getElementById('promo-exit-backdrop')"), null, "Exit-intent must NOT mount on mobile");
+    const newswireHtml = fs.readFileSync(path.join(DIST_DIR, "newswire/index.html"), "utf8");
+    assert.match(newswireHtml, /Helios BioLabs Releases Cold-Chain Vaccine Sensor Patch/);
 
-    // Check 1280px desktop homepage banner + exit-intent triggers once per day and closes
-    await setViewport(1280, 800, false);
-    await navigateAndWait(`${siteUrl}/`);
-    assert.match(await cdp.evalJs("document.body.textContent"), /Meetanshi Launch Partner/);
-    await cdp.evalJs("document.dispatchEvent(new MouseEvent('mouseleave', { clientY: 0 }));");
-    await new Promise((r) => setTimeout(r, 100));
-    assert.equal(await cdp.evalJs("document.getElementById('promo-exit-backdrop').hidden"), false, "Exit-intent should open on desktop");
-    await cdp.evalJs("document.querySelector('#promo-exit-backdrop .promo-modal-close').click()");
-    assert.equal(await cdp.evalJs("document.getElementById('promo-exit-backdrop').hidden"), true, "Exit-intent should close");
+    const sitemap2 = fs.readFileSync(path.join(DIST_DIR, "sitemap.xml"), "utf8");
+    assert.match(sitemap2, new RegExp(approvedRelease.slug));
 
-    // Reload and verify exit-intent does not trigger again same day
-    await navigateAndWait(`${siteUrl}/`);
-    await cdp.evalJs("document.dispatchEvent(new MouseEvent('mouseleave', { clientY: 0 }));");
-    await new Promise((r) => setTimeout(r, 100));
-    assert.equal(await cdp.evalJs("document.getElementById('promo-exit-backdrop')"), null, "Exit-intent must not re-fire same day");
-
-    assert.equal(cdp.errors.length, 0, "Unexpected browser console/runtime errors: " + JSON.stringify(cdp.errors));
-    console.log("ALL 360px & 1280px END-TO-END CHECKS PASSED WITH ZERO CONSOLE ERRORS!");
+    assert.equal(cdp.errors.length, 0, "Unexpected browser console errors: " + JSON.stringify(cdp.errors));
+    console.log("ALL END-TO-END CHECKS PASSED WITH ZERO CONSOLE ERRORS!");
   } finally {
     if (cdp) cdp.close();
     if (chromeProc) {

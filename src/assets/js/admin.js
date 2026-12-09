@@ -3,13 +3,14 @@
 
   var S = root.PPRSanitize;
   var SB = root.PPRSupabase;
-  var FALLBACK_IMG = "/assets/img/fallback-release.svg";
 
   var state = {
+    submissions: [],
     releases: [],
     promotions: [],
     activeTab: "pending",
-    editingReleaseId: null,
+    editingSource: null, // "submissions" or "releases"
+    editingId: null,
     editingPromoId: null
   };
 
@@ -42,11 +43,13 @@
 
   async function loadAllData() {
     var results = await Promise.all([
-      SB.restSelect("releases", "order=submitted_at.desc", true),
+      SB.restSelect("submissions", "order=submitted_at.desc", true),
+      SB.restSelect("releases", "order=published_at.desc.nullslast", true),
       SB.restSelect("promotions", "order=created_at.desc", true)
     ]);
-    state.releases = Array.isArray(results[0]) ? results[0] : [];
-    state.promotions = Array.isArray(results[1]) ? results[1] : [];
+    state.submissions = Array.isArray(results[0]) ? results[0] : [];
+    state.releases = Array.isArray(results[1]) ? results[1] : [];
+    state.promotions = Array.isArray(results[2]) ? results[2] : [];
     renderCounts();
     renderReleaseTable();
     renderPromoTable();
@@ -54,16 +57,18 @@
   }
 
   function renderCounts() {
-    var counts = { pending: 0, approved: 0, rejected: 0 };
-    state.releases.forEach(function (r) {
-      if (counts[r.status] !== undefined) counts[r.status] += 1;
-    });
-    ["pending", "approved", "rejected"].forEach(function (k) {
-      var badge = document.getElementById("count-" + k);
-      if (badge) badge.textContent = "(" + counts[k] + ")";
-    });
-    var pBadge = document.getElementById("count-promotions");
-    if (pBadge) pBadge.textContent = "(" + state.promotions.length + ")";
+    var pendingCount = state.submissions.filter(function (s) { return s.status === "pending"; }).length;
+    var rejectedCount = state.submissions.filter(function (s) { return s.status === "rejected"; }).length;
+    var approvedCount = state.releases.filter(function (r) { return r.status === "approved"; }).length;
+
+    var elP = document.getElementById("count-pending");
+    var elA = document.getElementById("count-approved");
+    var elR = document.getElementById("count-rejected");
+    var elPr = document.getElementById("count-promotions");
+    if (elP) elP.textContent = "(" + pendingCount + ")";
+    if (elA) elA.textContent = "(" + approvedCount + ")";
+    if (elR) elR.textContent = "(" + rejectedCount + ")";
+    if (elPr) elPr.textContent = "(" + state.promotions.length + ")";
   }
 
   function populatePromoSelects() {
@@ -94,18 +99,32 @@
     }
   }
 
+  function getActiveRows() {
+    if (state.activeTab === "approved") {
+      return {
+        source: "releases",
+        rows: state.releases.filter(function (r) { return r.status === "approved"; })
+      };
+    }
+    return {
+      source: "submissions",
+      rows: state.submissions.filter(function (s) { return s.status === state.activeTab; })
+    };
+  }
+
   function renderReleaseTable() {
     var tbody = document.getElementById("admin-releases-body");
     if (!tbody) return;
 
-    var filtered = state.releases.filter(function (r) { return r.status === state.activeTab; });
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6">No releases in "' + S.escapeHtml(state.activeTab) + '".</td></tr>';
+    var data = getActiveRows();
+    if (data.rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6">No items in "' + S.escapeHtml(state.activeTab) + '".</td></tr>';
       return;
     }
 
-    tbody.innerHTML = filtered
+    tbody.innerHTML = data.rows
       .map(function (r) {
+        var isRel = data.source === "releases";
         var promoName = "";
         if (r.promo_id) {
           var found = state.promotions.find(function (p) { return p.id === r.promo_id; });
@@ -114,6 +133,7 @@
         return (
           '<tr data-id="' + S.escapeHtml(r.id) + '">' +
           "<td><strong>" + S.escapeHtml(r.title) + "</strong>" +
+          (r.is_demo ? ' <span class="badge">Demo</span>' : "") +
           '<div class="field-meta-row" style="justify-content:flex-start;gap:0.6rem;"><span>' + S.escapeHtml(r.company) + "</span><span>•</span><span>" + S.escapeHtml(r.category) + "</span></div>" +
           (promoName ? '<div style="font-size:0.78rem;color:#4d5d73;">Pinned promo: ' + S.escapeHtml(promoName) + "</div>" : "") +
           "</td>" +
@@ -122,21 +142,32 @@
           "<td>" + (r.allow_dofollow ? '<span class="badge badge-featured">Dofollow (1)</span>' : '<span class="badge">Nofollow</span>') + "</td>" +
           "<td>" + S.escapeHtml(S.formatDate(r.published_at || r.submitted_at)) + "</td>" +
           '<td><div class="action-row">' +
-          '<button type="button" class="btn btn-outline btn-sm" data-act="preview" data-id="' + S.escapeHtml(r.id) + '">Preview</button>' +
-          '<button type="button" class="btn btn-outline btn-sm" data-act="edit" data-id="' + S.escapeHtml(r.id) + '">Edit</button>' +
-          (r.status !== "approved" ? '<button type="button" class="btn btn-accent btn-sm" data-act="approve" data-id="' + S.escapeHtml(r.id) + '">Approve</button>' : "") +
-          (r.status !== "rejected" ? '<button type="button" class="btn btn-outline btn-sm" data-act="reject" data-id="' + S.escapeHtml(r.id) + '">Reject</button>' : "") +
-          '<button type="button" class="btn btn-outline btn-sm" data-act="toggle-featured" data-id="' + S.escapeHtml(r.id) + '">' + (r.is_featured ? "Unfeature" : "Feature") + "</button>" +
-          '<button type="button" class="btn btn-outline btn-sm" data-act="toggle-dofollow" data-id="' + S.escapeHtml(r.id) + '">' + (r.allow_dofollow ? "Set Nofollow" : "Set Dofollow") + "</button>" +
-          '<button type="button" class="btn btn-danger btn-sm" data-act="delete" data-id="' + S.escapeHtml(r.id) + '">Delete</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-act="preview" data-source="' + data.source + '" data-id="' + S.escapeHtml(r.id) + '">Preview</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-act="edit" data-source="' + data.source + '" data-id="' + S.escapeHtml(r.id) + '">Edit</button>' +
+          (r.status !== "approved"
+            ? '<button type="button" class="btn btn-accent btn-sm" data-act="approve" data-source="' + data.source + '" data-id="' + S.escapeHtml(r.id) + '">Approve</button>'
+            : "") +
+          (r.status !== "rejected"
+            ? '<button type="button" class="btn btn-outline btn-sm" data-act="reject" data-source="' + data.source + '" data-id="' + S.escapeHtml(r.id) + '">Reject</button>'
+            : "") +
+          (isRel
+            ? '<button type="button" class="btn btn-outline btn-sm" data-act="toggle-featured" data-source="releases" data-id="' + S.escapeHtml(r.id) + '">' + (r.is_featured ? "Unfeature" : "Feature") + "</button>" +
+              '<button type="button" class="btn btn-outline btn-sm" data-act="toggle-dofollow" data-source="releases" data-id="' + S.escapeHtml(r.id) + '">' + (r.allow_dofollow ? "Set Nofollow" : "Set Dofollow") + "</button>"
+            : "") +
+          '<button type="button" class="btn btn-danger btn-sm" data-act="delete" data-source="' + data.source + '" data-id="' + S.escapeHtml(r.id) + '">Delete</button>' +
           "</div></td></tr>"
         );
       })
       .join("");
   }
 
-  function openReleasePreview(id) {
-    var r = state.releases.find(function (item) { return item.id === id; });
+  function findItem(source, id) {
+    var list = source === "releases" ? state.releases : state.submissions;
+    return list.find(function (item) { return item.id === id; });
+  }
+
+  function openReleasePreview(source, id) {
+    var r = findItem(source, id);
     if (!r) return;
     var modal = document.getElementById("release-preview-modal");
     var content = document.getElementById("release-preview-content");
@@ -148,14 +179,13 @@
       allowDofollow: Boolean(r.allow_dofollow),
       primaryLinkAlreadyGranted: Boolean(r.allow_dofollow && hasWebsite)
     });
-    var imgSrc = r.image_url && S.isSafeAssetOrHttpUrl(r.image_url) ? r.image_url : FALLBACK_IMG;
 
     content.innerHTML =
       '<div style="margin-bottom:0.5rem;"><span class="badge badge-cat">' + S.escapeHtml(r.category) + '</span> <span class="status-pill status-' + S.escapeHtml(r.status) + '">' + S.escapeHtml(r.status) + "</span></div>" +
       '<h2 style="font-size:1.6rem;margin:0.4rem 0;">' + S.escapeHtml(r.title) + "</h2>" +
       '<p style="color:#4d5d73;margin:0 0 0.75rem;">' + S.escapeHtml(r.summary) + "</p>" +
       '<p style="font-size:0.86rem;font-weight:600;">' + S.escapeHtml(r.dateline ? r.dateline + ", " : "") + S.escapeHtml(S.formatDate(r.published_at || r.submitted_at)) + "</p>" +
-      '<img src="' + S.escapeHtml(imgSrc) + '" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:6px;margin-bottom:1rem;">' +
+      (r.image_url && S.isSafeAssetOrHttpUrl(r.image_url) ? '<img src="' + S.escapeHtml(r.image_url) + '" alt="' + S.escapeHtml(r.title) + '" style="width:100%;max-height:260px;object-fit:cover;border-radius:6px;margin-bottom:1rem;">' : "") +
       '<div class="article-body">' + bodyHtml + "</div>" +
       '<div class="info-box"><strong>About ' + S.escapeHtml(r.company) + "</strong><p style=\"margin:0.35rem 0 0;\">" + S.escapeHtml(r.company_about || r.company) + "</p>" +
       (hasWebsite ? '<p style="margin:0.35rem 0 0;"><a href="' + S.escapeHtml(r.website) + '" target="_blank" rel="' + websiteRel + '">' + S.escapeHtml(r.website) + "</a></p>" : "") +
@@ -165,10 +195,11 @@
     modal.hidden = false;
   }
 
-  function openReleaseEditor(id) {
-    var r = state.releases.find(function (item) { return item.id === id; });
+  function openReleaseEditor(source, id) {
+    var r = findItem(source, id);
     if (!r) return;
-    state.editingReleaseId = id;
+    state.editingSource = source;
+    state.editingId = id;
     populatePromoSelects();
 
     document.getElementById("edit-release-id").value = r.id;
@@ -191,6 +222,9 @@
     document.getElementById("edit-promo-id").value = r.promo_id || "";
     document.getElementById("edit-admin-notes").value = r.admin_notes || "";
 
+    var relOnlyWrap = document.getElementById("edit-release-only-fields");
+    if (relOnlyWrap) relOnlyWrap.hidden = source !== "releases";
+
     var panel = document.getElementById("release-editor-panel");
     if (panel) {
       panel.hidden = false;
@@ -199,7 +233,8 @@
   }
 
   function closeReleaseEditor() {
-    state.editingReleaseId = null;
+    state.editingSource = null;
+    state.editingId = null;
     var panel = document.getElementById("release-editor-panel");
     if (panel) panel.hidden = true;
   }
@@ -360,21 +395,27 @@
         if (!btn) return;
         clearAdminAlert();
         var act = btn.getAttribute("data-act");
+        var source = btn.getAttribute("data-source") || "submissions";
         var id = btn.getAttribute("data-id");
-        var rel = state.releases.find(function (item) { return item.id === id; });
+        var rel = findItem(source, id);
         if (!rel) return;
 
         try {
-          if (act === "preview") { openReleasePreview(id); return; }
-          if (act === "edit") { openReleaseEditor(id); return; }
+          if (act === "preview") { openReleasePreview(source, id); return; }
+          if (act === "edit") { openReleaseEditor(source, id); return; }
           if (act === "approve") {
-            await SB.restUpdate("releases", "id=eq." + encodeURIComponent(id), {
-              status: "approved",
-              published_at: rel.published_at || new Date().toISOString()
-            });
+            if (source === "submissions") {
+              await SB.restUpdate("submissions", "id=eq." + encodeURIComponent(id), { status: "approved", reviewed_at: new Date().toISOString() });
+            } else {
+              await SB.restUpdate("releases", "id=eq." + encodeURIComponent(id), {
+                status: "approved",
+                published_at: rel.published_at || new Date().toISOString(),
+                reviewed_by: (root.PPR_CONFIG && root.PPR_CONFIG.EDITOR_NAME) || "Editorial Desk"
+              });
+            }
             showAdminAlert("ok", 'Approved "' + rel.title + '".');
           } else if (act === "reject") {
-            await SB.restUpdate("releases", "id=eq." + encodeURIComponent(id), { status: "rejected" });
+            await SB.restUpdate(source, "id=eq." + encodeURIComponent(id), { status: "rejected" });
             showAdminAlert("warn", 'Rejected "' + rel.title + '".');
           } else if (act === "toggle-featured") {
             await SB.restUpdate("releases", "id=eq." + encodeURIComponent(id), { is_featured: !rel.is_featured });
@@ -384,8 +425,8 @@
             showAdminAlert("ok", 'Updated link policy for "' + rel.title + '".');
           } else if (act === "delete") {
             if (!root.confirm('Permanently delete "' + rel.title + '"?')) return;
-            await SB.restDelete("releases", "id=eq." + encodeURIComponent(id));
-            showAdminAlert("ok", "Release deleted.");
+            await SB.restDelete(source, "id=eq." + encodeURIComponent(id));
+            showAdminAlert("ok", "Deleted.");
           }
           await loadAllData();
         } catch (err) {
@@ -399,8 +440,9 @@
       editForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         clearAdminAlert();
+        var source = state.editingSource || "submissions";
         var id = document.getElementById("edit-release-id").value;
-        var existing = state.releases.find(function (item) { return item.id === id; });
+        var existing = findItem(source, id);
         var status = document.getElementById("edit-status").value;
         var allowDofollow = document.getElementById("edit-dofollow").checked;
         var website = document.getElementById("edit-website").value.trim();
@@ -408,10 +450,10 @@
           allowDofollow: allowDofollow,
           primaryLinkAlreadyGranted: Boolean(allowDofollow && S.isSafeHttpUrl(website))
         });
-
         var tags = document.getElementById("edit-tags").value.split(",").map(function (t) { return t.trim(); }).filter(Boolean);
         var company = document.getElementById("edit-company").value.trim();
-        var payload = {
+
+        var basePayload = {
           title: document.getElementById("edit-title").value.trim(),
           slug: S.slugify(document.getElementById("edit-slug").value.trim() || document.getElementById("edit-title").value.trim()),
           summary: document.getElementById("edit-summary").value.trim(),
@@ -419,7 +461,6 @@
           category: document.getElementById("edit-category").value,
           tags: tags,
           company: company,
-          company_slug: S.slugify(company) || "company",
           company_about: document.getElementById("edit-company-about").value.trim() || null,
           website: website || null,
           dateline: document.getElementById("edit-dateline").value.trim() || null,
@@ -427,21 +468,41 @@
           contact_email: document.getElementById("edit-contact-email").value.trim(),
           image_url: document.getElementById("edit-image-url").value.trim() || null,
           status: status,
-          is_featured: document.getElementById("edit-featured").checked,
-          allow_dofollow: allowDofollow,
-          promo_id: document.getElementById("edit-promo-id").value || null,
           admin_notes: document.getElementById("edit-admin-notes").value.trim() || null
         };
 
-        if (status === "approved" && (!existing || !existing.published_at)) {
-          payload.published_at = new Date().toISOString();
-        }
-
         try {
-          await SB.restUpdate("releases", "id=eq." + encodeURIComponent(id), payload);
+          if (source === "submissions") {
+            if (status === "approved") basePayload.reviewed_at = new Date().toISOString();
+            await SB.restUpdate("submissions", "id=eq." + encodeURIComponent(id), basePayload);
+            // If featured/dofollow/promo were set while approving a submission, apply to the synced release if created
+            if (status === "approved") {
+              await loadAllData();
+              var sub = state.submissions.find(function (s) { return s.id === id; });
+              var targetRelId = sub && sub.release_id;
+              if (targetRelId) {
+                await SB.restUpdate("releases", "id=eq." + encodeURIComponent(targetRelId), {
+                  is_featured: document.getElementById("edit-featured").checked,
+                  allow_dofollow: allowDofollow,
+                  promo_id: document.getElementById("edit-promo-id").value || null,
+                  reviewed_by: (root.PPR_CONFIG && root.PPR_CONFIG.EDITOR_NAME) || "Editorial Desk"
+                });
+              }
+            }
+          } else {
+            basePayload.company_slug = S.slugify(company) || "company";
+            basePayload.is_featured = document.getElementById("edit-featured").checked;
+            basePayload.allow_dofollow = allowDofollow;
+            basePayload.promo_id = document.getElementById("edit-promo-id").value || null;
+            if (status === "approved" && (!existing || !existing.published_at)) {
+              basePayload.published_at = new Date().toISOString();
+            }
+            await SB.restUpdate("releases", "id=eq." + encodeURIComponent(id), basePayload);
+          }
+
           closeReleaseEditor();
           await loadAllData();
-          showAdminAlert("ok", "Release changes saved.");
+          showAdminAlert("ok", "Changes saved.");
         } catch (err) {
           showAdminAlert("err", "Save failed: " + err.message);
         }

@@ -1,11 +1,6 @@
 // Supabase Edge Function: submit-release
-// Verifies Cloudflare Turnstile token, enforces honeypot + spam + rate limits,
-// and inserts a pending press release into public.releases.
-//
-// Required Supabase Secrets:
-//   TURNSTILE_SECRET_KEY = Cloudflare Turnstile secret key
-// Automatically available in Supabase Edge Runtime:
-//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+// Verifies Cloudflare Turnstile token, enforces honeypot + spam + validation,
+// and inserts a pending submission into public.submissions.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -45,12 +40,8 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: CORS_HEADERS });
-  }
-  if (req.method !== "POST") {
-    return jsonResponse({ error: "Method Not Allowed" }, 405);
-  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method !== "POST") return jsonResponse({ error: "Method Not Allowed" }, 405);
 
   let data: Record<string, unknown>;
   try {
@@ -59,26 +50,17 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Invalid JSON payload" }, 400);
   }
 
-  // 1. Honeypot check
   if (typeof data.fax_number === "string" && data.fax_number.trim() !== "") {
     return jsonResponse({ ok: true, message: "Submitted for review." }, 200);
   }
 
-  // 2. Cloudflare Turnstile verification
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
   const token = typeof data.turnstileToken === "string" ? data.turnstileToken.trim() : "";
-  if (!turnstileSecret) {
-    return jsonResponse({ error: "Server missing TURNSTILE_SECRET_KEY configuration." }, 500);
-  }
-  if (!token) {
-    return jsonResponse({ error: "Please complete the Cloudflare Turnstile verification." }, 400);
-  }
+  if (!turnstileSecret) return jsonResponse({ error: "Server missing TURNSTILE_SECRET_KEY." }, 500);
+  if (!token) return jsonResponse({ error: "Please complete the Cloudflare Turnstile verification." }, 400);
 
   const clientIp = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for") || "";
-  const verifyForm = new URLSearchParams({
-    secret: turnstileSecret,
-    response: token
-  });
+  const verifyForm = new URLSearchParams({ secret: turnstileSecret, response: token });
   if (clientIp) verifyForm.set("remoteip", clientIp.split(",")[0].trim());
 
   const cfRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -86,11 +68,8 @@ Deno.serve(async (req: Request) => {
     body: verifyForm
   });
   const cfJson = await cfRes.json();
-  if (!cfJson.success) {
-    return jsonResponse({ error: "Turnstile verification failed. Please retry." }, 403);
-  }
+  if (!cfJson.success) return jsonResponse({ error: "Turnstile verification failed. Please retry." }, 403);
 
-  // 3. Field validation & spam filter
   const title = String(data.title || "").trim();
   const summary = String(data.summary || "").trim();
   const body = String(data.body || "").trim();
@@ -102,35 +81,32 @@ Deno.serve(async (req: Request) => {
   const contactName = String(data.contact_name || "").trim();
   const contactEmail = String(data.contact_email || "").trim().toLowerCase();
   const imageUrl = String(data.image_url || "").trim();
-  const tags = Array.isArray(data.tags)
-    ? data.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 8)
-    : [];
+  const logoUrl = String(data.logo_url || "").trim();
+  const tags = Array.isArray(data.tags) ? data.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 8) : [];
 
-  if (title.length < 8 || title.length > 180) return jsonResponse({ error: "Invalid headline length." }, 400);
-  if (summary.length < 20 || summary.length > 450) return jsonResponse({ error: "Invalid summary length." }, 400);
-  if (body.replace(/<[^>]+>/g, " ").trim().length < 80) return jsonResponse({ error: "Body is too short." }, 400);
+  if (title.length < 60 || title.length > 110) return jsonResponse({ error: "Headline must be 60 to 110 characters." }, 400);
+  if (summary.length < 150 || summary.length > 300) return jsonResponse({ error: "Summary must be 150 to 300 characters." }, 400);
+  if (body.replace(/<[^>]+>/g, " ").trim().length < 80) return jsonResponse({ error: "Body must be at least 80 characters." }, 400);
   if (!ALLOWED_CATEGORIES.has(category)) return jsonResponse({ error: "Invalid category." }, 400);
   if (company.length < 2 || company.length > 120) return jsonResponse({ error: "Invalid company name." }, 400);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contactEmail)) return jsonResponse({ error: "Invalid contact email." }, 400);
   if (website && !/^https?:\/\//i.test(website)) return jsonResponse({ error: "Invalid website URL." }, 400);
   if (imageUrl && !/^https?:\/\//i.test(imageUrl)) return jsonResponse({ error: "Invalid image URL." }, 400);
+  if (logoUrl && !/^https?:\/\//i.test(logoUrl)) return jsonResponse({ error: "Invalid logo URL." }, 400);
 
   const combined = `${title} ${summary} ${body} ${company}`.toLowerCase();
   if (SPAM_TERMS.some((term) => combined.includes(term))) {
     return jsonResponse({ error: "Submission rejected by automated spam policy." }, 400);
   }
 
-  // 4. Insert with forced pending status via service role inside Edge Function
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !serviceKey) {
-    return jsonResponse({ error: "Supabase runtime credentials unavailable." }, 500);
-  }
+  if (!supabaseUrl || !serviceKey) return jsonResponse({ error: "Supabase credentials unavailable." }, 500);
 
   const adminClient = createClient(supabaseUrl, serviceKey);
   const slug = `${slugify(title).slice(0, 80) || "release"}-${Date.now().toString(36).slice(-4)}`;
 
-  const { error: insertErr } = await adminClient.from("releases").insert({
+  const { error: insertErr } = await adminClient.from("submissions").insert({
     slug,
     title,
     summary,
@@ -138,22 +114,16 @@ Deno.serve(async (req: Request) => {
     category,
     tags,
     company,
-    company_slug: slugify(company) || "company",
     company_about: companyAbout || null,
     website: website || null,
     dateline: dateline || null,
     contact_name: contactName || null,
     contact_email: contactEmail,
+    logo_url: logoUrl || null,
     image_url: imageUrl || null,
-    status: "pending",
-    is_featured: false,
-    allow_dofollow: false,
-    promo_id: null
+    status: "pending"
   });
 
-  if (insertErr) {
-    return jsonResponse({ error: insertErr.message || "Database insert failed." }, 400);
-  }
-
+  if (insertErr) return jsonResponse({ error: insertErr.message || "Database insert failed." }, 400);
   return jsonResponse({ ok: true, status: "pending", slug }, 201);
 });

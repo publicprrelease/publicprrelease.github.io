@@ -5,7 +5,6 @@
   var SB = root.PPRSupabase;
   var RATE_KEY = "ppr_submit_timestamps";
   var loadedAt = Date.now();
-  var currentStep = 1;
   var turnstileToken = "";
   var turnstileWidgetId = null;
 
@@ -26,9 +25,7 @@
       var list = getRecentSubmissions();
       list.push(Date.now());
       localStorage.setItem(RATE_KEY, JSON.stringify(list));
-    } catch (_err) {
-      // ignore
-    }
+    } catch (_err) {}
   }
 
   function showGlobalStatus(kind, msg) {
@@ -57,7 +54,6 @@
   }
 
   function setStep(stepNum) {
-    currentStep = stepNum;
     [1, 2, 3].forEach(function (n) {
       var panel = document.getElementById("wizard-step-" + n);
       var pill = document.getElementById("step-pill-" + n);
@@ -77,15 +73,15 @@
     var summary = document.getElementById("field-summary").value.trim();
     var category = document.getElementById("field-category").value.trim();
 
-    if (title.length < 8 || title.length > 180) {
-      setFieldError("err-title", "Headline must be between 8 and 180 characters (60–110 recommended).");
+    if (title.length < 60 || title.length > 110) {
+      setFieldError("err-title", "Headline must be between 60 and 110 characters (currently " + title.length + ").");
       ok = false;
     } else {
       setFieldError("err-title", "");
     }
 
-    if (summary.length < 20 || summary.length > 450) {
-      setFieldError("err-summary", "Summary must be between 20 and 450 characters (150–300 recommended).");
+    if (summary.length < 150 || summary.length > 300) {
+      setFieldError("err-summary", "Summary must be between 150 and 300 characters (currently " + summary.length + ").");
       ok = false;
     } else {
       setFieldError("err-summary", "");
@@ -141,7 +137,7 @@
 
     var cfg = root.PPR_CONFIG || {};
     if (cfg.TURNSTILE_SITE_KEY && !turnstileToken) {
-      setFieldError("err-turnstile", "Please complete the Cloudflare Turnstile check.");
+      setFieldError("err-turnstile", "Please complete the Cloudflare Turnstile verification.");
       ok = false;
     } else {
       setFieldError("err-turnstile", "");
@@ -156,8 +152,8 @@
     if (titleEl && titleCounter) {
       var updateTitle = function () {
         var len = titleEl.value.trim().length;
-        titleCounter.textContent = len + " chars (ideal 60–110)";
-        titleCounter.className = "char-counter" + (len >= 60 && len <= 110 ? " is-ideal" : len > 110 ? " is-warn" : "");
+        titleCounter.textContent = len + " / 60–110 chars";
+        titleCounter.className = "char-counter" + (len >= 60 && len <= 110 ? " is-ideal" : len > 0 ? " is-warn" : "");
       };
       titleEl.addEventListener("input", updateTitle);
       updateTitle();
@@ -168,8 +164,8 @@
     if (sumEl && sumCounter) {
       var updateSum = function () {
         var len = sumEl.value.trim().length;
-        sumCounter.textContent = len + " chars (ideal 150–300)";
-        sumCounter.className = "char-counter" + (len >= 150 && len <= 300 ? " is-ideal" : len > 300 ? " is-warn" : "");
+        sumCounter.textContent = len + " / 150–300 chars";
+        sumCounter.className = "char-counter" + (len >= 150 && len <= 300 ? " is-ideal" : len > 0 ? " is-warn" : "");
       };
       sumEl.addEventListener("input", updateSum);
       updateSum();
@@ -191,9 +187,7 @@
 
       if (cmd === "createLink") {
         var url = root.prompt("Enter full URL (https://...):", "https://");
-        if (url && S.isSafeHttpUrl(url)) {
-          document.execCommand("createLink", false, url.trim());
-        }
+        if (url && S.isSafeHttpUrl(url)) document.execCommand("createLink", false, url.trim());
         return;
       }
       document.execCommand(cmd, false, val);
@@ -208,30 +202,30 @@
     });
   }
 
-  function initImagePreview() {
-    var input = document.getElementById("field-image");
-    var preview = document.getElementById("image-preview-wrap");
+  function setupFilePreview(inputId, previewId, errId) {
+    var input = document.getElementById(inputId);
+    var preview = document.getElementById(previewId);
     if (!input || !preview) return;
 
     input.addEventListener("change", function () {
       preview.innerHTML = "";
-      setFieldError("err-image", "");
+      setFieldError(errId, "");
       var file = input.files && input.files[0];
       if (!file) return;
       if (file.size > 2 * 1024 * 1024) {
-        setFieldError("err-image", "Image exceeds 2 MB limit.");
+        setFieldError(errId, "Image exceeds 2 MB limit.");
         input.value = "";
         return;
       }
       var allowed = ["image/png", "image/jpeg", "image/webp", "image/gif"];
       if (allowed.indexOf(file.type) === -1) {
-        setFieldError("err-image", "Allowed formats: PNG, JPG, WebP, GIF.");
+        setFieldError(errId, "Allowed formats: PNG, JPG, WebP, GIF.");
         input.value = "";
         return;
       }
       var img = document.createElement("img");
-      img.alt = "Selected press image preview";
-      img.style.maxWidth = "260px";
+      img.alt = "Selected image preview";
+      img.style.maxWidth = "220px";
       img.style.marginTop = "0.6rem";
       img.style.borderRadius = "6px";
       img.style.border = "1px solid #e1e7ef";
@@ -260,9 +254,7 @@
             turnstileToken = token;
             setFieldError("err-turnstile", "");
           },
-          "expired-callback": function () {
-            turnstileToken = "";
-          }
+          "expired-callback": function () { turnstileToken = ""; }
         });
       } else {
         setTimeout(tryRender, 200);
@@ -280,7 +272,8 @@
   document.addEventListener("DOMContentLoaded", function () {
     initCounters();
     initRichTextEditor();
-    initImagePreview();
+    setupFilePreview("field-image", "image-preview-wrap", "err-image");
+    setupFilePreview("field-logo", "logo-preview-wrap", "err-logo");
     initTurnstile();
     setStep(1);
 
@@ -357,6 +350,8 @@
       var contactEmail = document.getElementById("field-contact-email").value.trim();
       var fileInput = document.getElementById("field-image");
       var imageFile = fileInput && fileInput.files && fileInput.files[0];
+      var logoInput = document.getElementById("field-logo");
+      var logoFile = logoInput && logoInput.files && logoInput.files[0];
 
       var spamCheck = S.checkSpam({ title: title, summary: summary, body: body, company: company });
       if (!spamCheck.ok) {
@@ -380,21 +375,29 @@
         var uploadedImageUrl = null;
         if (imageFile) {
           var ext = (imageFile.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
-          var safeSlug = S.slugify(title).slice(0, 48) || "release";
           uploadedImageUrl = await SB.storageUpload(
             "release-images",
-            "submissions/" + Date.now() + "-" + safeSlug + "." + ext,
+            "submissions/" + Date.now() + "-" + S.slugify(title).slice(0, 42) + "." + ext,
             imageFile,
             false
           );
         }
 
-        var tags = tagsRaw
-          ? tagsRaw.split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 8)
-          : [];
-        var uniqueSlug = (S.slugify(title).slice(0, 80) || "release") + "-" + Date.now().toString(36).slice(-4);
+        var uploadedLogoUrl = null;
+        if (logoFile) {
+          var lExt = (logoFile.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+          uploadedLogoUrl = await SB.storageUpload(
+            "release-images",
+            "submissions/logo-" + Date.now() + "-" + S.slugify(company).slice(0, 32) + "." + lExt,
+            logoFile,
+            false
+          );
+        }
 
+        var tags = tagsRaw ? tagsRaw.split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 8) : [];
+        var uniqueSlug = (S.slugify(title).slice(0, 80) || "release") + "-" + Date.now().toString(36).slice(-4);
         var runtimeCfg = root.PPR_CONFIG || {};
+
         if (runtimeCfg.TURNSTILE_SITE_KEY) {
           var efRes = await fetch(currentCfg.url + "/functions/v1/submit-release", {
             method: "POST",
@@ -415,18 +418,17 @@
               dateline: dateline,
               contact_name: contactName,
               contact_email: contactEmail,
+              logo_url: uploadedLogoUrl,
               image_url: uploadedImageUrl,
               fax_number: hpField ? hpField.value : "",
               turnstileToken: turnstileToken
             })
           });
           var efJson = await efRes.json();
-          if (!efRes.ok) {
-            throw new Error(efJson.error || "Turnstile verification or submission failed.");
-          }
+          if (!efRes.ok) throw new Error(efJson.error || "Turnstile verification or submission failed.");
         } else {
           await SB.restInsert(
-            "releases",
+            "submissions",
             {
               slug: uniqueSlug,
               title: title,
@@ -435,17 +437,14 @@
               category: category,
               tags: tags,
               company: company,
-              company_slug: S.slugify(company) || "company",
               company_about: companyAbout || null,
               website: website || null,
               dateline: dateline || null,
               contact_name: contactName || null,
               contact_email: contactEmail,
+              logo_url: uploadedLogoUrl,
               image_url: uploadedImageUrl,
-              status: "pending",
-              is_featured: false,
-              allow_dofollow: false,
-              promo_id: null
+              status: "pending"
             },
             { returnRepresentation: false, useAuth: false }
           );
@@ -454,8 +453,10 @@
         recordSubmission();
         form.reset();
         if (editor) editor.innerHTML = "";
-        var preview = document.getElementById("image-preview-wrap");
-        if (preview) preview.innerHTML = "";
+        ["image-preview-wrap", "logo-preview-wrap"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.innerHTML = "";
+        });
         turnstileToken = "";
         if (root.turnstile && turnstileWidgetId !== null) root.turnstile.reset(turnstileWidgetId);
         initCounters();

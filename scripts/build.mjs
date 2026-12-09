@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const SRC_DIR = path.join(ROOT_DIR, "src");
 const DIST_DIR = path.join(ROOT_DIR, "dist");
 const SEED_PATH = path.join(ROOT_DIR, "seed", "sample-releases.json");
 const CONFIG_PATH = path.join(ROOT_DIR, "config.js");
-const FALLBACK_IMG = "/assets/img/fallback-release.svg";
 
 const S = (() => {
   const code = fs.readFileSync(path.join(SRC_DIR, "assets", "js", "sanitize.js"), "utf8");
@@ -22,7 +22,11 @@ function loadClientConfig() {
     SUPABASE_ANON_KEY: "",
     TURNSTILE_SITE_KEY: "",
     SITE_URL: "https://publicprrelease.github.io",
-    SITE_NAME: "Public PR Release"
+    SITE_NAME: "Public PR Release",
+    SITE_LOGO_URL: "",
+    EDITOR_NAME: "TODO: Editorial Desk",
+    CONTACT_EMAIL: "TODO-desk@yourdomain.com",
+    OFFICE_ADDRESS: "TODO: Street Address, City, Country"
   };
 
   if (fs.existsSync(CONFIG_PATH)) {
@@ -139,6 +143,25 @@ function isPromoActive(promo, nowMs = Date.now()) {
   return true;
 }
 
+function initials(name) {
+  return (
+    String(name || "PR")
+      .replace(/\(demo\)/i, "")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => (w[0] ? w[0].toUpperCase() : ""))
+      .join("") || "PR"
+  );
+}
+
+function renderIssuerBadge(r) {
+  if (r.logo_url && S.isSafeAssetOrHttpUrl(r.logo_url)) {
+    return `<img class="issuer-logo" src="${S.escapeHtml(r.logo_url)}" alt="${S.escapeHtml(r.company)} logo" loading="lazy" width="24" height="24">`;
+  }
+  return `<span class="issuer-monogram" aria-hidden="true">${S.escapeHtml(initials(r.company))}</span>`;
+}
+
 function pickPromo(activePromos, placement, { release = null, category = "" } = {}) {
   const matching = activePromos.filter((p) => normalizePlacement(p.placement) === placement);
   if (release) {
@@ -159,7 +182,7 @@ function renderPromoBlock(promo, placement) {
   const btnLabel = S.escapeHtml(promo.button_label || "Learn More");
   const imgHtml =
     promo.image_url && S.isSafeAssetOrHttpUrl(promo.image_url)
-      ? `<img class="promo-img" src="${S.escapeHtml(promo.image_url)}" alt="${S.escapeHtml(promo.title)}" loading="lazy" width="600" height="260">`
+      ? `<img class="promo-img" src="${S.escapeHtml(promo.image_url)}" alt="${S.escapeHtml(promo.title)} sponsored image" loading="lazy" width="600" height="260">`
       : "";
 
   if (norm === "in_article") {
@@ -225,7 +248,7 @@ function renderLayout({
   description,
   canonicalPath,
   ogType = "website",
-  ogImage = "/assets/img/fallback-release.svg",
+  ogImage = "/assets/img/favicon.svg",
   robots = "index, follow",
   pageAttr = "default",
   categoryAttr = "",
@@ -254,6 +277,7 @@ function renderLayout({
 
   const navItems = [
     { key: "home", label: "Latest", href: "/" },
+    { key: "newswire", label: "Newswire", href: "/newswire/" },
     { key: "categories", label: "Categories", href: "/categories/" },
     { key: "submit", label: "Submit PR", href: "/submit/" },
     { key: "guidelines", label: "Guidelines", href: "/guidelines/" },
@@ -267,11 +291,17 @@ function renderLayout({
     .map((n) => `<a href="${n.href}">${n.label}</a>`)
     .join("");
 
+  const logoHtml =
+    cfg.SITE_LOGO_URL && S.isSafeAssetOrHttpUrl(cfg.SITE_LOGO_URL)
+      ? `<img src="${S.escapeHtml(cfg.SITE_LOGO_URL)}" alt="${S.escapeHtml(cfg.SITE_NAME)} logo" width="32" height="32" style="border-radius:6px;object-fit:contain;">`
+      : `<!-- TODO: Replace with real site logo via SITE_LOGO_URL in config.js --><span class="brand-mark" aria-hidden="true">P</span>`;
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="x469HGYH0maGoUWySs-qgFJQGLs2KQGLfHH9CIrPKCc" />
   <title>${S.escapeHtml(fullTitle)}</title>
   <meta name="description" content="${S.escapeHtml(description)}">
   <meta name="robots" content="${S.escapeHtml(robots)}">
@@ -300,7 +330,7 @@ function renderLayout({
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">P</span>
+        ${logoHtml}
         <span class="brand-title">${S.escapeHtml(cfg.SITE_NAME)}</span>
       </a>
       <nav class="desktop-nav" aria-label="Primary navigation">
@@ -338,41 +368,47 @@ function renderLayout({
       <div class="footer-grid">
         <div>
           <h3>${S.escapeHtml(cfg.SITE_NAME)}</h3>
-          <p style="margin:0;color:#c9d6e6;">An independent, free press release distribution newsroom publishing editor-reviewed company announcements with clean metadata and transparent sourcing.</p>
+          <p style="margin:0 0 0.6rem;color:#c9d6e6;">An independent, free press release distribution newsroom publishing editor-reviewed company announcements.</p>
+          <p style="margin:0;font-size:0.82rem;color:#b4c2d4;">
+            <!-- TODO: Fill CONTACT_EMAIL and OFFICE_ADDRESS in config.js -->
+            Email: <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a><br>
+            Address: ${S.escapeHtml(cfg.OFFICE_ADDRESS)}
+          </p>
         </div>
         <div>
-          <h3>Newsroom</h3>
+          <h3>Newswire</h3>
           <ul>
             <li><a href="/submit/">Submit Free PR</a></li>
+            <li><a href="/newswire/">Full Newswire</a></li>
             <li><a href="/categories/">All Categories</a></li>
             <li><a href="/companies/">Company Directory</a></li>
-            <li><a href="/tags/">Topic Tags</a></li>
             <li><a href="/archive/">Release Archive</a></li>
           </ul>
         </div>
         <div>
-          <h3>Standards &amp; Feeds</h3>
+          <h3>Guides &amp; Feeds</h3>
           <ul>
-            <li><a href="/guidelines/">Submission Guidelines</a></li>
-            <li><a href="/editorial-policy/">Editorial Policy</a></li>
+            <li><a href="/how-to-write-a-press-release/">How to Write a Press Release</a></li>
+            <li><a href="/real-estate-press-release/">Real Estate PR Guide</a></li>
+            <li><a href="/free-vs-paid-press-release-distribution/">Free vs Paid PR</a></li>
             <li><a href="/rss.xml">RSS 2.0 Feed</a></li>
-            <li><a href="/sitemap.xml">XML Sitemap</a></li>
             <li><a href="/llms.txt">llms.txt</a></li>
           </ul>
         </div>
         <div>
-          <h3>Organization</h3>
+          <h3>Governance</h3>
           <ul>
+            <li><a href="/editorial-policy/">Editorial Policy</a></li>
+            <li><a href="/guidelines/">Submission Guidelines</a></li>
             <li><a href="/about/">About Us</a></li>
             <li><a href="/contact/">Contact Desk</a></li>
-            <li><a href="/privacy/">Privacy Policy</a></li>
-            <li><a href="/terms/">Terms of Use</a></li>
+            <li><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></li>
             <li><a href="/admin/">Editor Desk</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>&copy; ${new Date().getUTCFullYear()} ${S.escapeHtml(cfg.SITE_NAME)}. Announcements reflect the statements of their issuing organizations.</span>
+        <span>&copy; ${new Date().getUTCFullYear()} ${S.escapeHtml(cfg.SITE_NAME)}. Statements remain the responsibility of their issuing organizations.</span>
         <span>Promotions are labeled &quot;Sponsored&quot; with rel=&quot;sponsored noopener&quot;.</span>
       </div>
     </div>
@@ -391,17 +427,23 @@ function renderLayout({
 function renderReleaseCard(r, headingTag = "h3") {
   const catSlug = S.slugify(r.category);
   const compSlug = r.company_slug || S.slugify(r.company);
-  const imgSrc = r.image_url && S.isSafeAssetOrHttpUrl(r.image_url) ? r.image_url : FALLBACK_IMG;
+  const imgHtml =
+    r.image_url && S.isSafeAssetOrHttpUrl(r.image_url)
+      ? `<a class="release-card-img" href="/releases/${encodeURIComponent(r.slug)}/"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.title)}" loading="lazy" width="800" height="420"></a>`
+      : "";
   const dateIso = r.published_at || r.submitted_at || "";
 
   return `<article class="card release-card" data-release-slug="${S.escapeHtml(r.slug)}">
-  <a class="release-card-img" href="/releases/${encodeURIComponent(r.slug)}/"><img src="${S.escapeHtml(imgSrc)}" alt="${S.escapeHtml(r.title)}" loading="lazy" width="800" height="420"></a>
+  ${imgHtml}
   <div class="release-card-body">
-    <div><a class="badge badge-cat" href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(r.category)}</a></div>
+    <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+      <a class="badge badge-cat" href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(r.category)}</a>
+      ${r.is_demo ? '<span class="badge badge-demo">Demo</span>' : ""}
+    </div>
     <${headingTag} class="release-card-title"><a href="/releases/${encodeURIComponent(r.slug)}/">${S.escapeHtml(r.title)}</a></${headingTag}>
     <p class="release-summary-clamp">${S.escapeHtml(r.summary)}</p>
-    <div class="release-meta">
-      <a href="/company/${encodeURIComponent(compSlug)}/">${S.escapeHtml(r.company)}</a>
+    <div class="release-meta" style="align-items:center;">
+      <span class="issuer-row">${renderIssuerBadge(r)}<a href="/company/${encodeURIComponent(compSlug)}/">${S.escapeHtml(r.company)}</a></span>
       <time datetime="${S.escapeHtml(dateIso)}">${S.escapeHtml(S.formatDate(dateIso))}</time>
     </div>
   </div>
@@ -424,8 +466,8 @@ function renderSidebar(categoryCounts, activePromos, { release = null, category 
     ${sidebarPromo ? renderPromoBlock(sidebarPromo, "sidebar_card") : ""}
   </div>
   <div class="card sidebar-card">
-    <h2>Distribute Your News</h2>
-    <p style="margin:0 0 0.85rem;font-size:0.9rem;color:var(--ink-muted);">Submit company milestones and product announcements free. Every release is reviewed by an editor.</p>
+    <h2>Submit a Press Release</h2>
+    <p style="margin:0 0 0.85rem;font-size:0.9rem;color:var(--ink-muted);">Free newsroom distribution. All submissions are reviewed under our <a href="/editorial-policy/">Editorial Policy</a>.</p>
     <a class="btn btn-accent btn-sm" href="/submit/">Submit Free PR</a>
   </div>
 </aside>`;
@@ -434,7 +476,6 @@ function renderSidebar(categoryCounts, activePromos, { release = null, category 
 function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
   const catSlug = S.slugify(r.category);
   const compSlug = r.company_slug || S.slugify(r.company);
-  const imgSrc = r.image_url && S.isSafeAssetOrHttpUrl(r.image_url) ? r.image_url : FALLBACK_IMG;
 
   const inArticlePromo = pickPromo(activePromos, "in_article", { release: r });
   const footerPromo = pickPromo(activePromos, "footer_strip", { release: r });
@@ -452,20 +493,26 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
     sanitizedBody = S.injectInArticlePromo(sanitizedBody, renderPromoBlock(inArticlePromo, "in_article"));
   }
 
+  const heroImg =
+    r.image_url && S.isSafeAssetOrHttpUrl(r.image_url)
+      ? `<figure class="article-hero"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.title)}" width="800" height="420" fetchpriority="high"></figure>`
+      : "";
+
   const tagsHtml = (r.tags || [])
     .map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`)
     .join("");
 
   const publishedIso = r.published_at || r.submitted_at || new Date().toISOString();
   const modifiedIso = r.updated_at || publishedIso;
-  const formattedDate = S.formatDate(publishedIso);
-  const datelineText = r.dateline ? `${r.dateline}, ${formattedDate}` : formattedDate;
-  const aboutText = r.company_about || `${r.company} distributes official corporate and product announcements via ${cfg.SITE_NAME}.`;
+  const formattedPublished = S.formatDate(publishedIso);
+  const formattedUpdated = S.formatDate(modifiedIso);
+  const datelineText = r.dateline ? `${r.dateline}, ${formattedPublished}` : formattedPublished;
+  const aboutText = r.company_about || `${r.company} distributes official announcements via ${cfg.SITE_NAME}.`;
+  const editorName = r.reviewed_by || cfg.EDITOR_NAME;
   const canonicalUrl = toAbsoluteUrl(cfg.SITE_URL, `/releases/${r.slug}/`);
   const encodedUrl = encodeURIComponent(canonicalUrl);
   const encodedTitle = encodeURIComponent(r.title);
 
-  // Related releases: same category or shared tags, up to 3
   const related = allReleases
     .filter((other) => other.slug !== r.slug)
     .map((other) => {
@@ -503,7 +550,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
     dateModified: modifiedIso,
     articleSection: r.category,
     keywords: Array.isArray(r.tags) ? r.tags.join(", ") : "",
-    image: [toAbsoluteUrl(cfg.SITE_URL, imgSrc)],
+    image: r.image_url ? [toAbsoluteUrl(cfg.SITE_URL, r.image_url)] : [`${cfg.SITE_URL}/assets/img/favicon.svg`],
     author: {
       "@type": "Organization",
       name: r.company,
@@ -526,19 +573,24 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.6rem;">
           <a class="badge badge-cat" href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(r.category)}</a>
           ${r.is_featured ? '<span class="badge badge-featured">Featured</span>' : ""}
+          ${r.is_demo ? '<span class="badge badge-demo">Demo</span>' : ""}
         </div>
         <h1 class="page-title">${S.escapeHtml(r.title)}</h1>
         <p class="article-deck">${S.escapeHtml(r.summary)}</p>
         <div class="article-dateline">
           <time datetime="${S.escapeHtml(publishedIso)}">${S.escapeHtml(datelineText)}</time>
         </div>
-        <div class="release-meta">
-          <span>Issued by <a href="/company/${encodeURIComponent(compSlug)}/">${S.escapeHtml(r.company)}</a></span>
+        <div class="release-meta" style="align-items:center;">
+          <span class="issuer-row">${renderIssuerBadge(r)}Issued by <a href="/company/${encodeURIComponent(compSlug)}/"><strong>${S.escapeHtml(r.company)}</strong></a></span>
+        </div>
+        <div class="trust-bar" aria-label="Editorial verification details">
+          <span>Reviewed by <strong>${S.escapeHtml(editorName)}</strong></span>
+          <span>Published: <time datetime="${S.escapeHtml(publishedIso)}">${S.escapeHtml(formattedPublished)}</time></span>
+          <span>Updated: <time datetime="${S.escapeHtml(modifiedIso)}">${S.escapeHtml(formattedUpdated)}</time></span>
+          <a href="/editorial-policy/">Editorial Policy</a>
         </div>
       </header>
-      <figure class="article-hero">
-        <img src="${S.escapeHtml(imgSrc)}" alt="${S.escapeHtml(r.title)}" width="800" height="420" fetchpriority="high">
-      </figure>
+      ${heroImg}
       <div data-promo-slot="in_article" hidden></div>
       <div id="release-article-body" class="article-body">
         ${sanitizedBody}
@@ -551,7 +603,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
         <a class="btn btn-outline btn-sm" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         <a class="btn btn-outline btn-sm" href="mailto:?subject=${encodedTitle}&body=${encodedUrl}">Email</a>
       </div>
-      <section class="info-box" aria-label="About the company">
+      <section class="info-box" aria-label="About the issuer">
         <h2>About ${S.escapeHtml(r.company)}</h2>
         <p style="margin:0 0 0.5rem;">${S.escapeHtml(aboutText)}</p>
         <div class="release-meta">
@@ -587,7 +639,8 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
     description: r.summary,
     canonicalPath: `/releases/${r.slug}/`,
     ogType: "article",
-    ogImage: imgSrc,
+    ogImage: r.image_url || "/assets/img/favicon.svg",
+    robots: r.is_demo ? "noindex, nofollow" : "index, follow",
     categoryAttr: r.category,
     jsonLdBlocks: [articleJsonLd, buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
     exitPromo,
@@ -618,7 +671,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
   <div>
     <div id="submit-wizard-wrap" class="card form-card">
       <h1 class="page-title">Submit a Press Release</h1>
-      <p class="lead">Complete the 3 steps below. Submissions are reviewed by an editor before publication.</p>
+      <p class="lead">Complete the 3 steps below. All submissions enter editorial review before publication.</p>
       <div id="config-missing-notice" class="alert alert-warn" hidden>Supabase keys are not yet configured in <code>config.js</code>. Follow <code>SETUP.md</code> before accepting live submissions.</div>
       <div id="submit-status" class="alert" hidden role="status" aria-live="polite"></div>
 
@@ -636,20 +689,20 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
 
         <div id="wizard-step-1" class="wizard-panel form-grid">
           <div class="field">
-            <label for="field-title">Headline *</label>
-            <input id="field-title" name="title" type="text" required minlength="8" maxlength="180" placeholder="Example: Acme Robotics Launches Warehouse Sensor Suite">
+            <label for="field-title">Headline * (60–110 characters)</label>
+            <input id="field-title" name="title" type="text" required minlength="60" maxlength="110" placeholder="Example: Acme Robotics Launches Warehouse Telemetry Sensor Suite Across US Depots">
             <div class="field-meta-row">
-              <span>Recommended: 60–110 characters, plain title case</span>
-              <span id="counter-title" class="char-counter">0 chars (ideal 60–110)</span>
+              <span>Required length: 60–110 characters, plain title case</span>
+              <span id="counter-title" class="char-counter">0 / 60–110 chars</span>
             </div>
             <span id="err-title" class="field-error" hidden></span>
           </div>
           <div class="field">
-            <label for="field-summary">Summary / Deck *</label>
-            <textarea id="field-summary" name="summary" rows="3" required minlength="20" maxlength="450" placeholder="Summarize who is announcing what and why it matters in 1–2 sentences."></textarea>
+            <label for="field-summary">Summary / Deck * (150–300 characters)</label>
+            <textarea id="field-summary" name="summary" rows="3" required minlength="150" maxlength="300" placeholder="Summarize who is announcing what, key numbers or dates, and why it matters in 150 to 300 characters."></textarea>
             <div class="field-meta-row">
-              <span>Recommended: 150–300 characters</span>
-              <span id="counter-summary" class="char-counter">0 chars (ideal 150–300)</span>
+              <span>Required length: 150–300 characters</span>
+              <span id="counter-summary" class="char-counter">0 / 150–300 chars</span>
             </div>
             <span id="err-summary" class="field-error" hidden></span>
           </div>
@@ -689,11 +742,19 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
             <div id="rte-body" class="rte-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Press release body"></div>
             <span id="err-body" class="field-error" hidden></span>
           </div>
-          <div class="field">
-            <label for="field-image">Lead Image or Company Logo (optional, max 2 MB)</label>
-            <input id="field-image" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-            <span id="err-image" class="field-error" hidden></span>
-            <div id="image-preview-wrap"></div>
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="field-image">Lead Press Image (optional, max 2 MB)</label>
+              <input id="field-image" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+              <span id="err-image" class="field-error" hidden></span>
+              <div id="image-preview-wrap"></div>
+            </div>
+            <div class="field">
+              <label for="field-logo">Issuer Logo (optional, max 2 MB)</label>
+              <input id="field-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+              <span id="err-logo" class="field-error" hidden></span>
+              <div id="logo-preview-wrap"></div>
+            </div>
           </div>
           <div class="wizard-nav">
             <button id="prev-step-2" type="button" class="btn btn-outline">&larr; Back</button>
@@ -710,13 +771,13 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
             </div>
             <div class="field">
               <label for="field-website">Company Website</label>
-              <input id="field-website" name="website" type="url" placeholder="https://example.com">
+              <input id="field-website" name="website" type="url" placeholder="https://example.org">
               <span id="err-website" class="field-error" hidden></span>
             </div>
           </div>
           <div class="field">
-            <label for="field-company-about">About the Company (boilerplate, optional)</label>
-            <textarea id="field-company-about" name="company_about" rows="2" maxlength="500" placeholder="Brief factual description of your organization displayed in the About the Company box."></textarea>
+            <label for="field-company-about">About the Issuer (boilerplate, optional)</label>
+            <textarea id="field-company-about" name="company_about" rows="2" maxlength="500" placeholder="Brief factual description of your organization displayed in the About section."></textarea>
           </div>
           <div class="form-grid form-grid-2">
             <div class="field">
@@ -745,7 +806,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
     <div id="submit-success-screen" class="card form-card" hidden>
       <div class="alert alert-ok" style="margin-bottom:1.25rem;">Submission Received</div>
       <h2 style="font-size:1.6rem;">Submitted for review. We usually approve within 24 hours.</h2>
-      <p style="color:var(--ink-muted);">Your press release is now in our editorial review queue with status <code>pending</code>. Once approved, it will be published on the wire and indexed for search engines.</p>
+      <p style="color:var(--ink-muted);">Your press release is now in our editorial queue with status <code>pending</code>. Once approved, it is published to the wire and added to our RSS feed and sitemap.</p>
       <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.25rem;">
         <a class="btn btn-navy" href="/">Return to Homepage</a>
         <button id="submit-another-btn" type="button" class="btn btn-outline">Submit Another Release</button>
@@ -775,7 +836,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
   <div id="admin-alert" class="alert" hidden role="alert"></div>
 
   <section id="admin-login-section">
-    <p class="lead">Sign in with your authorized Supabase Admin account to manage releases and sponsored promotions.</p>
+    <p class="lead">Sign in with your authorized Supabase Admin account to review pending submissions and manage approved releases and promotions.</p>
     <form id="admin-login-form" class="form-grid" style="max-width:420px;">
       <div class="field"><label for="login-email">Admin Email</label><input id="login-email" type="email" required autocomplete="username"></div>
       <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" required autocomplete="current-password"></div>
@@ -800,14 +861,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       <div class="admin-table-wrap">
         <table class="admin-table">
           <thead>
-            <tr>
-              <th>Release</th>
-              <th>Status</th>
-              <th>Featured</th>
-              <th>Link Policy</th>
-              <th>Date</th>
-              <th>Actions</th>
-            </tr>
+            <tr><th>Release</th><th>Status</th><th>Featured</th><th>Link Policy</th><th>Date</th><th>Actions</th></tr>
           </thead>
           <tbody id="admin-releases-body"><tr><td colspan="6">Loading...</td></tr></tbody>
         </table>
@@ -815,7 +869,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
 
       <div id="release-editor-panel" class="card form-card" style="margin-top:1.5rem;" hidden>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-          <h2 style="margin:0;">Edit Press Release</h2>
+          <h2 style="margin:0;">Edit Release / Submission</h2>
           <button id="close-edit-panel-btn" type="button" class="btn btn-outline btn-sm">Close</button>
         </div>
         <form id="release-edit-form" class="form-grid">
@@ -834,7 +888,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
             <div class="field"><label for="edit-company">Company</label><input id="edit-company" type="text" required></div>
             <div class="field"><label for="edit-website">Website</label><input id="edit-website" type="url"></div>
           </div>
-          <div class="field"><label for="edit-company-about">About the Company</label><textarea id="edit-company-about" rows="2"></textarea></div>
+          <div class="field"><label for="edit-company-about">About the Issuer</label><textarea id="edit-company-about" rows="2"></textarea></div>
           <div class="form-grid form-grid-2">
             <div class="field"><label for="edit-dateline">Dateline</label><input id="edit-dateline" type="text"></div>
             <div class="field"><label for="edit-contact-name">Contact Name</label><input id="edit-contact-name" type="text"></div>
@@ -848,7 +902,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
               <label for="edit-status">Status</label>
               <select id="edit-status"><option value="pending">pending</option><option value="approved">approved</option><option value="rejected">rejected</option></select>
             </div>
-            <div class="field">
+            <div id="edit-release-only-fields" class="field">
               <label for="edit-promo-id">Pin Specific Promo Block</label>
               <select id="edit-promo-id"><option value="">-- Use Default Placement Rotation --</option></select>
             </div>
@@ -858,7 +912,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
             <label style="display:flex;align-items:center;gap:0.5rem;font-weight:600;"><input id="edit-dofollow" type="checkbox"> Allow 1 Dofollow Link</label>
           </div>
           <div class="field"><label for="edit-admin-notes">Admin Notes</label><textarea id="edit-admin-notes" rows="2"></textarea></div>
-          <div><button type="submit" class="btn btn-navy">Save Release Changes</button></div>
+          <div><button type="submit" class="btn btn-navy">Save Changes</button></div>
         </form>
       </div>
     </div>
@@ -932,7 +986,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
     })
   );
 
-  // Live release fallback (/release/index.html)
+  // Live release viewer (/release/index.html)
   const liveCrumbs = [{ name: "Home", path: "/" }, { name: "Press Release Dispatch", path: "/release/" }];
   writeOut(
     "release/index.html",
@@ -951,41 +1005,68 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
     })
   );
 
+  // Custom 404 Page
+  const notFoundCrumbs = [{ name: "Home", path: "/" }, { name: "Page Not Found", path: "/404.html" }];
+  writeOut(
+    "404.html",
+    renderLayout({
+      cfg,
+      title: "Page Not Found",
+      description: "The requested page or press release could not be found.",
+      canonicalPath: "/404.html",
+      robots: "noindex, follow",
+      jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, notFoundCrumbs)],
+      bodyHtml: `<div class="card prose-card" style="max-width:680px;margin:1rem auto;">
+  <h1 class="page-title">Page Not Found (404)</h1>
+  <p class="lead">The press release or page you requested may have moved or has not been published yet.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+    <a class="btn btn-navy" href="/">Go to Homepage</a>
+    <a class="btn btn-outline" href="/newswire/">Browse Newswire</a>
+    <a class="btn btn-accent" href="/submit/">Submit Free PR</a>
+  </div>
+</div>`
+    })
+  );
+
   // Editorial & Policy Pages
   const infoPages = [
     {
       path: "/about/",
       out: "about/index.html",
       nav: "about",
-      title: "About Public PR Release",
-      desc: "Learn how Public PR Release provides free, editor-reviewed press release distribution for organizations.",
-      body: `<h1 class="page-title">About Public PR Release</h1>
-<p class="lead">Public PR Release is an independent, free press release distribution wire built for clarity, fast indexing, and trustworthy editorial separation.</p>
-<h2>Why This Wire Exists</h2>
-<p>Organizations of every size—from municipal utilities and SaaS startups to regional developers—should be able to distribute factual announcements without paying high syndication fees. Every submission is free and enters a human review queue.</p>
-<h2>How Publishing Works</h2>
-<p>Approved releases are compiled into clean static HTML pages at dedicated URLs with structured <code>NewsArticle</code> schema, RSS 2.0 feeds, XML sitemaps, and direct media contact attribution.</p>
-<h2>Editorial Integrity &amp; Sponsorships</h2>
-<p>Sponsored placements across the site support ongoing operations. Every promotional block is visually distinct, marked <strong>Sponsored</strong>, and linked using <code>rel="sponsored noopener"</code>.</p>`
+      title: `About ${cfg.SITE_NAME}`,
+      desc: `Learn how ${cfg.SITE_NAME} provides free, editor-reviewed press release distribution.`,
+      body: `<h1 class="page-title">About ${S.escapeHtml(cfg.SITE_NAME)}</h1>
+<p class="lead">${S.escapeHtml(cfg.SITE_NAME)} is an independent, free press release distribution newsroom built for clear reporting, fast indexing, and transparent sponsorship labeling.</p>
+<h2>Editorial Oversight</h2>
+<p>Every submission enters a human review queue overseen by <strong>${S.escapeHtml(cfg.EDITOR_NAME)}</strong> <!-- TODO: Set real editor name in config.js -->. We verify formatting, factual clarity, and contact attribution before publishing.</p>
+<h2>Newsroom Contact &amp; Address</h2>
+<p>Email: <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a><br>Office: ${S.escapeHtml(cfg.OFFICE_ADDRESS)}</p>
+<h2>Sponsored Content Policy</h2>
+<p>Sponsored placements across the site help keep submissions free. Promotional units are explicitly labeled <strong>Sponsored</strong> and carry <code>rel="sponsored noopener"</code>.</p>`
     },
     {
       path: "/guidelines/",
       out: "guidelines/index.html",
       nav: "guidelines",
       title: "Submission Guidelines",
-      desc: "Formatting standards, character targets, link rules, and prohibited content for press release submissions.",
+      desc: "Formatting rules, character limits (60-110 headline, 150-300 summary), link policy, and prohibited topics.",
       body: `<h1 class="page-title">Submission Guidelines</h1>
-<p class="lead">Follow these standards so your announcement moves smoothly through editorial review within 24 hours.</p>
-<h2>1. Headlines &amp; Summaries</h2>
+<p class="lead">Follow these standards so your announcement clears editorial review within 24 hours.</p>
+<h2>1. Required Lengths &amp; Formatting</h2>
 <ul>
-  <li><strong>Headline (60–110 characters ideal):</strong> State the news plainly in title case. Avoid ALL CAPS and promotional hype.</li>
-  <li><strong>Summary (150–300 characters ideal):</strong> Provide a factual two-sentence overview of the announcement.</li>
-  <li><strong>Dateline &amp; Contact:</strong> Include city/region and a verifiable company media contact email.</li>
+  <li><strong>Headline (60–110 characters):</strong> State the news clearly in title case. Avoid ALL CAPS and promotional hype.</li>
+  <li><strong>Summary (150–300 characters):</strong> Provide a factual two-sentence overview of the announcement.</li>
+  <li><strong>Dateline &amp; Media Contact:</strong> Include city/region and a valid corporate media contact email.</li>
 </ul>
 <h2>2. Outbound Link Policy</h2>
-<p>All release links default to <code>rel="nofollow"</code>. Editors may enable a single primary attribution link per release at their discretion.</p>
-<h2>3. Prohibited Submissions</h2>
-<p>Submissions promoting gambling, adult services, payday loans, unverified investment schemes, defamatory statements, or automated keyword spam are rejected.</p>`
+<p>All release links default to <code>rel="nofollow"</code>. Editors may enable one primary attribution link per release at their discretion.</p>
+<h2>3. Helpful Guides</h2>
+<ul>
+  <li><a href="/how-to-write-a-press-release/">How to Write a Press Release (With Free Template)</a></li>
+  <li><a href="/real-estate-press-release/">Real Estate Press Release Guide &amp; Example</a></li>
+  <li><a href="/free-vs-paid-press-release-distribution/">Free vs. Paid Press Release Distribution</a></li>
+</ul>`
     },
     {
       path: "/editorial-policy/",
@@ -994,40 +1075,42 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       title: "Editorial Policy",
       desc: "Human review process, factual corrections, and separation of editorial and sponsored content.",
       body: `<h1 class="page-title">Editorial Policy</h1>
-<p class="lead">Every announcement published on Public PR Release passes human editorial review.</p>
+<p class="lead">Every announcement published on ${S.escapeHtml(cfg.SITE_NAME)} passes human editorial review overseen by ${S.escapeHtml(cfg.EDITOR_NAME)}.</p>
 <h2>Review &amp; Verification</h2>
-<p>Editors inspect pending dispatches for clarity, valid formatting, working media contact information, and adherence to our submission rules before changing status to approved.</p>
-<h2>Edits &amp; Corrections</h2>
-<p>Editors may refine headlines, normalize HTML formatting, or update categories before or after publication. Organizations requesting factual corrections can contact our desk with the release URL.</p>
+<p>Editors inspect pending submissions for clarity, valid formatting, working media contact information, and adherence to our submission rules before approving publication.</p>
+<h2>Edits, Updates &amp; Corrections</h2>
+<p>Published dispatches display both their original publication date and most recent update date. Organizations requesting factual corrections may email <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a> with the release URL.</p>
 <h2>Sponsored Content Separation</h2>
-<p>Promotional blocks are never disguised as editorial announcements. All promotional units are clearly labeled <strong>Sponsored</strong> and carry <code>rel="sponsored noopener"</code>.</p>`
+<p>Promotional blocks are never disguised as newsroom announcements. All promotions are labeled <strong>Sponsored</strong> and use <code>rel="sponsored noopener"</code>.</p>`
     },
     {
       path: "/contact/",
       out: "contact/index.html",
       nav: "",
       title: "Contact the Editorial Desk",
-      desc: "Contact Public PR Release for corrections, takedown requests, or sponsorship inquiries.",
+      desc: `Contact ${cfg.SITE_NAME} for corrections, takedown requests, or sponsorship inquiries.`,
       body: `<h1 class="page-title">Contact the Editorial Desk</h1>
-<p class="lead">Reach our team for corrections, takedown requests, or sponsorship inquiries.</p>
-<h2>Editorial &amp; Corrections Desk</h2>
-<p>Email: <a href="mailto:desk@publicprrelease.github.io">desk@publicprrelease.github.io</a></p>
-<p>When requesting an edit or removal, write from the issuing company domain and include the exact release URL. To submit a new press release, use our <a href="/submit/">3-step submission form</a>.</p>`
+<p class="lead">Reach our editorial team for corrections, removals, or sponsorship inquiries.</p>
+<h2>Newsroom Contact Details</h2>
+<p><strong>Editor:</strong> ${S.escapeHtml(cfg.EDITOR_NAME)}<br>
+<strong>Email:</strong> <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a><br>
+<strong>Address:</strong> ${S.escapeHtml(cfg.OFFICE_ADDRESS)}</p>
+<p>To submit a new press release, use our <a href="/submit/">3-step submission form</a>.</p>`
     },
     {
       path: "/privacy/",
       out: "privacy/index.html",
       nav: "",
       title: "Privacy Policy",
-      desc: "How Public PR Release handles submitted release records, images, spam verification, and browser storage.",
+      desc: "How Public PR Release handles submitted release records, uploaded images, Turnstile checks, and browser storage.",
       body: `<h1 class="page-title">Privacy Policy</h1>
 <p class="lead">We collect only the information necessary to review, attribute, and publish press releases.</p>
 <h2>Submitted Information</h2>
 <p>Release details, uploaded images, and media contact names and emails are stored in our Supabase backend. Approved releases display media contact details publicly for journalists.</p>
 <h2>Spam Prevention &amp; Local Storage</h2>
-<p>Our submission form uses Cloudflare Turnstile and browser <code>localStorage</code> rate-limit timestamps to prevent automated abuse, plus a 24-hour timestamp in <code>localStorage</code> to avoid repeating desktop exit-intent notices.</p>
+<p>Our submission form uses Cloudflare Turnstile and browser <code>localStorage</code> rate-limit timestamps to prevent automated abuse, plus a 24-hour timestamp in <code>localStorage</code> for desktop exit-intent notices.</p>
 <h2>Removal Requests</h2>
-<p>To request removal of a submission or contact record, email <a href="/contact/">our editorial desk</a> from the contact address on record.</p>`
+<p>To request removal of a submission or contact record, email <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a> from the contact address on record.</p>`
     },
     {
       path: "/terms/",
@@ -1036,13 +1119,13 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       title: "Terms of Use",
       desc: "Terms governing press release submission, publication license, accuracy warranties, and moderation.",
       body: `<h1 class="page-title">Terms of Use</h1>
-<p class="lead">By submitting or viewing announcements on Public PR Release, you agree to these terms.</p>
+<p class="lead">By submitting or reading content on ${S.escapeHtml(cfg.SITE_NAME)}, you agree to these terms.</p>
 <h2>Accuracy &amp; Authority</h2>
 <p>Submitters represent that they are authorized to publish the announcement and that all facts, quotes, and uploaded media are accurate and non-infringing.</p>
 <h2>Publication License</h2>
-<p>Submitting a release grants Public PR Release a non-exclusive, worldwide, royalty-free right to publish, archive, and syndicate the dispatch across static pages, RSS, and sitemaps.</p>
+<p>Submitting a release grants ${S.escapeHtml(cfg.SITE_NAME)} a non-exclusive, worldwide, royalty-free license to publish, archive, and syndicate the dispatch across static pages, RSS, and sitemaps.</p>
 <h2>Moderation</h2>
-<p>Public PR Release may edit, reject, or remove any release at its sole discretion.</p>`
+<p>We reserve the right to edit, reject, or remove any release at any time.</p>`
     }
   ];
 
@@ -1066,6 +1149,54 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       })
     );
   }
+
+  // Task 5: 3 Traffic Guide Pages with FAQ section + FAQPage schema + author + date
+  for (const g of TRAFFIC_GUIDES) {
+    const crumbs = [{ name: "Home", path: "/" }, { name: "Guidelines", path: "/guidelines/" }, { name: g.title, path: g.path }];
+    const faqSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: g.faqs.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a }
+      }))
+    };
+    const faqHtml = `<section class="section-block" style="margin-top:2rem;">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+    ${g.faqs.map((item) => `<div class="faq-item"><h3>${S.escapeHtml(item.q)}</h3><p>${S.escapeHtml(item.a)}</p></div>`).join("\n")}
+  </div>
+</section>`;
+
+    writeOut(
+      `${g.slug}/index.html`,
+      renderLayout({
+        cfg,
+        title: g.title,
+        description: g.description,
+        canonicalPath: g.path,
+        ogType: "article",
+        jsonLdBlocks: [faqSchema, buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+        exitPromo,
+        bodyHtml: `${renderBreadcrumbsHtml(crumbs)}
+<div class="two-col-layout">
+  <article class="card prose-card">
+    <h1 class="page-title">${S.escapeHtml(g.title)}</h1>
+    <div class="article-meta-bar">
+      <span>By <strong>${S.escapeHtml(cfg.EDITOR_NAME)}</strong></span>
+      <span>Published: <time datetime="${g.publishedAt}">${S.escapeHtml(S.formatDate(g.publishedAt))}</time></span>
+      <span>Updated: <time datetime="${g.updatedAt}">${S.escapeHtml(S.formatDate(g.updatedAt))}</time></span>
+    </div>
+    <p class="lead">${S.escapeHtml(g.intro)}</p>
+    ${g.bodyHtml}
+    ${faqHtml}
+  </article>
+  ${sidebar}
+</div>`
+      })
+    );
+  }
 }
 
 async function build() {
@@ -1083,7 +1214,7 @@ async function build() {
 
   if (!source) {
     source = JSON.parse(fs.readFileSync(SEED_PATH, "utf8"));
-    console.log(`Loaded ${source.releases.length} sample releases from seed/sample-releases.json.`);
+    console.log(`Loaded ${source.releases.length} demo releases from seed/sample-releases.json.`);
   }
 
   const nowMs = Date.now();
@@ -1106,7 +1237,11 @@ window.PPR_CONFIG = ${JSON.stringify(
         SUPABASE_ANON_KEY: cfg.SUPABASE_ANON_KEY,
         TURNSTILE_SITE_KEY: cfg.TURNSTILE_SITE_KEY,
         SITE_URL: cfg.SITE_URL,
-        SITE_NAME: cfg.SITE_NAME
+        SITE_NAME: cfg.SITE_NAME,
+        SITE_LOGO_URL: cfg.SITE_LOGO_URL,
+        EDITOR_NAME: cfg.EDITOR_NAME,
+        CONTACT_EMAIL: cfg.CONTACT_EMAIL,
+        OFFICE_ADDRESS: cfg.OFFICE_ADDRESS
       },
       null,
       2
@@ -1115,12 +1250,38 @@ window.PPR_CONFIG = ${JSON.stringify(
   );
 
   const categoryCounts = {};
-  for (const cat of S.CATEGORIES) categoryCounts[cat] = 0;
-  for (const r of releases) categoryCounts[r.category] = (categoryCounts[r.category] || 0) + 1;
+  const nonDemoCategoryCounts = {};
+  for (const cat of S.CATEGORIES) {
+    categoryCounts[cat] = 0;
+    nonDemoCategoryCounts[cat] = 0;
+  }
+  for (const r of releases) {
+    categoryCounts[r.category] = (categoryCounts[r.category] || 0) + 1;
+    if (!r.is_demo) nonDemoCategoryCounts[r.category] = (nonDemoCategoryCounts[r.category] || 0) + 1;
+  }
 
   const homeBannerPromo = pickPromo(activePromos, "homepage_banner");
   const footerPromo = pickPromo(activePromos, "footer_strip");
   const exitPromo = pickPromo(activePromos, "exit_intent");
+  const buildDate = new Date().toISOString().split("T")[0];
+
+  // Sitemap entries: { path, lastmod } — exclude empty/noindex/demo pages
+  const sitemapUrls = [
+    { path: "/", lastmod: buildDate },
+    { path: "/newswire/", lastmod: buildDate },
+    { path: "/categories/", lastmod: buildDate },
+    { path: "/submit/", lastmod: buildDate },
+    { path: "/about/", lastmod: buildDate },
+    { path: "/guidelines/", lastmod: buildDate },
+    { path: "/editorial-policy/", lastmod: buildDate },
+    { path: "/contact/", lastmod: buildDate },
+    { path: "/privacy/", lastmod: buildDate },
+    { path: "/terms/", lastmod: buildDate },
+    { path: "/archive/", lastmod: buildDate },
+    { path: "/companies/", lastmod: buildDate },
+    { path: "/tags/", lastmod: buildDate },
+    ...TRAFFIC_GUIDES.map((g) => ({ path: g.path, lastmod: g.updatedAt }))
+  ];
 
   // 1. Homepage
   const featuredReleases = releases.filter((r) => r.is_featured);
@@ -1148,29 +1309,30 @@ window.PPR_CONFIG = ${JSON.stringify(
 
   const featuredHtml = featuredLead.length
     ? `<section class="section-block" aria-label="Featured releases">
-  <div class="section-head"><h2>Featured Releases</h2><a href="/archive/">View Archive &rarr;</a></div>
+  <div class="section-head"><h2>Featured Releases</h2><a href="/newswire/">Full Newswire &rarr;</a></div>
   <div class="featured-grid">
     ${featuredLead
       .map((f) => {
-        const imgSrc = f.image_url && S.isSafeAssetOrHttpUrl(f.image_url) ? f.image_url : FALLBACK_IMG;
+        const hasImg = f.image_url && S.isSafeAssetOrHttpUrl(f.image_url);
         const catSlug = S.slugify(f.category);
         const compSlug = f.company_slug || S.slugify(f.company);
         const dateIso = f.published_at || f.submitted_at || "";
-        return `<article class="card featured-card" data-release-slug="${S.escapeHtml(f.slug)}">
+        return `<article class="card featured-card" style="${hasImg ? "" : "grid-template-columns:1fr;"}" data-release-slug="${S.escapeHtml(f.slug)}">
       <div class="featured-body">
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.55rem;">
           <span class="badge badge-featured">Featured</span>
           <a class="badge badge-cat" href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(f.category)}</a>
+          ${f.is_demo ? '<span class="badge badge-demo">Demo</span>' : ""}
         </div>
         <h3 style="font-size:1.45rem;margin:0 0 0.55rem;"><a href="/releases/${encodeURIComponent(f.slug)}/">${S.escapeHtml(f.title)}</a></h3>
         <p class="release-summary-clamp" style="-webkit-line-clamp:3;">${S.escapeHtml(f.summary)}</p>
-        <div class="release-meta">
-          <a href="/company/${encodeURIComponent(compSlug)}/">${S.escapeHtml(f.company)}</a>
+        <div class="release-meta" style="align-items:center;">
+          <span class="issuer-row">${renderIssuerBadge(f)}<a href="/company/${encodeURIComponent(compSlug)}/">${S.escapeHtml(f.company)}</a></span>
           ${f.dateline ? `<span>${S.escapeHtml(f.dateline)}</span>` : ""}
           <time datetime="${S.escapeHtml(dateIso)}">${S.escapeHtml(S.formatDate(dateIso))}</time>
         </div>
       </div>
-      <a class="featured-media" href="/releases/${encodeURIComponent(f.slug)}/"><img src="${S.escapeHtml(imgSrc)}" alt="${S.escapeHtml(f.title)}" width="800" height="420" fetchpriority="high"></a>
+      ${hasImg ? `<a class="featured-media" href="/releases/${encodeURIComponent(f.slug)}/"><img src="${S.escapeHtml(f.image_url)}" alt="${S.escapeHtml(f.title)}" width="800" height="420" fetchpriority="high"></a>` : ""}
     </article>`;
       })
       .join("\n")}
@@ -1225,7 +1387,7 @@ ${featuredHtml}
     <a href="/rss.xml">RSS Feed &rarr;</a>
   </div>
   <div id="wire-release-list" class="cards-grid">
-    ${allDisplayCards.map((r) => renderReleaseCard(r, "h3")).join("\n")}
+    ${allDisplayCards.length ? allDisplayCards.map((r) => renderReleaseCard(r, "h3")).join("\n") : '<div class="card prose-card" style="grid-column:1/-1;"><p>No approved press releases yet. <a href="/submit/">Submit the first announcement.</a></p></div>'}
   </div>
 </section>
 
@@ -1257,14 +1419,42 @@ ${featuredHtml}
     })
   );
 
-  // 2. Individual Release Pages
-  const allUrls = ["/", "/categories/", "/submit/", "/about/", "/guidelines/", "/editorial-policy/", "/contact/", "/privacy/", "/terms/", "/archive/", "/companies/", "/tags/"];
+  // 2. Newswire Page (/newswire/)
+  const newsCrumbs = [{ name: "Home", path: "/" }, { name: "Newswire", path: "/newswire/" }];
+  writeOut(
+    "newswire/index.html",
+    renderLayout({
+      cfg,
+      title: "Full Newswire",
+      description: `Chronological feed of all approved press releases published on ${cfg.SITE_NAME}.`,
+      canonicalPath: "/newswire/",
+      pageAttr: "newswire",
+      navActive: "newswire",
+      jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, newsCrumbs)],
+      exitPromo,
+      bodyHtml: `${renderBreadcrumbsHtml(newsCrumbs)}
+<div class="two-col-layout">
+  <div>
+    <div class="section-head"><h1>Newswire</h1><span>${releases.length} release${releases.length === 1 ? "" : "s"}</span></div>
+    <div id="wire-release-list" class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">
+      ${releases.length ? releases.map((r) => renderReleaseCard(r, "h2")).join("\n") : '<div class="card prose-card" style="grid-column:1/-1;"><p>No releases published yet. <a href="/submit/">Submit a release.</a></p></div>'}
+    </div>
+  </div>
+  ${renderSidebar(categoryCounts, activePromos)}
+</div>`
+    })
+  );
+
+  // 3. Individual Release Pages
   for (const r of releases) {
     writeOut(`releases/${r.slug}/index.html`, renderReleasePage(cfg, r, releases, categoryCounts, activePromos));
-    allUrls.push({ path: `/releases/${r.slug}/`, lastmod: r.updated_at || r.published_at || r.submitted_at });
+    if (!r.is_demo) {
+      const mod = new Date(r.updated_at || r.published_at || r.submitted_at || Date.now()).toISOString().split("T")[0];
+      sitemapUrls.push({ path: `/releases/${r.slug}/`, lastmod: mod });
+    }
   }
 
-  // 3. Categories Overview & Category Pages
+  // 4. Categories Directory & Category Pages (noindex if < 5 non-demo releases; exclude empty/noindex from sitemap)
   const catsDirCrumbs = [{ name: "Home", path: "/" }, { name: "Categories", path: "/categories/" }];
   writeOut(
     "categories/index.html",
@@ -1285,8 +1475,11 @@ ${featuredHtml}
   for (const cat of S.CATEGORIES) {
     const slug = S.slugify(cat);
     const items = releases.filter((r) => r.category === cat);
+    const indexableCount = nonDemoCategoryCounts[cat] || 0;
+    const isThin = indexableCount < 5;
     const crumbs = [{ name: "Home", path: "/" }, { name: "Categories", path: "/categories/" }, { name: cat, path: `/category/${slug}/` }];
     const sidebar = renderSidebar(categoryCounts, activePromos, { category: cat });
+
     writeOut(
       `category/${slug}/index.html`,
       renderLayout({
@@ -1294,6 +1487,7 @@ ${featuredHtml}
         title: `${cat} Press Releases`,
         description: `Latest verified ${cat} press releases and corporate announcements on ${cfg.SITE_NAME}.`,
         canonicalPath: `/category/${slug}/`,
+        robots: isThin ? "noindex, follow" : "index, follow",
         categoryAttr: cat,
         navActive: "categories",
         jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
@@ -1310,17 +1504,25 @@ ${featuredHtml}
 </div>`
       })
     );
-    allUrls.push(`/category/${slug}/`);
+
+    if (items.length > 0 && !isThin) {
+      const latestMod = new Date(items[0].updated_at || items[0].published_at || items[0].submitted_at || Date.now())
+        .toISOString()
+        .split("T")[0];
+      sitemapUrls.push({ path: `/category/${slug}/`, lastmod: latestMod });
+    }
   }
 
-  // 4. Tags
+  // 5. Tags (noindex if < 5 non-demo releases; exclude empty/noindex from sitemap)
   const tagMap = new Map();
   for (const r of releases) {
     for (const tag of r.tags || []) {
       const tSlug = S.slugify(tag);
       if (!tSlug) continue;
-      if (!tagMap.has(tSlug)) tagMap.set(tSlug, { name: tag, slug: tSlug, items: [] });
-      tagMap.get(tSlug).items.push(r);
+      if (!tagMap.has(tSlug)) tagMap.set(tSlug, { name: tag, slug: tSlug, items: [], nonDemoCount: 0 });
+      const entry = tagMap.get(tSlug);
+      entry.items.push(r);
+      if (!r.is_demo) entry.nonDemoCount += 1;
     }
   }
   const tagsList = Array.from(tagMap.values()).sort((a, b) => a.name.localeCompare(b.name));
@@ -1339,7 +1541,7 @@ ${featuredHtml}
   <div>
     <div class="section-head"><h1>Topic Tags</h1><span>${tagsList.length} topics</span></div>
     <div class="directory-grid">
-      ${tagsList.map((t) => `<a class="card directory-item" href="/tag/${encodeURIComponent(t.slug)}/"><strong>${S.escapeHtml(t.name)}</strong><span>${t.items.length} release${t.items.length === 1 ? "" : "s"}</span></a>`).join("")}
+      ${tagsList.length ? tagsList.map((t) => `<a class="card directory-item" href="/tag/${encodeURIComponent(t.slug)}/"><strong>${S.escapeHtml(t.name)}</strong><span>${t.items.length} release${t.items.length === 1 ? "" : "s"}</span></a>`).join("") : '<div class="card prose-card"><p>No topics published yet.</p></div>'}
     </div>
   </div>
   ${renderSidebar(categoryCounts, activePromos)}
@@ -1348,6 +1550,7 @@ ${featuredHtml}
   );
 
   for (const t of tagsList) {
+    const isThin = t.nonDemoCount < 5;
     const crumbs = [{ name: "Home", path: "/" }, { name: "Tags", path: "/tags/" }, { name: t.name, path: `/tag/${t.slug}/` }];
     writeOut(
       `tag/${t.slug}/index.html`,
@@ -1356,6 +1559,7 @@ ${featuredHtml}
         title: `Topic: ${t.name}`,
         description: `Press releases tagged with ${t.name} on ${cfg.SITE_NAME}.`,
         canonicalPath: `/tag/${t.slug}/`,
+        robots: isThin ? "noindex, follow" : "index, follow",
         jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
         exitPromo,
         bodyHtml: `${renderBreadcrumbsHtml(crumbs)}
@@ -1368,16 +1572,23 @@ ${featuredHtml}
 </div>`
       })
     );
-    allUrls.push(`/tag/${t.slug}/`);
+    if (t.items.length > 0 && !isThin) {
+      const latestMod = new Date(t.items[0].updated_at || t.items[0].published_at || t.items[0].submitted_at || Date.now())
+        .toISOString()
+        .split("T")[0];
+      sitemapUrls.push({ path: `/tag/${t.slug}/`, lastmod: latestMod });
+    }
   }
 
-  // 5. Companies
+  // 6. Companies
   const companyMap = new Map();
   for (const r of releases) {
     const cSlug = r.company_slug || S.slugify(r.company);
     if (!cSlug) continue;
-    if (!companyMap.has(cSlug)) companyMap.set(cSlug, { name: r.company, slug: cSlug, items: [] });
-    companyMap.get(cSlug).items.push(r);
+    if (!companyMap.has(cSlug)) companyMap.set(cSlug, { name: r.company, slug: cSlug, items: [], hasReal: false });
+    const entry = companyMap.get(cSlug);
+    entry.items.push(r);
+    if (!r.is_demo) entry.hasReal = true;
   }
   const companiesList = Array.from(companyMap.values()).sort((a, b) => a.name.localeCompare(b.name));
   const compDirCrumbs = [{ name: "Home", path: "/" }, { name: "Companies", path: "/companies/" }];
@@ -1395,7 +1606,7 @@ ${featuredHtml}
   <div>
     <div class="section-head"><h1>Issuing Companies</h1><span>${companiesList.length} organizations</span></div>
     <div class="directory-grid">
-      ${companiesList.map((c) => `<a class="card directory-item" href="/company/${encodeURIComponent(c.slug)}/"><strong>${S.escapeHtml(c.name)}</strong><span>${c.items.length} release${c.items.length === 1 ? "" : "s"}</span></a>`).join("")}
+      ${companiesList.length ? companiesList.map((c) => `<a class="card directory-item" href="/company/${encodeURIComponent(c.slug)}/"><strong>${S.escapeHtml(c.name)}</strong><span>${c.items.length} release${c.items.length === 1 ? "" : "s"}</span></a>`).join("") : '<div class="card prose-card"><p>No companies listed yet.</p></div>'}
     </div>
   </div>
   ${renderSidebar(categoryCounts, activePromos)}
@@ -1412,6 +1623,7 @@ ${featuredHtml}
         title: `${c.name} Press Releases`,
         description: `Official press releases issued by ${c.name} on ${cfg.SITE_NAME}.`,
         canonicalPath: `/company/${c.slug}/`,
+        robots: c.hasReal ? "index, follow" : "noindex, follow",
         jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
         exitPromo,
         bodyHtml: `${renderBreadcrumbsHtml(crumbs)}
@@ -1424,10 +1636,15 @@ ${featuredHtml}
 </div>`
       })
     );
-    allUrls.push(`/company/${c.slug}/`);
+    if (c.hasReal) {
+      const latestMod = new Date(c.items[0].updated_at || c.items[0].published_at || c.items[0].submitted_at || Date.now())
+        .toISOString()
+        .split("T")[0];
+      sitemapUrls.push({ path: `/company/${c.slug}/`, lastmod: latestMod });
+    }
   }
 
-  // 6. Archive
+  // 7. Archive
   const monthMap = new Map();
   for (const r of releases) {
     const d = new Date(r.published_at || r.submitted_at || Date.now());
@@ -1435,8 +1652,10 @@ ${featuredHtml}
     const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
     const key = `${yyyy}/${mm}`;
     const label = d.toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: "UTC" });
-    if (!monthMap.has(key)) monthMap.set(key, { key, label, items: [] });
-    monthMap.get(key).items.push(r);
+    if (!monthMap.has(key)) monthMap.set(key, { key, label, items: [], hasReal: false });
+    const entry = monthMap.get(key);
+    entry.items.push(r);
+    if (!r.is_demo) entry.hasReal = true;
   }
   const monthGroups = Array.from(monthMap.values());
   const archCrumbs = [{ name: "Home", path: "/" }, { name: "Archive", path: "/archive/" }];
@@ -1453,14 +1672,7 @@ ${featuredHtml}
 <div class="two-col-layout">
   <div>
     <div class="section-head"><h1>Press Release Archive</h1><span>${releases.length} total</span></div>
-    ${monthGroups
-      .map(
-        (g) => `<section style="margin-bottom:2rem;">
-  <h2 style="margin-bottom:0.85rem;"><a href="/archive/${g.key}/">${S.escapeHtml(g.label)}</a> (${g.items.length})</h2>
-  <div class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">${g.items.map((r) => renderReleaseCard(r, "h3")).join("\n")}</div>
-</section>`
-      )
-      .join("")}
+    ${monthGroups.length ? monthGroups.map((g) => `<section style="margin-bottom:2rem;"><h2 style="margin-bottom:0.85rem;"><a href="/archive/${g.key}/">${S.escapeHtml(g.label)}</a> (${g.items.length})</h2><div class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">${g.items.map((r) => renderReleaseCard(r, "h3")).join("\n")}</div></section>`).join("") : '<div class="card prose-card"><p>No archived releases yet.</p></div>'}
   </div>
   ${renderSidebar(categoryCounts, activePromos)}
 </div>`
@@ -1476,6 +1688,7 @@ ${featuredHtml}
         title: `Archive: ${g.label}`,
         description: `Press releases published in ${g.label} on ${cfg.SITE_NAME}.`,
         canonicalPath: `/archive/${g.key}/`,
+        robots: g.hasReal ? "index, follow" : "noindex, follow",
         jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
         exitPromo,
         bodyHtml: `${renderBreadcrumbsHtml(crumbs)}
@@ -1488,13 +1701,18 @@ ${featuredHtml}
 </div>`
       })
     );
-    allUrls.push(`/archive/${g.key}/`);
+    if (g.hasReal) {
+      const latestMod = new Date(g.items[0].updated_at || g.items[0].published_at || g.items[0].submitted_at || Date.now())
+        .toISOString()
+        .split("T")[0];
+      sitemapUrls.push({ path: `/archive/${g.key}/`, lastmod: latestMod });
+    }
   }
 
-  // 7. Static Pages
+  // 8. Static, 404 & Traffic Guide Pages
   renderStaticPages(cfg, categoryCounts, activePromos);
 
-  // 8. Search Index, Sitemap, Robots, RSS, llms.txt, .nojekyll
+  // 9. Search Index, Sitemap, Robots, RSS, llms.txt, .nojekyll
   writeOut(
     "search-index.json",
     JSON.stringify(
@@ -1506,21 +1724,19 @@ ${featuredHtml}
         tags: r.tags || [],
         company: r.company,
         company_slug: r.company_slug || S.slugify(r.company),
+        logo_url: r.logo_url || "",
         dateline: r.dateline || "",
         image_url: r.image_url || "",
         is_featured: Boolean(r.is_featured),
+        is_demo: Boolean(r.is_demo),
         published_at: r.published_at || r.submitted_at,
         excerpt: S.stripHtml(r.body).slice(0, 320)
       }))
     )
   );
 
-  const sitemapEntries = allUrls
-    .map((item) => {
-      const p = typeof item === "string" ? item : item.path;
-      const lastmod = typeof item === "object" && item.lastmod ? `<lastmod>${new Date(item.lastmod).toISOString().split("T")[0]}</lastmod>` : "";
-      return `  <url><loc>${escapeXml(toAbsoluteUrl(cfg.SITE_URL, p))}</loc>${lastmod}</url>`;
-    })
+  const sitemapEntries = sitemapUrls
+    .map((item) => `  <url><loc>${escapeXml(toAbsoluteUrl(cfg.SITE_URL, item.path))}</loc><lastmod>${escapeXml(item.lastmod)}</lastmod></url>`)
     .join("\n");
   writeOut(
     "sitemap.xml",
@@ -1529,10 +1745,28 @@ ${featuredHtml}
 
   writeOut(
     "robots.txt",
-    `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /release/\n\nSitemap: ${cfg.SITE_URL}/sitemap.xml\n`
+    `User-agent: *
+Allow: /
+Disallow: /admin/
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: ${cfg.SITE_URL}/sitemap.xml
+`
   );
 
-  const rssItems = releases
+  const rssReleases = releases.filter((r) => !r.is_demo);
+  const rssItems = (rssReleases.length ? rssReleases : releases)
     .slice(0, 50)
     .map((r) => {
       const link = toAbsoluteUrl(cfg.SITE_URL, `/releases/${r.slug}/`);
@@ -1546,7 +1780,7 @@ ${featuredHtml}
     `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n  <title>${escapeXml(cfg.SITE_NAME)}</title>\n  <link>${escapeXml(cfg.SITE_URL)}</link>\n  <description>Latest approved press releases distributed via ${escapeXml(cfg.SITE_NAME)}.</description>\n  <language>en-us</language>\n  <atom:link href="${escapeXml(cfg.SITE_URL)}/rss.xml" rel="self" type="application/rss+xml" />\n${rssItems}\n</channel>\n</rss>\n`
   );
 
-  const llmsReleases = releases
+  const llmsReleases = (rssReleases.length ? rssReleases : releases)
     .slice(0, 20)
     .map((r) => `- [${r.title}](${cfg.SITE_URL}/releases/${r.slug}/): ${r.summary} (${r.company}, ${r.category})`)
     .join("\n");
@@ -1559,16 +1793,19 @@ ${featuredHtml}
 
 ## Key Sections
 - [Latest Releases](${cfg.SITE_URL}/): Hero overview, featured dispatches, latest releases, and search.
+- [Full Newswire](${cfg.SITE_URL}/newswire/): Chronological feed of all approved press releases.
 - [Categories](${cfg.SITE_URL}/categories/): Browse announcements by industry.
 - [Submit Free PR](${cfg.SITE_URL}/submit/): 3-step public submission form protected by Cloudflare Turnstile.
-- [Submission Guidelines](${cfg.SITE_URL}/guidelines/): Character targets, formatting, and rel="nofollow" link policy.
-- [Editorial Policy](${cfg.SITE_URL}/editorial-policy/): Human vetting and Sponsored content separation.
+- [Editorial Policy](${cfg.SITE_URL}/editorial-policy/): Human review standards and Sponsored content separation.
 - [RSS Feed](${cfg.SITE_URL}/rss.xml): RSS 2.0 feed of approved dispatches.
+
+## Guides
+${TRAFFIC_GUIDES.map((g) => `- [${g.title}](${cfg.SITE_URL}${g.path}): ${g.description}`).join("\n")}
 
 ## Categories
 ${S.CATEGORIES.map((c) => `- [${c}](${cfg.SITE_URL}/category/${S.slugify(c)}/)`).join("\n")}
 
-## Recent Approved Releases
+## Recent Releases
 ${llmsReleases}
 `
   );

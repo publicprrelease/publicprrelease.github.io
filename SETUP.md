@@ -64,7 +64,11 @@ window.PPR_CONFIG = {
   SUPABASE_ANON_KEY: "your-public-anon-key",
   TURNSTILE_SITE_KEY: "your-cloudflare-turnstile-site-key",
   SITE_URL: "https://publicprrelease.github.io",
-  SITE_NAME: "Public PR Release"
+  SITE_NAME: "Public PR Release",
+  SITE_LOGO_URL: "/assets/img/logo.png",
+  EDITOR_NAME: "Your Name",
+  CONTACT_EMAIL: "desk@yourdomain.com",
+  OFFICE_ADDRESS: "Your City, Country"
 };
 ```
 
@@ -93,8 +97,8 @@ window.PPR_CONFIG = {
    ```
 3. In **Database → Webhooks → Create a new hook**:
    - **Name:** `rebuild-on-release-change`
-   - **Table:** `public.releases`
-   - **Events:** `Update`, `Delete` *(leave `Insert` unchecked so pending public submissions do not trigger rebuilds)*
+   - **Table:** `public.releases` *(public pending forms insert into `public.submissions`, so pending submissions never trigger rebuilds)*
+   - **Events:** `Insert`, `Update`, `Delete`
    - **Type:** `Supabase Edge Functions` → `trigger-rebuild`
    - **HTTP Headers:** `x-webhook-secret: choose-a-long-random-secret`
 4. Create a second webhook on `public.promotions` (`Insert`, `Update`, `Delete`) pointing to `trigger-rebuild` with the same `x-webhook-secret` header.

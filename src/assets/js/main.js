@@ -3,7 +3,6 @@
 
   var S = root.PPRSanitize;
   var SB = root.PPRSupabase;
-  var FALLBACK_IMG = "/assets/img/fallback-release.svg";
   var EXIT_DAY_KEY = "ppr_exit_promo_last_ms";
   var ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,13 +12,30 @@
     return p;
   }
 
+  function initials(name) {
+    return String(name || "PR")
+      .replace(/\(demo\)/i, "")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(function (w) { return w[0] ? w[0].toUpperCase() : ""; })
+      .join("") || "PR";
+  }
+
+  function renderIssuerBadge(r) {
+    if (r.logo_url && S.isSafeAssetOrHttpUrl(r.logo_url)) {
+      return '<img class="issuer-logo" src="' + S.escapeHtml(r.logo_url) + '" alt="' + S.escapeHtml(r.company) + ' logo" loading="lazy" width="24" height="24">';
+    }
+    return '<span class="issuer-monogram" aria-hidden="true">' + S.escapeHtml(initials(r.company)) + "</span>";
+  }
+
   function renderPromoHtml(promo, placement) {
     if (!promo || !S.isSafeHttpUrl(promo.url)) return "";
     var norm = normalizePlacement(placement);
     var btnLabel = S.escapeHtml(promo.button_label || "Learn More");
     var imgHtml =
       promo.image_url && S.isSafeAssetOrHttpUrl(promo.image_url)
-        ? '<img class="promo-img" src="' + S.escapeHtml(promo.image_url) + '" alt="' + S.escapeHtml(promo.title) + '" loading="lazy" width="600" height="260">'
+        ? '<img class="promo-img" src="' + S.escapeHtml(promo.image_url) + '" alt="' + S.escapeHtml(promo.title) + ' sponsored image" loading="lazy" width="600" height="260">'
         : "";
 
     if (norm === "in_article") {
@@ -65,38 +81,27 @@
   }
 
   function pickPromoForSlot(activePromos, placement, ctx) {
-    var matching = activePromos.filter(function (p) {
-      return normalizePlacement(p.placement) === placement;
-    });
+    var matching = activePromos.filter(function (p) { return normalizePlacement(p.placement) === placement; });
     if (ctx.releaseId) {
-      var pinnedRel = matching.find(function (p) {
-        return p.id === ctx.attachedId || p.pinned_release_id === ctx.releaseId;
-      });
+      var pinnedRel = matching.find(function (p) { return p.id === ctx.attachedId || p.pinned_release_id === ctx.releaseId; });
       if (pinnedRel) return pinnedRel;
     }
     if (ctx.category) {
-      var pinnedCat = matching.find(function (p) {
-        return p.pinned_category && p.pinned_category === ctx.category;
-      });
+      var pinnedCat = matching.find(function (p) { return p.pinned_category && p.pinned_category === ctx.category; });
       if (pinnedCat) return pinnedCat;
     }
-    var general = matching.find(function (p) {
-      return !p.pinned_release_id && !p.pinned_category;
-    });
+    var general = matching.find(function (p) { return !p.pinned_release_id && !p.pinned_category; });
     return general || matching[0] || null;
   }
 
   function setupExitIntent(promo) {
     if (!promo || !S.isSafeHttpUrl(promo.url)) return;
-    // Never show exit-intent popup on mobile viewports
     if (root.innerWidth < 768) return;
 
     try {
       var lastSeen = Number(localStorage.getItem(EXIT_DAY_KEY) || "0");
       if (lastSeen && Date.now() - lastSeen < ONE_DAY_MS) return;
-    } catch (_err) {
-      // ignore storage access issues
-    }
+    } catch (_err) {}
 
     var backdrop = document.getElementById("promo-exit-backdrop");
     if (!backdrop) {
@@ -109,7 +114,7 @@
       backdrop.setAttribute("aria-labelledby", "exit-promo-title");
       var imgHtml =
         promo.image_url && S.isSafeAssetOrHttpUrl(promo.image_url)
-          ? '<img class="promo-img" style="margin:0.65rem 0;" src="' + S.escapeHtml(promo.image_url) + '" alt="' + S.escapeHtml(promo.title) + '" loading="lazy">'
+          ? '<img class="promo-img" style="margin:0.65rem 0;" src="' + S.escapeHtml(promo.image_url) + '" alt="' + S.escapeHtml(promo.title) + ' sponsored banner" loading="lazy">'
           : "";
       var btnLabel = S.escapeHtml(promo.button_label || "Learn More");
       backdrop.innerHTML =
@@ -125,11 +130,7 @@
     }
 
     function markSeenToday() {
-      try {
-        localStorage.setItem(EXIT_DAY_KEY, String(Date.now()));
-      } catch (_err) {
-        // ignore
-      }
+      try { localStorage.setItem(EXIT_DAY_KEY, String(Date.now())); } catch (_err) {}
     }
 
     function closeModal() {
@@ -139,12 +140,8 @@
 
     var closeBtn = backdrop.querySelector(".promo-modal-close");
     if (closeBtn) closeBtn.addEventListener("click", closeModal);
-    backdrop.addEventListener("click", function (e) {
-      if (e.target === backdrop) closeModal();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !backdrop.hidden) closeModal();
-    });
+    backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !backdrop.hidden) closeModal(); });
 
     var triggered = false;
     document.addEventListener("mouseleave", function (e) {
@@ -169,27 +166,19 @@
     var inlineExitJson = document.getElementById("ppr-exit-promo-data");
     var staticExitPromo = null;
     if (inlineExitJson) {
-      try {
-        staticExitPromo = JSON.parse(inlineExitJson.textContent || "null");
-      } catch (_err) {
-        staticExitPromo = null;
-      }
+      try { staticExitPromo = JSON.parse(inlineExitJson.textContent || "null"); } catch (_err) { staticExitPromo = null; }
     }
 
     var cfg = SB ? SB.getConfig() : { configured: false };
     if (!cfg.configured) {
-      if (staticExitPromo && isWithinSchedule(staticExitPromo, Date.now())) {
-        setupExitIntent(staticExitPromo);
-      }
+      if (staticExitPromo && isWithinSchedule(staticExitPromo, Date.now())) setupExitIntent(staticExitPromo);
       return;
     }
 
     try {
       var rows = await SB.restSelect("promotions", "is_active=eq.true&order=created_at.desc", false);
       var nowMs = Date.now();
-      var active = (rows || []).filter(function (p) {
-        return isWithinSchedule(p, nowMs);
-      });
+      var active = (rows || []).filter(function (p) { return isWithinSchedule(p, nowMs); });
 
       slots.forEach(function (slot) {
         var placement = normalizePlacement(slot.getAttribute("data-promo-slot"));
@@ -209,36 +198,36 @@
           return;
         }
 
-        if (chosen) {
-          slot.innerHTML = renderPromoHtml(chosen, placement);
-        }
+        if (chosen) slot.innerHTML = renderPromoHtml(chosen, placement);
       });
 
       var exitPromo = pickPromoForSlot(active, "exit_intent", ctx) || staticExitPromo;
-      if (exitPromo && isWithinSchedule(exitPromo, nowMs)) {
-        setupExitIntent(exitPromo);
-      }
+      if (exitPromo && isWithinSchedule(exitPromo, nowMs)) setupExitIntent(exitPromo);
     } catch (_err) {
-      if (staticExitPromo && isWithinSchedule(staticExitPromo, Date.now())) {
-        setupExitIntent(staticExitPromo);
-      }
+      if (staticExitPromo && isWithinSchedule(staticExitPromo, Date.now())) setupExitIntent(staticExitPromo);
     }
   }
 
   function renderReleaseCardHtml(r) {
-    var imgSrc = r.image_url && S.isSafeAssetOrHttpUrl(r.image_url) ? r.image_url : FALLBACK_IMG;
+    var imgHtml =
+      r.image_url && S.isSafeAssetOrHttpUrl(r.image_url)
+        ? '<a class="release-card-img" href="' + (r._liveOnly ? "/release/?slug=" + encodeURIComponent(r.slug) : "/releases/" + encodeURIComponent(r.slug) + "/") + '"><img src="' + S.escapeHtml(r.image_url) + '" alt="' + S.escapeHtml(r.title) + '" loading="lazy" width="800" height="420"></a>'
+        : "";
     var catSlug = S.slugify(r.category);
     var compSlug = r.company_slug || S.slugify(r.company);
     var relUrl = r._liveOnly ? "/release/?slug=" + encodeURIComponent(r.slug) : "/releases/" + encodeURIComponent(r.slug) + "/";
     return (
       '<article class="card release-card" data-release-slug="' + S.escapeHtml(r.slug) + '">' +
-      '<a class="release-card-img" href="' + relUrl + '"><img src="' + S.escapeHtml(imgSrc) + '" alt="' + S.escapeHtml(r.title) + '" loading="lazy" width="800" height="420"></a>' +
+      imgHtml +
       '<div class="release-card-body">' +
-      '<div><a class="badge badge-cat" href="/category/' + encodeURIComponent(catSlug) + '/">' + S.escapeHtml(r.category) + "</a></div>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:0.4rem;">' +
+      '<a class="badge badge-cat" href="/category/' + encodeURIComponent(catSlug) + '/">' + S.escapeHtml(r.category) + "</a>" +
+      (r.is_demo ? '<span class="badge badge-demo">Demo</span>' : "") +
+      "</div>" +
       '<h3 class="release-card-title"><a href="' + relUrl + '">' + S.escapeHtml(r.title) + "</a></h3>" +
       '<p class="release-summary-clamp">' + S.escapeHtml(r.summary) + "</p>" +
-      '<div class="release-meta">' +
-      '<a href="/company/' + encodeURIComponent(compSlug) + '/">' + S.escapeHtml(r.company) + "</a>" +
+      '<div class="release-meta" style="align-items:center;">' +
+      '<span class="issuer-row">' + renderIssuerBadge(r) + '<a href="/company/' + encodeURIComponent(compSlug) + '/">' + S.escapeHtml(r.company) + "</a></span>" +
       '<time datetime="' + S.escapeHtml(r.published_at || r.submitted_at || "") + '">' + S.escapeHtml(S.formatDate(r.published_at || r.submitted_at)) + "</time>" +
       "</div></div></article>"
     );
@@ -276,9 +265,7 @@
               indexData.unshift(r);
             }
           });
-        } catch (_err) {
-          // keep static index
-        }
+        } catch (_err) {}
       }
       return indexData;
     }
@@ -326,7 +313,7 @@
     }
 
     var cfg = SB ? SB.getConfig() : { configured: false };
-    if (cfg.configured && document.body.getAttribute("data-page") === "home") {
+    if (cfg.configured && (document.body.getAttribute("data-page") === "home" || document.body.getAttribute("data-page") === "newswire")) {
       try {
         var liveReleases = await SB.restSelect("releases", "status=eq.approved&order=published_at.desc.nullslast&limit=25", false);
         if (Array.isArray(liveReleases) && liveReleases.length > 0) {
@@ -341,9 +328,7 @@
             initialHtml = resultsEl.innerHTML;
           }
         }
-      } catch (_err) {
-        // fallback cleanly
-      }
+      } catch (_err) {}
     }
   }
 
@@ -412,11 +397,15 @@
         primaryLinkAlreadyGranted: Boolean(r.allow_dofollow && hasWebsite)
       });
 
-      var imgSrc = r.image_url && S.isSafeAssetOrHttpUrl(r.image_url) ? r.image_url : FALLBACK_IMG;
+      var heroImg =
+        r.image_url && S.isSafeAssetOrHttpUrl(r.image_url)
+          ? '<figure class="article-hero"><img src="' + S.escapeHtml(r.image_url) + '" alt="' + S.escapeHtml(r.title) + '"></figure>'
+          : "";
       var tagsHtml = (r.tags || []).map(function (t) {
         return '<a class="tag-pill" href="/tag/' + encodeURIComponent(S.slugify(t)) + '/">' + S.escapeHtml(t) + "</a>";
       }).join("");
-      var aboutText = r.company_about || (r.company + " issued this announcement" + (r.dateline ? " from " + r.dateline : "") + ".");
+      var aboutText = r.company_about || (r.company + " distributes official announcements via Public PR Release.");
+      var editorName = r.reviewed_by || (root.PPR_CONFIG && root.PPR_CONFIG.EDITOR_NAME) || "Editorial Desk";
 
       rootEl.setAttribute("data-release-context", "1");
       rootEl.setAttribute("data-release-id", r.id || "");
@@ -432,8 +421,17 @@
         '<div class="article-dateline">' +
         (r.dateline ? S.escapeHtml(r.dateline) + " — " : "") +
         '<time datetime="' + S.escapeHtml(r.published_at || r.submitted_at) + '">' + S.escapeHtml(S.formatDate(r.published_at || r.submitted_at)) + "</time>" +
+        "</div>" +
+        '<div class="release-meta" style="align-items:center;">' +
+        '<span class="issuer-row">' + renderIssuerBadge(r) + "Issued by <strong>" + S.escapeHtml(r.company) + "</strong></span>" +
+        "</div>" +
+        '<div class="trust-bar">' +
+        '<span>Reviewed by <strong>' + S.escapeHtml(editorName) + "</strong></span>" +
+        "<span>Published: " + S.escapeHtml(S.formatDate(r.published_at || r.submitted_at)) + "</span>" +
+        "<span>Updated: " + S.escapeHtml(S.formatDate(r.updated_at || r.published_at || r.submitted_at)) + "</span>" +
+        '<a href="/editorial-policy/">Editorial Policy</a>' +
         "</div></header>" +
-        '<figure class="article-hero"><img src="' + S.escapeHtml(imgSrc) + '" alt="' + S.escapeHtml(r.title) + '"></figure>' +
+        heroImg +
         '<div id="release-article-body" class="article-body">' + bodyHtml + "</div>" +
         (tagsHtml ? '<div class="tag-row">' + tagsHtml + "</div>" : "") +
         '<section class="info-box"><h2>About ' + S.escapeHtml(r.company) + "</h2><p style=\"margin:0 0 0.5rem;\">" + S.escapeHtml(aboutText) + "</p>" +
