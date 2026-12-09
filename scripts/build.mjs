@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
+import { buildExtraPages } from "./extra-pages.mjs";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const SRC_DIR = path.join(ROOT_DIR, "src");
@@ -261,7 +262,7 @@ function renderLayout({
 }) {
   const canonicalUrl = toAbsoluteUrl(cfg.SITE_URL, canonicalPath);
   const absImage = toAbsoluteUrl(cfg.SITE_URL, ogImage);
-  const fullTitle = title === cfg.SITE_NAME ? `${cfg.SITE_NAME} — Free Press Release Distribution` : `${title} — ${cfg.SITE_NAME}`;
+  const fullTitle = title === cfg.SITE_NAME ? `${cfg.SITE_NAME} | Free Press Release Distribution` : `${title} | ${cfg.SITE_NAME}`;
 
   const ldScripts = jsonLdBlocks
     .map((block) => `<script type="application/ld+json">${JSON.stringify(block)}</script>`)
@@ -401,8 +402,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <li><a href="/how-to-write-a-press-release/">How to Write a Press Release</a></li>
             <li><a href="/real-estate-press-release/">Real Estate PR Guide</a></li>
             <li><a href="/free-vs-paid-press-release-distribution/">Free vs Paid PR</a></li>
+            <li><a href="/blog/">Blog</a></li>
             <li><a href="/rss.xml">RSS 2.0 Feed</a></li>
-            <li><a href="/llms.txt">llms.txt</a></li>
+            <li><a href="/ai-info/">AI Info</a> &middot; <a href="/llms.txt">llms.txt</a></li>
+            <li><a href="/entitymap/">Entity Map</a> &middot; <a href="/entitymap.json">JSON</a></li>
+            <li><a href="/sitemap/">Sitemap</a> &middot; <a href="/sitemap.xml">XML</a></li>
           </ul>
         </div>
         <div>
@@ -1194,7 +1198,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
   <article class="card prose-card">
     <h1 class="page-title">${S.escapeHtml(g.title)}</h1>
     <div class="article-meta-bar">
-      <span>By <strong>${S.escapeHtml(cfg.EDITOR_NAME)}</strong></span>
+      <span>By <a href="/author/editorial-desk/"><strong>${S.escapeHtml(cfg.EDITOR_NAME)}</strong></a></span>
       <span>Published: <time datetime="${g.publishedAt}">${S.escapeHtml(S.formatDate(g.publishedAt))}</time></span>
       <span>Updated: <time datetime="${g.updatedAt}">${S.escapeHtml(S.formatDate(g.updatedAt))}</time></span>
     </div>
@@ -1224,7 +1228,7 @@ async function build() {
 
   if (!source) {
     source = JSON.parse(fs.readFileSync(SEED_PATH, "utf8"));
-    console.log(`Loaded ${source.releases.length} demo releases from seed/sample-releases.json.`);
+    console.log(`Loaded ${source.releases.length} releases from seed/sample-releases.json.`);
   }
 
   const nowMs = Date.now();
@@ -1736,6 +1740,8 @@ ${featuredHtml}
       }))
     )
   );
+
+  buildExtraPages({ cfg, releases, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, escapeXml, S });
 
   const sitemapEntries = sitemapUrls
     .map((item) => `  <url><loc>${escapeXml(toAbsoluteUrl(cfg.SITE_URL, item.path))}</loc><lastmod>${escapeXml(item.lastmod)}</lastmod></url>`)

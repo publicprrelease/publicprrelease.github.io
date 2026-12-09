@@ -389,7 +389,7 @@
         return;
       }
 
-      document.title = r.title + " — Public PR Release";
+      document.title = r.title + " | Public PR Release";
       var hasWebsite = S.isSafeHttpUrl(r.website);
       var websiteRel = r.allow_dofollow ? "noopener" : "nofollow noopener";
       var bodyHtml = S.sanitizeRichHtml(r.body, {
@@ -419,7 +419,7 @@
         '<h1 class="page-title">' + S.escapeHtml(r.title) + "</h1>" +
         '<p class="article-deck">' + S.escapeHtml(r.summary) + "</p>" +
         '<div class="article-dateline">' +
-        (r.dateline ? S.escapeHtml(r.dateline) + " — " : "") +
+        (r.dateline ? S.escapeHtml(r.dateline) + " | " : "") +
         '<time datetime="' + S.escapeHtml(r.published_at || r.submitted_at) + '">' + S.escapeHtml(S.formatDate(r.published_at || r.submitted_at)) + "</time>" +
         "</div>" +
         '<div class="release-meta" style="align-items:center;">' +
