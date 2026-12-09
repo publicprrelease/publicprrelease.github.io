@@ -302,6 +302,13 @@ function renderLayout({
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-site-verification" content="x469HGYH0maGoUWySs-qgFJQGLs2KQGLfHH9CIrPKCc" />
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-583VBCKZ');</script>
+  <!-- End Google Tag Manager -->
   <title>${S.escapeHtml(fullTitle)}</title>
   <meta name="description" content="${S.escapeHtml(description)}">
   <meta name="robots" content="${S.escapeHtml(robots)}">
@@ -326,6 +333,9 @@ function renderLayout({
   ${ldScripts}
 </head>
 <body data-page="${S.escapeHtml(pageAttr)}"${categoryAttr ? ` data-category="${S.escapeHtml(categoryAttr)}"` : ""}>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-583VBCKZ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">

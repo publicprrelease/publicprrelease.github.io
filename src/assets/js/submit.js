@@ -451,6 +451,8 @@
         }
 
         recordSubmission();
+        root.dataLayer = root.dataLayer || [];
+        root.dataLayer.push({ event: "submit_release", category: category });
         form.reset();
         if (editor) editor.innerHTML = "";
         ["image-preview-wrap", "logo-preview-wrap"].forEach(function (id) {
