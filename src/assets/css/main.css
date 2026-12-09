@@ -735,3 +735,5 @@ body { background: #fff; }
 }
 .featured-body { padding: 1rem 0 0; }
 .featured-grid { display: block; }
+
+.image-credit { font-size: 0.78rem; color: #5a6677; margin: 0.35rem 0 0; }
