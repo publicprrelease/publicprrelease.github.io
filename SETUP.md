@@ -1,5 +1,30 @@
 # Public PR Release — Step-by-Step Setup Guide
 
+Two ways to receive submissions. Pick one; you do not need both.
+
+## Option A: Notion (recommended if you already work in Notion)
+
+Ten minutes, one Cloudflare account, no card, nothing to renew. Submissions become
+pages in a Notion database you own, and the site's form posts to a small Worker
+that holds the Notion key.
+
+Follow [`cloudflare/notion-submit/README.md`](cloudflare/notion-submit/README.md).
+The only value the site needs is `SUBMIT_ENDPOINT` in `config.js`.
+
+The built-in Editor Desk at `/admin/` stays off in this setup. Publishing still
+happens through Pages CMS in `content/releases/`.
+
+## Option B: Supabase (built-in Editor Desk)
+
+Use this if you want the site's own review desk: sign in at `/admin/`, approve a
+submission, and it becomes a published release. It needs one Supabase account
+(free plan, no card) and the steps below.
+
+Note: Supabase pauses free projects after about a week without activity, and you
+resume them from the dashboard. The Notion route has no such pause.
+
+---
+
 Follow these steps in order to connect Supabase (Postgres, Auth, Storage, Edge Functions, Webhooks), Cloudflare Turnstile, and GitHub Pages.
 
 > **Security Rule:** Never place your Supabase `service_role` key or Cloudflare Turnstile `secret key` in `config.js`, GitHub Actions, or any client-side code. Only put `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `TURNSTILE_SITE_KEY` in `config.js`.

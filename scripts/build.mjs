@@ -47,6 +47,7 @@ function loadClientConfig() {
     SUPABASE_URL: "",
     SUPABASE_ANON_KEY: "",
     TURNSTILE_SITE_KEY: "",
+    SUBMIT_ENDPOINT: "",
     SITE_URL: "https://publicprrelease.github.io",
     SITE_NAME: "Public PR Release",
     SITE_LOGO_URL: "",
@@ -71,10 +72,12 @@ function loadClientConfig() {
   if (process.env.SUPABASE_URL) fallback.SUPABASE_URL = process.env.SUPABASE_URL.trim();
   if (process.env.SUPABASE_ANON_KEY) fallback.SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY.trim();
   if (process.env.TURNSTILE_SITE_KEY) fallback.TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY.trim();
+  if (process.env.SUBMIT_ENDPOINT) fallback.SUBMIT_ENDPOINT = process.env.SUBMIT_ENDPOINT.trim();
   if (process.env.SITE_URL) fallback.SITE_URL = process.env.SITE_URL.trim();
 
   fallback.SITE_URL = fallback.SITE_URL.replace(/\/+$/, "");
   fallback.SUPABASE_URL = fallback.SUPABASE_URL.replace(/\/+$/, "");
+  fallback.SUBMIT_ENDPOINT = String(fallback.SUBMIT_ENDPOINT || "").trim().replace(/\/+$/, "");
 
   // Setup placeholders must never reach a published page: blank them and let the
   // templates render honest, shorter copy instead.
@@ -815,7 +818,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       title: "Submit Free Press Release",
       description: "Submit your press release in 3 quick steps. Free distribution, editor-reviewed, no account required.",
       canonicalPath: "/submit/",
-      robots: cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? "index, follow" : "noindex, follow",
+      robots: cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? "index, follow" : "noindex, follow",
       navActive: "submit",
       jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, submitCrumbs)],
       extraScripts: ["/assets/js/submit.js"],
@@ -1466,27 +1469,60 @@ function assertNoPlaceholders() {
   }
 }
 
+// Supabase is the submission inbox: an approved submission becomes a release row.
+// Content edited in Pages CMS stays the source of truth for everything else, so the
+// two are merged by slug instead of one replacing the other. Without this, switching
+// Supabase on with an empty releases table would publish an empty wire.
+function mergeSources(contentSource, supabaseSource) {
+  if (!contentSource && !supabaseSource) return null;
+  const bySlug = new Map();
+  for (const r of (contentSource && contentSource.releases) || []) {
+    if (r && r.slug) bySlug.set(r.slug, r);
+  }
+  for (const r of (supabaseSource && supabaseSource.releases) || []) {
+    if (r && r.slug) bySlug.set(r.slug, r);
+  }
+  const stamp = (r) => new Date(r.published_at || r.submitted_at || r.updated_at || 0).getTime() || 0;
+  const releases = Array.from(bySlug.values()).sort((a, b) => stamp(b) - stamp(a));
+
+  const promotions = [];
+  const seenPromos = new Set();
+  for (const promo of [
+    ...((supabaseSource && supabaseSource.promotions) || []),
+    ...((contentSource && contentSource.promotions) || [])
+  ]) {
+    const key = promo.id || promo.slug || promo.title;
+    if (!key || seenPromos.has(key)) continue;
+    seenPromos.add(key);
+    promotions.push(promo);
+  }
+  return { releases, promotions };
+}
+
 async function build() {
   const cfg = loadClientConfig();
   let source = null;
   let sourceName = "seed/sample-releases.json";
 
+  const contentSource = loadRepoContent();
+  let supabaseSource = null;
   if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
     try {
-      source = await fetchSupabaseData(cfg);
-      sourceName = "Supabase";
-      console.log(`Loaded ${source.releases.length} approved releases and ${source.promotions.length} active promotions from Supabase.`);
+      supabaseSource = await fetchSupabaseData(cfg);
     } catch (err) {
-      console.warn("Supabase fetch failed during build, falling back to local content:", err.message);
+      console.warn("Supabase fetch failed during build, publishing from content/ only:", err.message);
     }
   }
 
-  if (!source) {
-    source = loadRepoContent();
-    if (source) {
-      sourceName = "content/";
-      console.log(`Loaded ${source.releases.length} releases and ${source.promotions.length} promotions from content/.`);
-    }
+  source = mergeSources(contentSource, supabaseSource);
+  if (source) {
+    const contentCount = (contentSource && contentSource.releases.length) || 0;
+    const supaCount = (supabaseSource && supabaseSource.releases.length) || 0;
+    sourceName = supabaseSource ? "content/ + Supabase" : "content/";
+    console.log(
+      `Loaded ${source.releases.length} releases (${contentCount} from content/, ${supaCount} from Supabase) ` +
+      `and ${source.promotions.length} promotions.`
+    );
   }
 
   if (!source) {
@@ -1525,6 +1561,7 @@ window.PPR_CONFIG = ${JSON.stringify(
         SUPABASE_URL: cfg.SUPABASE_URL,
         SUPABASE_ANON_KEY: cfg.SUPABASE_ANON_KEY,
         TURNSTILE_SITE_KEY: cfg.TURNSTILE_SITE_KEY,
+        SUBMIT_ENDPOINT: cfg.SUBMIT_ENDPOINT,
         SITE_URL: cfg.SITE_URL,
         SITE_NAME: cfg.SITE_NAME,
         SITE_LOGO_URL: cfg.SITE_LOGO_URL,
@@ -1559,7 +1596,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     { path: "/", lastmod: buildDate },
     { path: "/newswire/", lastmod: buildDate },
     { path: "/categories/", lastmod: buildDate },
-    ...(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? [{ path: "/submit/", lastmod: buildDate }] : []),
+    ...(cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? [{ path: "/submit/", lastmod: buildDate }] : []),
     { path: "/about/", lastmod: buildDate },
     { path: "/guidelines/", lastmod: buildDate },
     { path: "/editorial-policy/", lastmod: buildDate },

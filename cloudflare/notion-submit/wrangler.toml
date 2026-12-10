@@ -1,0 +1,11 @@
+name = "pr-submit"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# No bindings in this file on purpose: the two Notion values are secrets set in
+# the dashboard (Settings > Variables and Secrets), never committed here.
+#   NOTION_TOKEN        secret   the Internal Integration Secret from notion.so/my-integrations
+#   NOTION_DATABASE_ID  variable the id of the database you shared with that integration
+
+[observability]
+enabled = true
