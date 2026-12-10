@@ -124,6 +124,7 @@ export function buildExtraPages(ctx) {
   <ul>
     <li><a href="/entitymap/">Entity map</a> and its JSON version, <a href="/entitymap.json">/entitymap.json</a>: organizations, categories and page types on this site.</li>
     <li><a href="/llms.txt">llms.txt</a>: short index of the main pages.</li>
+    <li><a href="/llms-full.txt">llms-full.txt</a>: every release in full, in one plain-text file, newest first.</li>
     <li><a href="/rss.xml">RSS feed</a> of published releases.</li>
     <li><a href="/sitemap.xml">Sitemap XML</a> and <a href="/sitemap/">Sitemap HTML</a>.</li>
   </ul>

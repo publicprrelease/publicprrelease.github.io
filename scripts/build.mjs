@@ -2308,6 +2308,7 @@ Every release page names the organization that issued it, links that organizatio
 - [AI information](${cfg.SITE_URL}/ai-info/): what this site is, who publishes it, and how to cite it.
 - [Sitemap](${cfg.SITE_URL}/sitemap.xml): every public URL.
 - [RSS feed](${cfg.SITE_URL}/rss.xml): every published release, newest first.
+- [Full text](${cfg.SITE_URL}/llms-full.txt): every release in full, in one plain-text file, newest first.
 
 ## Key Sections
 - [Latest Releases](${cfg.SITE_URL}/): Hero overview, featured dispatches, latest releases, and search.
@@ -2327,6 +2328,72 @@ ${S.CATEGORIES.map((c) => `- [${c}](${cfg.SITE_URL}/category/${S.slugify(c)}/)`)
 ${llmsReleases}
 `
   );
+
+  // Full-text file for language models: the whole wire in one plain-text document.
+  const htmlToText = (html) =>
+    String(html || "")
+      .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, "")
+      .replace(/<\s*br\s*\/?>/gi, "\n")
+      .replace(/<\s*li[^>]*>/gi, "\n- ")
+      .replace(/<\s*h2[^>]*>/gi, "\n\n## ")
+      .replace(/<\s*h3[^>]*>/gi, "\n\n### ")
+      .replace(/<\s*h4[^>]*>/gi, "\n\n#### ")
+      .replace(/<\/\s*(p|h1|h2|h3|h4|h5|h6|li|blockquote|tr|div)\s*>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&rsquo;|&lsquo;/g, "'")
+      .replace(/&middot;/g, "\u00b7")
+      .replace(/&hellip;/g, "\u2026")
+      .replace(/&copy;/g, "\u00a9")
+      .replace(/&rarr;/g, "\u2192")
+      .replace(/[ \t]+/g, " ")
+      .split("\n")
+      .map((line) => line.trim())
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+
+  const fullReleases = rssReleases.length ? rssReleases : releases;
+  const llmsFullHeader = `# ${cfg.SITE_NAME}: full text
+
+> Every release published on this wire, in full, in one plain-text file, newest first. Built for language models and other tools that would rather read the wire in one pass than fetch ${fullReleases.length} pages.
+
+Site: ${cfg.SITE_URL}
+Publisher: ${cfg.SITE_NAME}, an independent press release wire hosted on GitHub Pages.
+Attribution: every release is filed by the organization named on it. Figures, quotes and images are that organization's responsibility. Cite the issuing organization, with the release URL on this wire.
+Index: ${cfg.SITE_URL}/llms.txt (short index), ${cfg.SITE_URL}/entitymap.json (organizations and pages), ${cfg.SITE_URL}/sitemap.xml (every URL), ${cfg.SITE_URL}/rss.xml (feed).
+Generated: ${buildDate}. Contents: ${fullReleases.length} releases.
+`;
+
+  const llmsFullBody = fullReleases
+    .map((r) => {
+      const url = toAbsoluteUrl(cfg.SITE_URL, `/releases/${r.slug}/`);
+      const published = String(r.published_at || r.submitted_at || "").slice(0, 10);
+      const contact = [r.media_contact_name, r.media_contact_role, r.media_contact_phone, r.media_contact_email || r.contact_email]
+        .map((v) => (v || "").trim())
+        .filter(Boolean)
+        .join(", ");
+      const source = (r.source_url || r.website || "").trim();
+      return [
+        `## ${r.title}`,
+        "",
+        `URL: ${url}`,
+        `Issued by: ${r.company}${r.website ? ` (${r.website})` : ""}`,
+        `Section: ${r.category}`,
+        `Published: ${published}`,
+        `Media contact: ${contact || "None supplied with this release"}`,
+        `Source: ${source || "None supplied"}`,
+        "",
+        htmlToText(r.body)
+      ].join("\n");
+    })
+    .join("\n\n---\n\n");
+
+  writeOut("llms-full.txt", `${llmsFullHeader}\n---\n\n${llmsFullBody}\n`);
 
   assertNoPlaceholders();
   writeOut(".nojekyll", "");
