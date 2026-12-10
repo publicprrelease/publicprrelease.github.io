@@ -185,7 +185,7 @@ export function buildExtraPages(ctx) {
   for (const p of ["/blog/", "/author/editorial-desk/", "/ai-info/", "/entitymap/", "/sitemap/"]) {
     if (!sitemapUrls.some((u) => u.path === p)) sitemapUrls.push({ path: p, lastmod: today });
   }
-  if (!sitemapUrls.some((u) => u.path === "/entitymap.json")) sitemapUrls.push({ path: "/entitymap.json", lastmod: today });
+  // /entitymap.json stays linked from the entity map page but is not a sitemap URL: Google does not index JSON files.
 
   const titleByPath = new Map(Object.entries(PAGE_LABELS));
   for (const g of TRAFFIC_GUIDES) titleByPath.set(g.path, g.title);

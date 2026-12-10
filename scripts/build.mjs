@@ -17,6 +17,30 @@ const S = (() => {
   return sandbox.self.PPRSanitize;
 })();
 
+// Treat obvious setup placeholders as "not configured yet".
+function cleanPublicText(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return "";
+  if (/^todo\b/i.test(text) || /^todo[-:\s]/i.test(text)) return "";
+  if (/yourdomain\.com$/i.test(text)) return "";
+  return text;
+}
+
+// Renders whichever newsroom contact details actually exist in config.js.
+function renderDeskContact(cfg) {
+  const rows = [];
+  if (cfg.CONTACT_EMAIL) {
+    rows.push(`<strong>Email:</strong> <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a>`);
+  }
+  if (cfg.OFFICE_ADDRESS) {
+    rows.push(`<strong>Address:</strong> ${S.escapeHtml(cfg.OFFICE_ADDRESS)}`);
+  }
+  if (!rows.length) {
+    return `<p>The editorial desk's email address and office address are not published yet.</p>`;
+  }
+  return `<p>${rows.join("<br>\n")}</p>`;
+}
+
 function loadClientConfig() {
   const fallback = {
     SUPABASE_URL: "",
@@ -25,9 +49,9 @@ function loadClientConfig() {
     SITE_URL: "https://publicprrelease.github.io",
     SITE_NAME: "Public PR Release",
     SITE_LOGO_URL: "",
-    EDITOR_NAME: "TODO: Editorial Desk",
-    CONTACT_EMAIL: "TODO-desk@yourdomain.com",
-    OFFICE_ADDRESS: "TODO: Street Address, City, Country"
+    EDITOR_NAME: "",
+    CONTACT_EMAIL: "",
+    OFFICE_ADDRESS: ""
   };
 
   if (fs.existsSync(CONFIG_PATH)) {
@@ -50,6 +74,13 @@ function loadClientConfig() {
 
   fallback.SITE_URL = fallback.SITE_URL.replace(/\/+$/, "");
   fallback.SUPABASE_URL = fallback.SUPABASE_URL.replace(/\/+$/, "");
+
+  // Setup placeholders must never reach a published page: blank them and let the
+  // templates render honest, shorter copy instead.
+  fallback.SITE_LOGO_URL = cleanPublicText(fallback.SITE_LOGO_URL);
+  fallback.CONTACT_EMAIL = cleanPublicText(fallback.CONTACT_EMAIL);
+  fallback.OFFICE_ADDRESS = cleanPublicText(fallback.OFFICE_ADDRESS);
+  fallback.EDITOR_NAME = cleanPublicText(fallback.EDITOR_NAME) || "Editorial Desk";
   return fallback;
 }
 
@@ -249,7 +280,7 @@ function renderLayout({
   description,
   canonicalPath,
   ogType = "website",
-  ogImage = "/assets/img/favicon.svg",
+  ogImage = "/assets/img/og-default.png",
   robots = "index, follow",
   pageAttr = "default",
   categoryAttr = "",
@@ -262,6 +293,7 @@ function renderLayout({
 }) {
   const canonicalUrl = toAbsoluteUrl(cfg.SITE_URL, canonicalPath);
   const absImage = toAbsoluteUrl(cfg.SITE_URL, ogImage);
+  const isDefaultOgImage = ogImage === "/assets/img/og-default.png";
   const fullTitle = title === cfg.SITE_NAME ? `${cfg.SITE_NAME} | Free Press Release Distribution` : `${title} | ${cfg.SITE_NAME}`;
 
   const ldScripts = jsonLdBlocks
@@ -295,7 +327,7 @@ function renderLayout({
   const logoHtml =
     cfg.SITE_LOGO_URL && S.isSafeAssetOrHttpUrl(cfg.SITE_LOGO_URL)
       ? `<img src="${S.escapeHtml(cfg.SITE_LOGO_URL)}" alt="${S.escapeHtml(cfg.SITE_NAME)} logo" width="32" height="32" style="border-radius:6px;object-fit:contain;">`
-      : `<!-- TODO: Replace with real site logo via SITE_LOGO_URL in config.js --><span class="brand-mark" aria-hidden="true">P</span>`;
+      : `<span class="brand-mark" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" role="presentation"><rect x="1" y="3" width="26" height="5"/><rect x="1" y="11" width="26" height="2"/><rect x="1" y="16" width="17" height="2"/><rect x="1" y="21" width="22" height="2"/></svg></span>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -326,6 +358,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:description" content="${S.escapeHtml(description)}">
   <meta property="og:url" content="${S.escapeHtml(canonicalUrl)}">
   <meta property="og:image" content="${S.escapeHtml(absImage)}">
+  ${isDefaultOgImage ? `<meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${S.escapeHtml(cfg.SITE_NAME)} masthead">` : ""}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${S.escapeHtml(fullTitle)}">
   <meta name="twitter:description" content="${S.escapeHtml(description)}">
@@ -380,11 +415,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div>
           <h3>${S.escapeHtml(cfg.SITE_NAME)}</h3>
           <p style="margin:0 0 0.6rem;color:#c9d6e6;">An independent, free press release distribution newsroom publishing editor-reviewed company announcements.</p>
-          <p style="margin:0;font-size:0.82rem;color:#b4c2d4;">
-            <!-- TODO: Fill CONTACT_EMAIL and OFFICE_ADDRESS in config.js -->
-            Email: <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a><br>
-            Address: ${S.escapeHtml(cfg.OFFICE_ADDRESS)}
-          </p>
+          ${cfg.CONTACT_EMAIL || cfg.OFFICE_ADDRESS
+            ? `<p style="margin:0;font-size:0.82rem;color:#b4c2d4;">${[
+                cfg.CONTACT_EMAIL ? `Email: <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a>` : "",
+                cfg.OFFICE_ADDRESS ? `Address: ${S.escapeHtml(cfg.OFFICE_ADDRESS)}` : ""
+              ].filter(Boolean).join("<br>")}</p>`
+            : ""}
         </div>
         <div>
           <h3>Newswire</h3>
@@ -630,7 +666,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
         <div class="contact-grid">
           <div><strong>Organization:</strong> ${S.escapeHtml(r.company)}</div>
           ${r.contact_name ? `<div><strong>Contact:</strong> ${S.escapeHtml(r.contact_name)}</div>` : ""}
-          <div><strong>Email:</strong> <a href="mailto:${S.escapeHtml(r.contact_email)}">${S.escapeHtml(r.contact_email)}</a></div>
+          ${r.contact_email ? `<div><strong>Email:</strong> <a href="mailto:${S.escapeHtml(r.contact_email)}">${S.escapeHtml(r.contact_email)}</a></div>` : ""}
         </div>
         <p class="policy-note">${
           allowDofollow
@@ -653,7 +689,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
     description: r.summary,
     canonicalPath: `/releases/${r.slug}/`,
     ogType: "article",
-    ogImage: r.image_url || "/assets/img/favicon.svg",
+    ogImage: r.image_url || "/assets/img/og-default.png",
     robots: r.is_demo ? "noindex, nofollow" : "index, follow",
     categoryAttr: r.category,
     jsonLdBlocks: [articleJsonLd, buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
@@ -676,6 +712,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       title: "Submit Free Press Release",
       description: "Submit your press release in 3 quick steps. Free distribution, editor-reviewed, no account required.",
       canonicalPath: "/submit/",
+      robots: cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? "index, follow" : "noindex, follow",
       navActive: "submit",
       jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, submitCrumbs)],
       extraScripts: ["/assets/js/submit.js"],
@@ -1053,9 +1090,9 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       body: `<h1 class="page-title">About ${S.escapeHtml(cfg.SITE_NAME)}</h1>
 <p class="lead">${S.escapeHtml(cfg.SITE_NAME)} is an independent, free press release distribution newsroom built for clear reporting, fast indexing, and transparent sponsorship labeling.</p>
 <h2>Editorial Oversight</h2>
-<p>Every submission enters a human review queue overseen by <strong>${S.escapeHtml(cfg.EDITOR_NAME)}</strong> <!-- TODO: Set real editor name in config.js -->. We verify formatting, factual clarity, and contact attribution before publishing.</p>
+<p>Every submission enters a human review queue overseen by <strong>${S.escapeHtml(cfg.EDITOR_NAME)}</strong>. We verify formatting, factual clarity, and contact attribution before publishing.</p>
 <h2>Newsroom Contact &amp; Address</h2>
-<p>Email: <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a><br>Office: ${S.escapeHtml(cfg.OFFICE_ADDRESS)}</p>
+${renderDeskContact(cfg)}
 <h2>Sponsored Content Policy</h2>
 <p>Sponsored placements across the site help keep submissions free. Promotional units are explicitly labeled <strong>Sponsored</strong> and carry <code>rel="sponsored noopener"</code>.</p>`
     },
@@ -1093,7 +1130,9 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
 <h2>Review &amp; Verification</h2>
 <p>Editors inspect pending submissions for clarity, valid formatting, working media contact information, and adherence to our submission rules before approving publication.</p>
 <h2>Edits, Updates &amp; Corrections</h2>
-<p>Published dispatches display both their original publication date and most recent update date. Organizations requesting factual corrections may email <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a> with the release URL.</p>
+<p>Published dispatches display both their original publication date and most recent update date. ${cfg.CONTACT_EMAIL
+  ? `Organizations requesting factual corrections may email <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a> with the release URL.`
+  : `Corrections requests can be sent to the editorial desk once its contact address is published on our <a href="/contact/">contact page</a>.`}</p>
 <h2>Sponsored Content Separation</h2>
 <p>Promotional blocks are never disguised as newsroom announcements. All promotions are labeled <strong>Sponsored</strong> and use <code>rel="sponsored noopener"</code>.</p>`
     },
@@ -1106,9 +1145,8 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       body: `<h1 class="page-title">Contact the Editorial Desk</h1>
 <p class="lead">Reach our editorial team for corrections, removals, or sponsorship inquiries.</p>
 <h2>Newsroom Contact Details</h2>
-<p><strong>Editor:</strong> ${S.escapeHtml(cfg.EDITOR_NAME)}<br>
-<strong>Email:</strong> <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a><br>
-<strong>Address:</strong> ${S.escapeHtml(cfg.OFFICE_ADDRESS)}</p>
+<p><strong>Editor:</strong> ${S.escapeHtml(cfg.EDITOR_NAME)}</p>
+${renderDeskContact(cfg)}
 <p>To submit a new press release, use our <a href="/submit/">3-step submission form</a>.</p>`
     },
     {
@@ -1124,7 +1162,9 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
 <h2>Spam Prevention &amp; Local Storage</h2>
 <p>Our submission form uses Cloudflare Turnstile and browser <code>localStorage</code> rate-limit timestamps to prevent automated abuse, plus a 24-hour timestamp in <code>localStorage</code> for desktop exit-intent notices.</p>
 <h2>Removal Requests</h2>
-<p>To request removal of a submission or contact record, email <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a> from the contact address on record.</p>`
+<p>${cfg.CONTACT_EMAIL
+  ? `To request removal of a submission or contact record, email <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a> from the contact address on record.`
+  : `Removal requests can be sent to the editorial desk once its contact address is published on our <a href="/contact/">contact page</a>.`}</p>`
     },
     {
       path: "/terms/",
@@ -1213,6 +1253,29 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
   }
 }
 
+function assertNoPlaceholders() {
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(html|json|xml|txt|css|js)$/.test(entry.name)) {
+        const text = fs.readFileSync(full, "utf8");
+        if (/TODO[-:\s]/.test(text) || text.includes("yourdomain.com")) {
+          offenders.push(path.relative(DIST_DIR, full));
+        }
+      }
+    }
+  };
+  walk(DIST_DIR);
+  if (offenders.length) {
+    throw new Error(
+      `Setup placeholders reached the build output (${offenders.length} file(s)): ` +
+      offenders.slice(0, 8).join(", ") + (offenders.length > 8 ? ", ..." : "")
+    );
+  }
+}
+
 async function build() {
   const cfg = loadClientConfig();
   let source = null;
@@ -1284,14 +1347,13 @@ window.PPR_CONFIG = ${JSON.stringify(
     { path: "/", lastmod: buildDate },
     { path: "/newswire/", lastmod: buildDate },
     { path: "/categories/", lastmod: buildDate },
-    { path: "/submit/", lastmod: buildDate },
+    ...(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? [{ path: "/submit/", lastmod: buildDate }] : []),
     { path: "/about/", lastmod: buildDate },
     { path: "/guidelines/", lastmod: buildDate },
     { path: "/editorial-policy/", lastmod: buildDate },
     { path: "/contact/", lastmod: buildDate },
     { path: "/privacy/", lastmod: buildDate },
     { path: "/terms/", lastmod: buildDate },
-    { path: "/archive/", lastmod: buildDate },
     { path: "/companies/", lastmod: buildDate },
     { path: "/tags/", lastmod: buildDate },
     ...TRAFFIC_GUIDES.map((g) => ({ path: g.path, lastmod: g.updatedAt }))
@@ -1672,6 +1734,7 @@ ${featuredHtml}
       title: "Press Release Archive",
       description: "Chronological archive of all published press releases.",
       canonicalPath: "/archive/",
+      robots: "noindex, follow",
       jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, archCrumbs)],
       exitPromo,
       bodyHtml: `${renderBreadcrumbsHtml(archCrumbs)}
@@ -1694,7 +1757,7 @@ ${featuredHtml}
         title: `Archive: ${g.label}`,
         description: `Press releases published in ${g.label} on ${cfg.SITE_NAME}.`,
         canonicalPath: `/archive/${g.key}/`,
-        robots: g.hasReal ? "index, follow" : "noindex, follow",
+        robots: "noindex, follow",
         jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
         exitPromo,
         bodyHtml: `${renderBreadcrumbsHtml(crumbs)}
@@ -1707,12 +1770,6 @@ ${featuredHtml}
 </div>`
       })
     );
-    if (g.hasReal) {
-      const latestMod = new Date(g.items[0].updated_at || g.items[0].published_at || g.items[0].submitted_at || Date.now())
-        .toISOString()
-        .split("T")[0];
-      sitemapUrls.push({ path: `/archive/${g.key}/`, lastmod: latestMod });
-    }
   }
 
   // 8. Static, 404 & Traffic Guide Pages
@@ -1818,6 +1875,7 @@ ${llmsReleases}
 `
   );
 
+  assertNoPlaceholders();
   writeOut(".nojekyll", "");
   console.log(`Built ${releases.length} release page(s) and static assets into ${DIST_DIR}`);
 }
