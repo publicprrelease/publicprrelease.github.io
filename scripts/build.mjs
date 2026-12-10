@@ -2277,7 +2277,7 @@ Every release page names the organization that issued it, links that organizatio
 - [Entity map](${cfg.SITE_URL}/entitymap.json): JSON index of pages, sections and issuing companies.
 - [AI information](${cfg.SITE_URL}/ai-info/): what this site is, who publishes it, and how to cite it.
 - [Sitemap](${cfg.SITE_URL}/sitemap.xml): every public URL.
-- [RSS feed](${cfg.SITE_URL}/rss.xml): the 50 most recent releases.
+- [RSS feed](${cfg.SITE_URL}/rss.xml): every published release, newest first.
 
 ## Key Sections
 - [Latest Releases](${cfg.SITE_URL}/): Hero overview, featured dispatches, latest releases, and search.
