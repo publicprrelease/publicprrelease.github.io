@@ -66,7 +66,7 @@ content:
         type: select
         required: true
         options:
-          values: [Technology, eCommerce, Real Estate, Business, Health, Finance]
+          values: [Business, Finance, Technology, Health, Energy, Real Estate, Retail & E-commerce, Policy & Regulation, Manufacturing, Media & Entertainment, Science, Travel & Hospitality, Education, Sports, Nonprofit & ESG]
       - name: tags
         type: string
         list: true
@@ -90,7 +90,7 @@ content:
         description: "Company website, including https://."
       - name: dateline
         type: string
-        description: "Where and when the release is filed, for example GURUGRAM, India."
+        description: "City and country the release is filed from, for example BERLIN, Germany. Any city in the world."
       - name: contact_name
         type: string
       - name: contact_email

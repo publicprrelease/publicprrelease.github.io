@@ -269,6 +269,26 @@
     document.head.appendChild(script);
   }
 
+  // The Notion intake Worker, when configured, is the whole backend: it holds the
+  // Notion key and creates one page per submission. No key ever reaches the browser.
+  function submitEndpoint() {
+    var cfg = root.PPR_CONFIG || {};
+    return String(cfg.SUBMIT_ENDPOINT || "").trim();
+  }
+
+  function fileToBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var result = String(reader.result || "");
+        var comma = result.indexOf(",");
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = function () { reject(new Error("Could not read " + file.name)); };
+      reader.readAsDataURL(file);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initCounters();
     initRichTextEditor();
@@ -281,8 +301,63 @@
     if (!form) return;
 
     var cfg = SB.getConfig();
+    var online = Boolean(submitEndpoint()) || cfg.configured;
     var configNotice = document.getElementById("config-missing-notice");
-    if (configNotice && !cfg.configured) configNotice.hidden = false;
+    if (configNotice && !online) configNotice.hidden = false;
+
+    // Without a backend the page still works: compose the release, then take it away.
+    var copyBtn = document.getElementById("copy-release-btn");
+    if (!online) {
+      var submitBtnIdle = document.getElementById("submit-release-btn");
+      if (submitBtnIdle) submitBtnIdle.hidden = true;
+      if (copyBtn) copyBtn.hidden = false;
+    }
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var val = function (id) {
+          var el = document.getElementById(id);
+          return el && el.value ? el.value.trim() : "";
+        };
+        var bodyEl = document.getElementById("rte-body");
+        var parts = [
+          val("field-title"),
+          val("field-dateline") ? val("field-dateline").toUpperCase() + ". " + val("field-summary") : val("field-summary"),
+          S.stripHtml(bodyEl ? bodyEl.innerHTML : "").trim(),
+          val("field-company") ? "About " + val("field-company") + (val("field-company-about") ? "\n" + val("field-company-about") : "") : "",
+          val("field-website") ? "Website: " + val("field-website") : "",
+          (val("field-contact-name") || val("field-contact-email"))
+            ? "Media contact: " + [val("field-contact-name"), val("field-contact-email")].filter(Boolean).join(", ")
+            : "",
+          "Category: " + val("field-category"),
+          val("field-tags") ? "Tags: " + val("field-tags") : ""
+        ].filter(function (part) { return part && part.length; });
+        var text = parts.join("\n\n");
+        if (!text) {
+          showGlobalStatus("warn", "Write the release first, then copy it.");
+          return;
+        }
+        var done = function () {
+          showGlobalStatus("ok", "Release copied. Paste it into an email to the desk.");
+        };
+        var fallback = function () {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "readonly");
+          area.style.position = "fixed";
+          area.style.left = "-9999px";
+          document.body.appendChild(area);
+          area.select();
+          try { document.execCommand("copy"); done(); }
+          catch (_e) { showGlobalStatus("warn", "Copy failed. Select the text and copy it by hand."); }
+          document.body.removeChild(area);
+        };
+        if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
+          root.navigator.clipboard.writeText(text).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+    }
 
     var next1 = document.getElementById("next-step-1");
     if (next1) next1.addEventListener("click", function () { if (validateStep1()) setStep(2); });
@@ -360,8 +435,9 @@
       }
 
       var currentCfg = SB.getConfig();
-      if (!currentCfg.configured) {
-        showGlobalStatus("err", "Supabase is not configured yet. Follow SETUP.md and fill in config.js.");
+      var endpoint = submitEndpoint();
+      if (!endpoint && !currentCfg.configured) {
+        showGlobalStatus("err", "Online submissions are paused while the desk finishes setup. Use Copy release text and send it to the desk.");
         return;
       }
 
@@ -371,7 +447,60 @@
         submitBtn.textContent = "Submitting...";
       }
 
+      var finishSuccess = function () {
+        recordSubmission();
+        root.dataLayer = root.dataLayer || [];
+        root.dataLayer.push({ event: "submit_release", category: category });
+        form.reset();
+        if (editor) editor.innerHTML = "";
+        ["image-preview-wrap", "logo-preview-wrap"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.innerHTML = "";
+        });
+        turnstileToken = "";
+        if (root.turnstile && turnstileWidgetId !== null) root.turnstile.reset(turnstileWidgetId);
+        initCounters();
+        document.getElementById("submit-wizard-wrap").hidden = true;
+        document.getElementById("submit-success-screen").hidden = false;
+      };
+
       try {
+        if (endpoint) {
+          var endpointPayload = {
+            title: title,
+            summary: summary,
+            body: body,
+            category: category,
+            tags: tagsRaw ? tagsRaw.split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 8) : [],
+            company: company,
+            company_about: companyAbout,
+            website: website,
+            dateline: dateline,
+            contact_name: contactName,
+            contact_email: contactEmail,
+            page_url: root.location ? root.location.href : "",
+            fax_number: hpField ? hpField.value : ""
+          };
+          if (imageFile) {
+            endpointPayload.image = { name: imageFile.name, type: imageFile.type, dataBase64: await fileToBase64(imageFile) };
+          }
+          if (logoFile) {
+            endpointPayload.logo = { name: logoFile.name, type: logoFile.type, dataBase64: await fileToBase64(logoFile) };
+          }
+          var endpointRes = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(endpointPayload)
+          });
+          var endpointJson = {};
+          try { endpointJson = await endpointRes.json(); } catch (_jsonErr) { endpointJson = {}; }
+          if (!endpointRes.ok || !endpointJson.ok) {
+            throw new Error(endpointJson.error || "The desk's intake service did not accept the submission.");
+          }
+          finishSuccess();
+          return;
+        }
+
         var uploadedImageUrl = null;
         if (imageFile) {
           var ext = (imageFile.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -450,21 +579,7 @@
           );
         }
 
-        recordSubmission();
-        root.dataLayer = root.dataLayer || [];
-        root.dataLayer.push({ event: "submit_release", category: category });
-        form.reset();
-        if (editor) editor.innerHTML = "";
-        ["image-preview-wrap", "logo-preview-wrap"].forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) el.innerHTML = "";
-        });
-        turnstileToken = "";
-        if (root.turnstile && turnstileWidgetId !== null) root.turnstile.reset(turnstileWidgetId);
-        initCounters();
-
-        document.getElementById("submit-wizard-wrap").hidden = true;
-        document.getElementById("submit-success-screen").hidden = false;
+        finishSuccess();
       } catch (err) {
         showGlobalStatus("err", "Submission failed: " + (err && err.message ? err.message : "Unknown error"));
       } finally {

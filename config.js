@@ -8,6 +8,7 @@ window.PPR_CONFIG = {
   SUPABASE_URL: "", // Supabase Project URL (https://xxxxx.supabase.co)
   SUPABASE_ANON_KEY: "", // Supabase public anon key (NEVER service_role)
   TURNSTILE_SITE_KEY: "", // Cloudflare Turnstile site key
+  SUBMIT_ENDPOINT: "", // Notion intake Worker URL (cloudflare/notion-submit). Set this and the form posts there.
   SITE_URL: "https://publicprrelease.github.io",
   SITE_NAME: "Public PR Release", // Newsroom name shown in the masthead
   SITE_LOGO_URL: "", // Optional: /assets/img/logo.svg or an https URL; the built-in mark is used when empty

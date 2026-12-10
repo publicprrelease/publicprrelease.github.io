@@ -37,7 +37,7 @@ function renderDeskContact(cfg) {
     rows.push(`<strong>Address:</strong> ${S.escapeHtml(cfg.OFFICE_ADDRESS)}`);
   }
   if (!rows.length) {
-    return `<p>The editorial desk's email address and office address are not published yet.</p>`;
+    return `<p>Corrections, queries and takedown requests go through the <a href="/contact/">contact page</a>.</p>`;
   }
   return `<p>${rows.join("<br>\n")}</p>`;
 }
@@ -47,6 +47,7 @@ function loadClientConfig() {
     SUPABASE_URL: "",
     SUPABASE_ANON_KEY: "",
     TURNSTILE_SITE_KEY: "",
+    SUBMIT_ENDPOINT: "",
     SITE_URL: "https://publicprrelease.github.io",
     SITE_NAME: "Public PR Release",
     SITE_LOGO_URL: "",
@@ -71,10 +72,12 @@ function loadClientConfig() {
   if (process.env.SUPABASE_URL) fallback.SUPABASE_URL = process.env.SUPABASE_URL.trim();
   if (process.env.SUPABASE_ANON_KEY) fallback.SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY.trim();
   if (process.env.TURNSTILE_SITE_KEY) fallback.TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY.trim();
+  if (process.env.SUBMIT_ENDPOINT) fallback.SUBMIT_ENDPOINT = process.env.SUBMIT_ENDPOINT.trim();
   if (process.env.SITE_URL) fallback.SITE_URL = process.env.SITE_URL.trim();
 
   fallback.SITE_URL = fallback.SITE_URL.replace(/\/+$/, "");
   fallback.SUPABASE_URL = fallback.SUPABASE_URL.replace(/\/+$/, "");
+  fallback.SUBMIT_ENDPOINT = String(fallback.SUBMIT_ENDPOINT || "").trim().replace(/\/+$/, "");
 
   // Setup placeholders must never reach a published page: blank them and let the
   // templates render honest, shorter copy instead.
@@ -390,8 +393,8 @@ function renderLayout({
   const logoHtml =
     cfg.SITE_LOGO_URL && S.isSafeAssetOrHttpUrl(cfg.SITE_LOGO_URL)
       ? `<img src="${S.escapeHtml(cfg.SITE_LOGO_URL)}" alt="${S.escapeHtml(cfg.SITE_NAME)} logo" width="32" height="32" style="border-radius:6px;object-fit:contain;">`
-      : `<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="presentation" focusable="false"><rect width="32" height="32" fill="currentColor"/><rect x="7" y="5" width="6.5" height="22" fill="#faf8f3"/><rect x="7" y="5" width="19" height="14" fill="#faf8f3"/><rect x="13.5" y="10" width="7.5" height="5.5" fill="#b83a10"/></svg></span>`;
-  const footerMarkHtml = `<span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="presentation" focusable="false"><rect width="32" height="32" fill="#faf8f3"/><rect x="7" y="5" width="6.5" height="22" fill="#14140f"/><rect x="7" y="5" width="19" height="14" fill="#14140f"/><rect x="13.5" y="10" width="7.5" height="5.5" fill="#b83a10"/></svg></span>`;
+      : `<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="presentation" focusable="false"><rect width="32" height="32" fill="#14140f"/><rect x="3.5" y="13.5" width="7.5" height="5" fill="#faf8f3"/><circle cx="16" cy="16" r="6" fill="#b83a10"/><rect x="21" y="13.5" width="7.5" height="5" fill="#faf8f3"/></svg></span>`;
+  const footerMarkHtml = `<span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="presentation" focusable="false"><rect width="32" height="32" fill="#14140f"/><rect x="3.5" y="13.5" width="7.5" height="5" fill="#faf8f3"/><circle cx="16" cy="16" r="6" fill="#b83a10"/><rect x="21" y="13.5" width="7.5" height="5" fill="#faf8f3"/></svg></span>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -479,55 +482,68 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <footer class="site-footer">
     <div class="container">
+      <div class="footer-masthead">
+        <a class="footer-brand" href="/">${footerMarkHtml}<span>${S.escapeHtml(cfg.SITE_NAME)}</span></a>
+        <p class="footer-tagline">An independent press release wire. Organizations file their own announcements; an editor reads each one before it publishes. Free to file, free to read.</p>
+        <p class="footer-standing"><span>Filed from anywhere</span><span>No account required</span><span>Reviewed before publication</span></p>
+      </div>
       <div class="footer-grid">
         <div>
-          <a class="footer-brand" href="/">${footerMarkHtml}<span>${S.escapeHtml(cfg.SITE_NAME)}</span></a>
-          <p style="margin:0 0 0.6rem;color:#b8b1a4;">An independent, free press release distribution newsroom publishing editor-reviewed company announcements.</p>
-          ${cfg.CONTACT_EMAIL || cfg.OFFICE_ADDRESS
-            ? `<p style="margin:0;font-size:0.82rem;color:#9a9384;">${[
-                cfg.CONTACT_EMAIL ? `Email: <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a>` : "",
-                cfg.OFFICE_ADDRESS ? `Address: ${S.escapeHtml(cfg.OFFICE_ADDRESS)}` : ""
-              ].filter(Boolean).join("<br>")}</p>`
-            : ""}
-        </div>
-        <div>
-          <h3>Newswire</h3>
+          <h3>The Wire</h3>
           <ul>
-            <li><a href="/submit/">Submit Free PR</a></li>
-            <li><a href="/newswire/">Full Newswire</a></li>
-            <li><a href="/categories/">All Categories</a></li>
-            <li><a href="/companies/">Company Directory</a></li>
-            <li><a href="/archive/">Release Archive</a></li>
+            <li><a href="/newswire/">Latest releases</a></li>
+            <li><a href="/categories/">All sections</a></li>
+            <li><a href="/companies/">Company directory</a></li>
+            <li><a href="/archive/">Release archive</a></li>
           </ul>
         </div>
         <div>
-          <h3>Guides &amp; Feeds</h3>
+          <h3>Sections</h3>
           <ul>
-            <li><a href="/how-to-write-a-press-release/">How to Write a Press Release</a></li>
-            <li><a href="/real-estate-press-release/">Real Estate PR Guide</a></li>
-            <li><a href="/free-vs-paid-press-release-distribution/">Free vs Paid PR</a></li>
-            <li><a href="/blog/">Blog</a></li>
-            <li><a href="/rss.xml">RSS 2.0 Feed</a></li>
-            <li><a href="/ai-info/">AI Info</a> &middot; <a href="/llms.txt">llms.txt</a></li>
-            <li><a href="/entitymap/">Entity Map</a> &middot; <a href="/entitymap.json">JSON</a></li>
-            <li><a href="/sitemap/">Sitemap</a> &middot; <a href="/sitemap.xml">XML</a></li>
+            ${S.CATEGORIES.slice(0, 6).map((c) => `<li><a href="/category/${S.slugify(c)}/">${S.escapeHtml(c)}</a></li>`).join("\n            ")}
+            <li><a href="/categories/">Every section</a></li>
           </ul>
         </div>
         <div>
-          <h3>Governance</h3>
+          <h3>Filing a release</h3>
           <ul>
-            <li><a href="/editorial-policy/">Editorial Policy</a></li>
-            <li><a href="/guidelines/">Submission Guidelines</a></li>
-            <li><a href="/about/">About Us</a></li>
-            <li><a href="/contact/">Contact Desk</a></li>
+            <li><a href="/submit/">Submit a press release</a></li>
+            <li><a href="/guidelines/">Submission guidelines</a></li>
+            <li><a href="/how-to-write-a-press-release/">How to write a release</a></li>
+            <li><a href="/free-vs-paid-press-release-distribution/">Free vs paid distribution</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>The desk</h3>
+          <ul>
+            <li><a href="/about/">About the wire</a></li>
+            <li><a href="/editorial-policy/">Editorial policy</a></li>
+            <li><a href="/contact/">Contact and corrections</a></li>
             <li><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></li>
-            <li><a href="/admin/">Editor Desk</a></li>
           </ul>
         </div>
       </div>
-      <div class="footer-bottom">
-        <span>&copy; ${new Date().getUTCFullYear()} ${S.escapeHtml(cfg.SITE_NAME)}. Statements remain the responsibility of their issuing organizations.</span>
-        <span>Promotions are labeled &quot;Sponsored&quot; with rel=&quot;sponsored noopener&quot;.</span>
+      <div class="footer-feeds">
+        <span class="footer-kicker">Feeds and data</span>
+        <a href="/rss.xml">RSS 2.0</a>
+        <a href="/sitemap.xml">Sitemap XML</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/ai-info/">AI information</a>
+        <a href="/entitymap.json">Entity map</a>
+      </div>
+      <div class="footer-legal">
+        <p>Every release is supplied by the organization that issued it. Figures, quotes, claims and images remain that organization's responsibility. Publication on this wire is not an endorsement by the desk.</p>
+        <p>Sponsored placements are labeled <strong>Sponsored</strong> and carry <code>rel="sponsored noopener"</code>.</p>
+        ${cfg.CONTACT_EMAIL || cfg.OFFICE_ADDRESS
+          ? `<p>${[
+              cfg.CONTACT_EMAIL ? `<a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a>` : "",
+              cfg.OFFICE_ADDRESS ? S.escapeHtml(cfg.OFFICE_ADDRESS) : ""
+            ].filter(Boolean).join(" &middot; ")}</p>`
+          : ""}
+        <div class="footer-bottom">
+          <span>&copy; ${new Date().getUTCFullYear()} ${S.escapeHtml(cfg.SITE_NAME)}</span>
+          <span>Editor: ${S.escapeHtml(cfg.EDITOR_NAME)}</span>
+        </div>
       </div>
     </div>
   </footer>
@@ -568,18 +584,23 @@ function renderReleaseCard(r, headingTag = "h3") {
 </article>`;
 }
 
-function renderSidebar(categoryCounts, activePromos, { release = null, category = "", moreFrom = [], moreFromCompany = "" } = {}) {
+function renderSidebar(categoryCounts, activePromos, { release = null, category = "", moreFrom = [], moreFromCompany = "", topHtml = "", showSubmitCard = true, showCategories = true } = {}) {
   const sidebarPromo = pickPromo(activePromos, "sidebar_card", { release, category });
-  const catItems = S.CATEGORIES.map((cat) => {
+  // Sidebar shows the sections that carry releases; the full taxonomy lives on
+  // /categories/ so a new wire does not open with fifteen empty shelves.
+  const populatedCats = S.CATEGORIES.filter((cat) => (categoryCounts[cat] || 0) > 0);
+  const sidebarCats = populatedCats.length ? populatedCats : S.CATEGORIES.slice(0, 6);
+  const catItems = sidebarCats.map((cat) => {
     const slug = S.slugify(cat);
     return `<li><a href="/category/${slug}/"><span>${S.escapeHtml(cat)}</span><span>${categoryCounts[cat] || 0}</span></a></li>`;
-  }).join("");
+  }).join("") + `<li><a href="/categories/"><span>All ${S.CATEGORIES.length} sections</span><span>&rarr;</span></a></li>`;
 
   return `<aside class="sidebar" aria-label="Sidebar">
-  <div class="card sidebar-card">
+  ${topHtml}
+  ${showCategories ? `<div class="card sidebar-card">
     <h2>Categories</h2>
     <ul class="cat-list">${catItems}</ul>
-  </div>
+  </div>` : ""}
   ${moreFrom.length ? `<div class="card sidebar-card">
     <h2>More from ${S.escapeHtml(moreFromCompany)}</h2>
     <ul class="cat-list">${moreFrom.map((o) => `<li><a href="/releases/${encodeURIComponent(o.slug)}/"><span>${S.escapeHtml(o.title)}</span></a></li>`).join("")}</ul>
@@ -587,11 +608,11 @@ function renderSidebar(categoryCounts, activePromos, { release = null, category 
   <div data-promo-slot="sidebar_card">
     ${sidebarPromo ? renderPromoBlock(sidebarPromo, "sidebar_card") : ""}
   </div>
-  <div class="card sidebar-card">
+  ${showSubmitCard ? `<div class="card sidebar-card">
     <h2>Submit a Press Release</h2>
     <p style="margin:0 0 0.85rem;font-size:0.9rem;color:var(--ink-muted);">Free newsroom distribution. All submissions are reviewed under our <a href="/editorial-policy/">Editorial Policy</a>.</p>
     <a class="btn btn-accent btn-sm" href="/submit/">Submit Free PR</a>
-  </div>
+  </div>` : ""}
 </aside>`;
 }
 
@@ -770,6 +791,42 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
 
   // Submit page (3-step wizard)
   const submitCategories = S.CATEGORIES.map((c) => `<option value="${S.escapeHtml(c)}">${S.escapeHtml(c)}</option>`).join("");
+  const submitRailHtml = `<div class="rail-section">
+    <h2>Before you submit</h2>
+    <ul class="checklist">
+      <li>A headline of 60 to 110 characters that says what happened.</li>
+      <li>A first paragraph that answers who, what, when and where.</li>
+      <li>One wide image, 1200x630 or larger, that you own.</li>
+      <li>A media contact who answers the same day.</li>
+      <li>No more than two outbound links in the body.</li>
+    </ul>
+  </div>
+  <div class="rail-section">
+    <h2>How the queue works</h2>
+    <ol class="queue">
+      <li>You submit. The release enters the editorial queue as pending.</li>
+      <li>An editor reads it, usually within one business day.</li>
+      <li>Approved releases publish to the wire, the RSS feed and the sitemap.</li>
+    </ol>
+  </div>
+  <div class="rail-section">
+    <h2>We do not publish</h2>
+    <ul class="plain-list">
+      <li>Duplicate or near duplicate releases.</li>
+      <li>Thin promotional copy with no news in it.</li>
+      <li>Adult, gambling or supplement claims.</li>
+      <li>Images you do not hold the rights to.</li>
+    </ul>
+  </div>
+  <div class="rail-section">
+    <h2>Help</h2>
+    <ul class="rail-links">
+      <li><a href="/how-to-write-a-press-release/">How to write a press release</a></li>
+      <li><a href="/guidelines/">Submission guidelines</a></li>
+      <li><a href="/editorial-policy/">Editorial policy</a></li>
+      <li><a href="/free-vs-paid-press-release-distribution/">Free vs paid distribution</a></li>
+    </ul>
+  </div>`;
   const submitCrumbs = [{ name: "Home", path: "/" }, { name: "Submit Free PR", path: "/submit/" }];
   writeOut(
     "submit/index.html",
@@ -778,24 +835,38 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       title: "Submit Free Press Release",
       description: "Submit your press release in 3 quick steps. Free distribution, editor-reviewed, no account required.",
       canonicalPath: "/submit/",
-      robots: cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? "index, follow" : "noindex, follow",
+      robots: cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? "index, follow" : "noindex, follow",
       navActive: "submit",
       jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, submitCrumbs)],
       extraScripts: ["/assets/js/submit.js"],
       exitPromo,
       bodyHtml: `${renderBreadcrumbsHtml(submitCrumbs)}
+<header class="page-masthead">
+  <p class="kicker"><span class="kicker-label">Submissions</span></p>
+  <h1 class="page-title">Submit a press release</h1>
+  <p class="lead">Free distribution on an editor-reviewed wire, open to organizations anywhere. Write the release, attach a lead image, and an editor reads it before it publishes. No account, no fee, no software.</p>
+  <ul class="fact-strip">
+    <li><span>Cost</span><strong>Free</strong></li>
+    <li><span>Review</span><strong>One business day</strong></li>
+    <li><span>Length</span><strong>3 steps, about 10 minutes</strong></li>
+    <li><span>Limit</span><strong>One release per company, per 30 days</strong></li>
+  </ul>
+</header>
+
 <div class="two-col-layout">
   <div>
-    <div id="submit-wizard-wrap" class="card form-card">
-      <h1 class="page-title">Submit a Press Release</h1>
-      <p class="lead">Complete the 3 steps below. All submissions enter editorial review before publication.</p>
-      <div id="config-missing-notice" class="alert alert-warn" hidden>Supabase keys are not yet configured in <code>config.js</code>. Follow <code>SETUP.md</code> before accepting live submissions.</div>
+    <div id="submit-wizard-wrap">
+      <div id="config-missing-notice" class="notice" hidden>
+        <h2>Online submissions are paused</h2>
+        <p>The desk is finishing its submission setup. You can still write the release below and use <strong>Copy release text</strong> to take it away, then send it to the desk. Nothing you type leaves your browser until you submit.</p>
+        <p style="margin:0;"><a href="/contact/">Contact the desk</a> &middot; <a href="/guidelines/">Submission guidelines</a></p>
+      </div>
       <div id="submit-status" class="alert" hidden role="status" aria-live="polite"></div>
 
       <div class="wizard-progress" aria-label="Submission progress">
-        <div id="step-pill-1" class="wizard-step-pill is-active">1. Release Details</div>
-        <div id="step-pill-2" class="wizard-step-pill">2. Content</div>
-        <div id="step-pill-3" class="wizard-step-pill">3. Contact</div>
+        <div id="step-pill-1" class="wizard-step-pill is-active"><span class="step-num">1</span> Release details</div>
+        <div id="step-pill-2" class="wizard-step-pill"><span class="step-num">2</span> The release</div>
+        <div id="step-pill-3" class="wizard-step-pill"><span class="step-num">3</span> Contact</div>
       </div>
 
       <form id="press-submit-form" novalidate>
@@ -804,48 +875,58 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
           <input id="hp-fax" name="fax_number" type="text" tabindex="-1" autocomplete="off">
         </div>
 
-        <div id="wizard-step-1" class="wizard-panel form-grid">
+        <section id="wizard-step-1" class="wizard-panel form-grid" aria-labelledby="step1-head">
+          <div class="step-head">
+            <h2 id="step1-head">Release details</h2>
+            <p>The headline and summary are what readers see on the front page, in search and in the feed. Both have a fixed length so releases stay uniform across the wire.</p>
+          </div>
           <div class="field">
-            <label for="field-title">Headline * (60–110 characters)</label>
-            <input id="field-title" name="title" type="text" required minlength="60" maxlength="110" placeholder="Example: Acme Robotics Launches Warehouse Telemetry Sensor Suite Across US Depots">
+            <label for="field-title">Headline <span class="req">*</span></label>
+            <input id="field-title" name="title" type="text" required minlength="60" maxlength="110" placeholder="Max Estates opens Estate 360, a 11-acre senior living community in Sector 36A">
             <div class="field-meta-row">
-              <span>Required length: 60–110 characters, plain title case</span>
+              <span>60 to 110 characters. Say what happened and to whom.</span>
               <span id="counter-title" class="char-counter">0 / 60–110 chars</span>
             </div>
             <span id="err-title" class="field-error" hidden></span>
           </div>
           <div class="field">
-            <label for="field-summary">Summary / Deck * (150–300 characters)</label>
-            <textarea id="field-summary" name="summary" rows="3" required minlength="150" maxlength="300" placeholder="Summarize who is announcing what, key numbers or dates, and why it matters in 150 to 300 characters."></textarea>
+            <label for="field-summary">Summary <span class="req">*</span></label>
+            <textarea id="field-summary" name="summary" rows="3" required minlength="150" maxlength="300" placeholder="Who is announcing what, the number or date that makes it news, and why it matters. Two or three plain sentences."></textarea>
             <div class="field-meta-row">
-              <span>Required length: 150–300 characters</span>
+              <span>150 to 300 characters. This is the deck under the headline.</span>
               <span id="counter-summary" class="char-counter">0 / 150–300 chars</span>
             </div>
             <span id="err-summary" class="field-error" hidden></span>
           </div>
           <div class="form-grid form-grid-2">
             <div class="field">
-              <label for="field-category">Category *</label>
+              <label for="field-category">Category <span class="req">*</span></label>
               <select id="field-category" name="category" required>${submitCategories}</select>
               <span id="err-category" class="field-error" hidden></span>
             </div>
             <div class="field">
-              <label for="field-dateline">Dateline (City, State/Country)</label>
-              <input id="field-dateline" name="dateline" type="text" maxlength="80" placeholder="AUSTIN, TX">
+              <label for="field-dateline">Dateline</label>
+              <input id="field-dateline" name="dateline" type="text" maxlength="80" placeholder="BERLIN, Germany">
+              <div class="field-meta-row"><span>City and country, in capitals. Any city in the world.</span></div>
             </div>
           </div>
           <div class="field">
-            <label for="field-tags">Topic Tags (comma-separated)</label>
-            <input id="field-tags" name="tags" type="text" placeholder="SaaS, AI, Product Launch">
+            <label for="field-tags">Topic tags</label>
+            <input id="field-tags" name="tags" type="text" placeholder="Energy, Solar, Funding">
+            <div class="field-meta-row"><span>Up to 8, comma separated. Tags build the topic hubs and the related release links.</span></div>
           </div>
           <div class="wizard-nav" style="justify-content:flex-end;">
-            <button id="next-step-1" type="button" class="btn btn-navy">Continue to Content &rarr;</button>
+            <button id="next-step-1" type="button" class="btn btn-accent">Continue to the release &rarr;</button>
           </div>
-        </div>
+        </section>
 
-        <div id="wizard-step-2" class="wizard-panel form-grid" hidden>
+        <section id="wizard-step-2" class="wizard-panel form-grid" aria-labelledby="step2-head" hidden>
+          <div class="step-head">
+            <h2 id="step2-head">The release</h2>
+            <p>Plain paragraphs, subheads where the release changes subject, and one quote if you have a named one. Editors cut anything that reads as an advertisement.</p>
+          </div>
           <div class="field">
-            <label for="rte-body">Release Body *</label>
+            <label for="rte-body">Release body <span class="req">*</span></label>
             <div id="rte-toolbar" class="rte-toolbar" role="toolbar" aria-label="Formatting tools">
               <button type="button" class="rte-btn" data-cmd="bold"><strong>B</strong></button>
               <button type="button" class="rte-btn" data-cmd="italic"><em>I</em></button>
@@ -857,81 +938,110 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
               <button type="button" class="rte-btn" data-cmd="createLink">Link</button>
             </div>
             <div id="rte-body" class="rte-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Press release body"></div>
+            <div class="field-meta-row"><span>At least 80 characters. Two outbound links in the body at most, both nofollow unless an editor grants otherwise.</span></div>
             <span id="err-body" class="field-error" hidden></span>
           </div>
           <div class="form-grid form-grid-2">
             <div class="field">
-              <label for="field-image">Lead Press Image (optional, max 2 MB)</label>
+              <label for="field-image">Lead image</label>
               <input id="field-image" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+              <div class="field-meta-row"><span>1200x630 or wider, under 2 MB. Releases with an image get picked up in more places.</span></div>
               <span id="err-image" class="field-error" hidden></span>
               <div id="image-preview-wrap"></div>
             </div>
             <div class="field">
-              <label for="field-logo">Issuer Logo (optional, max 2 MB)</label>
+              <label for="field-logo">Issuer logo</label>
               <input id="field-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+              <div class="field-meta-row"><span>Square, under 2 MB. Shown beside the company name on the release and the company page.</span></div>
               <span id="err-logo" class="field-error" hidden></span>
               <div id="logo-preview-wrap"></div>
             </div>
           </div>
           <div class="wizard-nav">
             <button id="prev-step-2" type="button" class="btn btn-outline">&larr; Back</button>
-            <button id="next-step-2" type="button" class="btn btn-navy">Continue to Contact &rarr;</button>
+            <button id="next-step-2" type="button" class="btn btn-accent">Continue to contact &rarr;</button>
           </div>
-        </div>
+        </section>
 
-        <div id="wizard-step-3" class="wizard-panel form-grid" hidden>
+        <section id="wizard-step-3" class="wizard-panel form-grid" aria-labelledby="step3-head" hidden>
+          <div class="step-head">
+            <h2 id="step3-head">Who is issuing this</h2>
+            <p>The company page, the About block and the media contact on the release all come from here. Use an address a journalist can reach the same day.</p>
+          </div>
           <div class="form-grid form-grid-2">
             <div class="field">
-              <label for="field-company">Company / Organization *</label>
-              <input id="field-company" name="company" type="text" required minlength="2" maxlength="120" placeholder="Acme Robotics Inc.">
+              <label for="field-company">Company or organization <span class="req">*</span></label>
+              <input id="field-company" name="company" type="text" required minlength="2" maxlength="120" placeholder="Max Estates Limited">
               <span id="err-company" class="field-error" hidden></span>
             </div>
             <div class="field">
-              <label for="field-website">Company Website</label>
+              <label for="field-website">Company website</label>
               <input id="field-website" name="website" type="url" placeholder="https://example.org">
               <span id="err-website" class="field-error" hidden></span>
             </div>
           </div>
           <div class="field">
-            <label for="field-company-about">About the Issuer (boilerplate, optional)</label>
-            <textarea id="field-company-about" name="company_about" rows="2" maxlength="500" placeholder="Brief factual description of your organization displayed in the About section."></textarea>
+            <label for="field-company-about">About the issuer</label>
+            <textarea id="field-company-about" name="company_about" rows="2" maxlength="500" placeholder="Two factual sentences about the organization. This becomes the boilerplate under the release."></textarea>
           </div>
           <div class="form-grid form-grid-2">
             <div class="field">
-              <label for="field-contact-name">Media Contact Name</label>
-              <input id="field-contact-name" name="contact_name" type="text" maxlength="100" placeholder="Jane Doe">
+              <label for="field-contact-name">Media contact name</label>
+              <input id="field-contact-name" name="contact_name" type="text" maxlength="100" placeholder="Jane Doe, Head of Communications">
             </div>
             <div class="field">
-              <label for="field-contact-email">Media Contact Email *</label>
+              <label for="field-contact-email">Media contact email <span class="req">*</span></label>
               <input id="field-contact-email" name="contact_email" type="email" required placeholder="press@company.com">
               <span id="err-email" class="field-error" hidden></span>
             </div>
           </div>
           <div id="turnstile-wrap" class="field" hidden>
-            <label>Spam Verification</label>
+            <label>Spam verification</label>
             <div id="cf-turnstile-widget"></div>
             <span id="err-turnstile" class="field-error" hidden></span>
           </div>
+          <p class="terms-note">By submitting you confirm the release is accurate, that you hold the rights to every image, and that you are authorized to send it for the organization. Submissions are checked under our <a href="/editorial-policy/">Editorial Policy</a> and <a href="/guidelines/">Submission Guidelines</a>.</p>
           <div class="wizard-nav">
             <button id="prev-step-3" type="button" class="btn btn-outline">&larr; Back</button>
-            <button id="submit-release-btn" type="submit" class="btn btn-accent">Submit Press Release</button>
+            <div class="btn-row">
+              <button id="copy-release-btn" type="button" class="btn btn-outline" hidden>Copy release text</button>
+              <button id="submit-release-btn" type="submit" class="btn btn-accent">Submit press release</button>
+            </div>
           </div>
-        </div>
+        </section>
       </form>
     </div>
 
-    <div id="submit-success-screen" class="card form-card" hidden>
-      <div class="alert alert-ok" style="margin-bottom:1.25rem;">Submission Received</div>
-      <h2 style="font-size:1.6rem;">Submitted for review. We usually approve within 24 hours.</h2>
-      <p style="color:var(--ink-muted);">Your press release is now in our editorial queue with status <code>pending</code>. Once approved, it is published to the wire and added to our RSS feed and sitemap.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.25rem;">
-        <a class="btn btn-navy" href="/">Return to Homepage</a>
-        <button id="submit-another-btn" type="button" class="btn btn-outline">Submit Another Release</button>
+    <div id="submit-success-screen" class="success-panel" hidden>
+      <p class="kicker"><span class="kicker-label">Received</span></p>
+      <h2>Submitted for review</h2>
+      <p class="success-lede">The release is in the editorial queue with status <code>pending</code>. An editor usually reads it within one business day. Approved releases publish to the wire, the RSS feed and the sitemap.</p>
+      <div class="btn-row">
+        <a class="btn btn-navy" href="/">Return to the front page</a>
+        <button id="submit-another-btn" type="button" class="btn btn-outline">Submit another release</button>
       </div>
     </div>
   </div>
-  ${sidebar}
-</div>`
+  ${renderSidebar(categoryCounts, activePromos, { topHtml: submitRailHtml, showSubmitCard: false, showCategories: false })}
+</div>
+
+<section class="guide-strip" aria-label="Writing guidance">
+  <div>
+    <h3>Headline</h3>
+    <p>Lead with the news, not the company name. "Max Estates opens Estate 360 in Sector 36A" beats "Max Estates is pleased to announce".</p>
+    <a href="/how-to-write-a-press-release/">How to write a press release</a>
+  </div>
+  <div>
+    <h3>Body</h3>
+    <p>First paragraph answers who, what, when and where. Then the detail, one quote if you have a named one, and the boilerplate last.</p>
+    <a href="/guidelines/">Submission guidelines</a>
+  </div>
+  <div>
+    <h3>Images and links</h3>
+    <p>One wide lead image you own. Two outbound links in the body at most, both nofollow unless an editor grants otherwise.</p>
+    <a href="/editorial-policy/">Editorial policy</a>
+  </div>
+</section>`
     })
   );
 
@@ -1188,13 +1298,19 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       title: `About ${cfg.SITE_NAME}`,
       desc: `Learn how ${cfg.SITE_NAME} provides free, editor-reviewed press release distribution.`,
       body: `<h1 class="page-title">About ${S.escapeHtml(cfg.SITE_NAME)}</h1>
-<p class="lead">${S.escapeHtml(cfg.SITE_NAME)} is an independent, free press release distribution newsroom built for clear reporting, fast indexing, and transparent sponsorship labeling.</p>
-<h2>Editorial Oversight</h2>
-<p>Every submission enters a human review queue overseen by <strong>${S.escapeHtml(cfg.EDITOR_NAME)}</strong>. We verify formatting, factual clarity, and contact attribution before publishing.</p>
-<h2>Newsroom Contact &amp; Address</h2>
+<p class="lead">${S.escapeHtml(cfg.SITE_NAME)} is an independent wire for company announcements. Organizations anywhere file their own releases, and an editor reads each one before it publishes. Reading is free, and so is filing.</p>
+<h2>What the wire carries</h2>
+<p>Funding rounds, results, product launches, appointments, partnerships, expansions and positions on policy: the announcements an organization needs on the record, in a form a journalist, a reader or a search engine can follow. Every release is written and supplied by the organization that issued it. Our staff do not write or rewrite releases.</p>
+<h2>Who can file</h2>
+<p>Any organization, agency or communications team, in any country, filing in English. No account, no subscription, no fee, and no restriction on where the news comes from. One release per organization every 30 days.</p>
+<h2>Review</h2>
+<p>Submissions are read by <strong>${S.escapeHtml(cfg.EDITOR_NAME)}</strong> before publication. Editors check that a release is legible, attributed to a named organization, carries a media contact who can answer the same day, and stays inside what we publish. Review normally takes one business day. Approval means the release meets those standards. It is not an endorsement of what it claims: figures, quotes and statements remain the issuer's responsibility.</p>
+<h2>Corrections and updates</h2>
+<p>Issuers can request a factual correction at any time. Published releases show the original publication date and the date of the last update, so a reader can see what changed and when.</p>
+<h2>Desk contact</h2>
 ${renderDeskContact(cfg)}
-<h2>Sponsored Content Policy</h2>
-<p>Sponsored placements across the site help keep submissions free. Promotional units are explicitly labeled <strong>Sponsored</strong> and carry <code>rel="sponsored noopener"</code>.</p>`
+<h2>Sponsored placements</h2>
+<p>Sponsored units keep the wire free. They are labeled <strong>Sponsored</strong>, kept out of the newsroom columns, and carry <code>rel="sponsored noopener"</code>.</p>`
     },
     {
       path: "/guidelines/",
@@ -1203,16 +1319,36 @@ ${renderDeskContact(cfg)}
       title: "Submission Guidelines",
       desc: "Formatting rules, character limits (60-110 headline, 150-300 summary), link policy, and prohibited topics.",
       body: `<h1 class="page-title">Submission Guidelines</h1>
-<p class="lead">Follow these standards so your announcement clears editorial review within 24 hours.</p>
-<h2>1. Required Lengths &amp; Formatting</h2>
+<p class="lead">These are the standards an editor applies. A release that follows them is normally live within one business day.</p>
+<h2>1. Lengths and format</h2>
 <ul>
-  <li><strong>Headline (60–110 characters):</strong> State the news clearly in title case. Avoid ALL CAPS and promotional hype.</li>
-  <li><strong>Summary (150–300 characters):</strong> Provide a factual two-sentence overview of the announcement.</li>
-  <li><strong>Dateline &amp; Media Contact:</strong> Include city/region and a valid corporate media contact email.</li>
+  <li><strong>Headline (60–110 characters):</strong> one sentence, title case, no ALL CAPS and no promotional hype.</li>
+  <li><strong>Summary (150–300 characters):</strong> two or three plain sentences: who is announcing what, the number or date that makes it news, and why it matters.</li>
+  <li><strong>Body:</strong> open with the dateline and the news, then the detail, then the boilerplate. Use Heading 2 for sections such as About the company.</li>
 </ul>
-<h2>2. Outbound Link Policy</h2>
-<p>All release links default to <code>rel="nofollow"</code>. Editors may enable one primary attribution link per release at their discretion.</p>
-<h2>3. Helpful Guides</h2>
+<h2>2. Filing from any country</h2>
+<ul>
+  <li><strong>Language:</strong> English. US and UK spelling are both accepted; pick one and keep to it for the whole release.</li>
+  <li><strong>Dateline:</strong> city and country in capitals, for example BERLIN, Germany or SINGAPORE. Any city in the world.</li>
+  <li><strong>Currency and figures:</strong> name the currency on first use (USD, EUR, GBP, INR, JPY) and keep one figure format throughout.</li>
+  <li><strong>Dates and times:</strong> spell the month out, and give a time zone whenever a time matters.</li>
+</ul>
+<h2>3. Attribution</h2>
+<ul>
+  <li>Name the issuing organization, with a website and a media contact who can answer the same day.</li>
+  <li>Quotes must be attributable to a named person and their role.</li>
+  <li>You must hold the rights to every image you attach.</li>
+</ul>
+<h2>4. Links</h2>
+<p>Links in a release carry <code>rel="nofollow"</code> by default. An editor may enable one primary attribution link. No more than two outbound links in the body.</p>
+<h2>5. What we do not publish</h2>
+<ul>
+  <li>Duplicate or near-duplicate releases.</li>
+  <li>Thin promotional copy with no news in it.</li>
+  <li>Adult content, gambling, and unproven medical or financial claims.</li>
+  <li>Images the sender does not hold the rights to.</li>
+</ul>
+<h2>6. Guides</h2>
 <ul>
   <li><a href="/how-to-write-a-press-release/">How to Write a Press Release (With Free Template)</a></li>
   <li><a href="/real-estate-press-release/">Real Estate Press Release Guide &amp; Example</a></li>
@@ -1258,7 +1394,7 @@ ${renderDeskContact(cfg)}
       body: `<h1 class="page-title">Privacy Policy</h1>
 <p class="lead">We collect only the information necessary to review, attribute, and publish press releases.</p>
 <h2>Submitted Information</h2>
-<p>Release details, uploaded images, and media contact names and emails are stored in our Supabase backend. Approved releases display media contact details publicly for journalists.</p>
+<p>Release details, uploaded images, and media contact names and emails are stored in the desk's submission system and used to review and attribute the release. Approved releases display media contact details publicly for journalists.</p>
 <h2>Spam Prevention &amp; Local Storage</h2>
 <p>Our submission form uses Cloudflare Turnstile and browser <code>localStorage</code> rate-limit timestamps to prevent automated abuse, plus a 24-hour timestamp in <code>localStorage</code> for desktop exit-intent notices.</p>
 <h2>Removal Requests</h2>
@@ -1376,27 +1512,60 @@ function assertNoPlaceholders() {
   }
 }
 
+// Supabase is the submission inbox: an approved submission becomes a release row.
+// Content edited in Pages CMS stays the source of truth for everything else, so the
+// two are merged by slug instead of one replacing the other. Without this, switching
+// Supabase on with an empty releases table would publish an empty wire.
+function mergeSources(contentSource, supabaseSource) {
+  if (!contentSource && !supabaseSource) return null;
+  const bySlug = new Map();
+  for (const r of (contentSource && contentSource.releases) || []) {
+    if (r && r.slug) bySlug.set(r.slug, r);
+  }
+  for (const r of (supabaseSource && supabaseSource.releases) || []) {
+    if (r && r.slug) bySlug.set(r.slug, r);
+  }
+  const stamp = (r) => new Date(r.published_at || r.submitted_at || r.updated_at || 0).getTime() || 0;
+  const releases = Array.from(bySlug.values()).sort((a, b) => stamp(b) - stamp(a));
+
+  const promotions = [];
+  const seenPromos = new Set();
+  for (const promo of [
+    ...((supabaseSource && supabaseSource.promotions) || []),
+    ...((contentSource && contentSource.promotions) || [])
+  ]) {
+    const key = promo.id || promo.slug || promo.title;
+    if (!key || seenPromos.has(key)) continue;
+    seenPromos.add(key);
+    promotions.push(promo);
+  }
+  return { releases, promotions };
+}
+
 async function build() {
   const cfg = loadClientConfig();
   let source = null;
   let sourceName = "seed/sample-releases.json";
 
+  const contentSource = loadRepoContent();
+  let supabaseSource = null;
   if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
     try {
-      source = await fetchSupabaseData(cfg);
-      sourceName = "Supabase";
-      console.log(`Loaded ${source.releases.length} approved releases and ${source.promotions.length} active promotions from Supabase.`);
+      supabaseSource = await fetchSupabaseData(cfg);
     } catch (err) {
-      console.warn("Supabase fetch failed during build, falling back to local content:", err.message);
+      console.warn("Supabase fetch failed during build, publishing from content/ only:", err.message);
     }
   }
 
-  if (!source) {
-    source = loadRepoContent();
-    if (source) {
-      sourceName = "content/";
-      console.log(`Loaded ${source.releases.length} releases and ${source.promotions.length} promotions from content/.`);
-    }
+  source = mergeSources(contentSource, supabaseSource);
+  if (source) {
+    const contentCount = (contentSource && contentSource.releases.length) || 0;
+    const supaCount = (supabaseSource && supabaseSource.releases.length) || 0;
+    sourceName = supabaseSource ? "content/ + Supabase" : "content/";
+    console.log(
+      `Loaded ${source.releases.length} releases (${contentCount} from content/, ${supaCount} from Supabase) ` +
+      `and ${source.promotions.length} promotions.`
+    );
   }
 
   if (!source) {
@@ -1435,6 +1604,7 @@ window.PPR_CONFIG = ${JSON.stringify(
         SUPABASE_URL: cfg.SUPABASE_URL,
         SUPABASE_ANON_KEY: cfg.SUPABASE_ANON_KEY,
         TURNSTILE_SITE_KEY: cfg.TURNSTILE_SITE_KEY,
+        SUBMIT_ENDPOINT: cfg.SUBMIT_ENDPOINT,
         SITE_URL: cfg.SITE_URL,
         SITE_NAME: cfg.SITE_NAME,
         SITE_LOGO_URL: cfg.SITE_LOGO_URL,
@@ -1469,7 +1639,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     { path: "/", lastmod: buildDate },
     { path: "/newswire/", lastmod: buildDate },
     { path: "/categories/", lastmod: buildDate },
-    ...(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? [{ path: "/submit/", lastmod: buildDate }] : []),
+    ...(cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? [{ path: "/submit/", lastmod: buildDate }] : []),
     { path: "/about/", lastmod: buildDate },
     { path: "/guidelines/", lastmod: buildDate },
     { path: "/editorial-policy/", lastmod: buildDate },
@@ -1489,7 +1659,7 @@ window.PPR_CONFIG = ${JSON.stringify(
   const latestFeed = leadSlug ? releases.filter((r) => r.slug !== leadSlug) : releases;
   const allDisplayCards = latestFeed;
 
-  const todayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date());
+  const todayLabel = new Intl.DateTimeFormat("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date());
   const heroHtml = `<section class="masthead" aria-label="About this wire">
   <div class="container">
     <div class="masthead-top">
@@ -1537,7 +1707,8 @@ window.PPR_CONFIG = ${JSON.stringify(
 
   const catTilesHtml = S.CATEGORIES.map((cat) => {
     const slug = S.slugify(cat);
-    return `<a class="cat-tile" href="/category/${slug}/"><strong>${S.escapeHtml(cat)}</strong><span>${categoryCounts[cat] || 0}</span></a>`;
+    const count = categoryCounts[cat] || 0;
+    return `<a class="cat-tile" href="/category/${slug}/"><strong>${S.escapeHtml(cat)}</strong><span>${count || ""}</span></a>`;
   }).join("");
 
   const homeCrumbs = [{ name: "Home", path: "/" }];
@@ -1647,13 +1818,13 @@ ${leadHtml}
     renderLayout({
       cfg,
       title: "Press Release Categories",
-      description: "Browse approved press releases across Technology, eCommerce, Real Estate, Business, Health, and Finance.",
+      description: `Browse approved press releases by section, from funding and results to product launches and policy. ${S.CATEGORIES.length} sections, filed from anywhere in the world.`,
       canonicalPath: "/categories/",
       navActive: "categories",
       jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, catsDirCrumbs)],
       exitPromo,
       bodyHtml: `${renderBreadcrumbsHtml(catsDirCrumbs)}
-<div class="section-head"><h1>Press Release Categories</h1><span>${S.CATEGORIES.length} industries</span></div>
+<div class="section-head"><h1>Press Release Categories</h1><span>${S.CATEGORIES.length} sections</span></div>
 <div class="cat-grid">${catTilesHtml}</div>`
     })
   );
