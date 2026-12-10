@@ -819,11 +819,6 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
             <dd>Statements, figures, quotes and images in this release are the responsibility of ${S.escapeHtml(r.company)}, not of ${S.escapeHtml(cfg.SITE_NAME)}. Review here checks publication standards, not the truth of every claim.</dd>
           </div>
         </dl>
-        <p class="policy-note">${
-          allowDofollow
-            ? 'Two editorial-approved dofollow links are active on this release: the first link in the text and the issuer website above. Any other outbound links carry rel="nofollow".'
-            : 'Release outbound links carry rel="nofollow" by default.'
-        }</p>
       </section>
     </article>
     <div data-promo-slot="footer_strip">
