@@ -687,6 +687,38 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
     { name: r.title, path: `/releases/${r.slug}/` }
   ];
 
+  // Attribution: only what the issuer supplied. Nothing is invented here.
+  const hostOf = (url) => {
+    try {
+      return new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  };
+  const contactPhone = (r.media_contact_phone || "").trim();
+  const contactEmail = (r.media_contact_email || r.contact_email || "").trim();
+  const contactName = (r.media_contact_name || "").trim();
+  const contactRole = (r.media_contact_role || "").trim();
+  const sourceUrl = (r.source_url || "").trim();
+  const sourceLabel = (r.source_label || "").trim() || (sourceUrl ? hostOf(sourceUrl) : "");
+  const issuerHost = hasWebsite ? hostOf(r.website) : "";
+  const contactBits = [];
+  if (contactName) {
+    contactBits.push(`<strong>${S.escapeHtml(contactName)}</strong>${contactRole ? `, ${S.escapeHtml(contactRole)}` : ""}`);
+  }
+  if (contactPhone) {
+    contactBits.push(`Tel <a href="tel:${S.escapeHtml(contactPhone.replace(/[^+\d]/g, ""))}">${S.escapeHtml(contactPhone)}</a>`);
+  }
+  if (contactEmail) {
+    contactBits.push(`<a href="mailto:${S.escapeHtml(contactEmail)}">${S.escapeHtml(contactEmail)}</a>`);
+  }
+  if (contactBits.length && !contactName && r.media_contact_org) {
+    contactBits.unshift(`${S.escapeHtml(r.media_contact_org)} media enquiries`);
+  }
+  const mediaContactHtml = contactBits.length
+    ? contactBits.join(" &middot; ")
+    : `No named media contact was supplied with this release. Enquiries go to <a href="/company/${encodeURIComponent(compSlug)}/">${S.escapeHtml(r.company)}</a>${issuerHost ? ` through <a href="${S.escapeHtml(r.website)}" target="_blank" rel="noopener">${S.escapeHtml(issuerHost)}</a>` : ""}.`;
+
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -708,7 +740,21 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
       url: cfg.SITE_URL,
       logo: { "@type": "ImageObject", url: `${cfg.SITE_URL}/assets/img/logo-512.png`, width: 512, height: 512 }
     },
-    mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl }
+    mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
+    ...(contactPhone || contactEmail
+      ? {
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "media",
+            organizationName: r.company,
+            ...(contactPhone ? { telephone: contactPhone } : {}),
+            ...(contactEmail ? { email: contactEmail } : {})
+          }
+        }
+      : {}),
+    ...(hasWebsite
+      ? { sourceOrganization: { "@type": "Organization", name: r.company, url: r.website } }
+      : {})
   };
 
   const bodyHtml = `${renderBreadcrumbsHtml(crumbs)}
@@ -749,13 +795,30 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
           ${hasWebsite ? `<a href="${S.escapeHtml(r.website)}" target="_blank" rel="${websiteRel}">${S.escapeHtml(r.website)}</a>` : ""}
         </div>
       </section>
-      <section class="info-box" aria-label="Media contact">
-        <h2>Media Contact</h2>
-        <div class="contact-grid">
-          <div><strong>Organization:</strong> ${S.escapeHtml(r.company)}</div>
-          ${r.contact_name ? `<div><strong>Contact:</strong> ${S.escapeHtml(r.contact_name)}</div>` : ""}
-          ${r.contact_email ? `<div><strong>Email:</strong> <a href="mailto:${S.escapeHtml(r.contact_email)}">${S.escapeHtml(r.contact_email)}</a></div>` : ""}
-        </div>
+      <section class="info-box attribution-box" aria-label="Attribution and source">
+        <h2>Attribution</h2>
+        <dl class="attrib-list">
+          <div>
+            <dt>Issued by</dt>
+            <dd><a href="/company/${encodeURIComponent(compSlug)}/"><strong>${S.escapeHtml(r.company)}</strong></a>${issuerHost && issuerHost.replace(/^www\./, "").toLowerCase() !== r.company.replace(/[^a-z0-9.]/gi, "").toLowerCase() ? ` &middot; <a href="${S.escapeHtml(r.website)}" target="_blank" rel="${websiteRel}">${S.escapeHtml(issuerHost)}</a>` : ""}</dd>
+          </div>
+          <div>
+            <dt>Media contact</dt>
+            <dd>${mediaContactHtml}</dd>
+          </div>
+          <div>
+            <dt>Source</dt>
+            <dd>${
+              sourceUrl
+                ? `<a href="${S.escapeHtml(sourceUrl)}" target="_blank" rel="${websiteRel}">${S.escapeHtml(sourceLabel)}</a>`
+                : `No external source was supplied with this release. It is published as filed by ${S.escapeHtml(r.company)}.`
+            }</dd>
+          </div>
+          <div>
+            <dt>Responsibility</dt>
+            <dd>Statements, figures, quotes and images in this release are the responsibility of ${S.escapeHtml(r.company)}, not of ${S.escapeHtml(cfg.SITE_NAME)}. Review here checks publication standards, not the truth of every claim.</dd>
+          </div>
+        </dl>
         <p class="policy-note">${
           allowDofollow
             ? 'Two editorial-approved dofollow links are active on this release: the first link in the text and the issuer website above. Any other outbound links carry rel="nofollow".'
@@ -2123,9 +2186,27 @@ ${leadHtml}
 
   writeOut(
     "robots.txt",
-    `User-agent: *
+    `# Crawl policy: every public page is meant to be indexed and read, by search engines
+# and by AI answer engines. Only the admin screen is closed.
+
+User-agent: *
 Allow: /
 Disallow: /admin/
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
 
 User-agent: GPTBot
 Allow: /
@@ -2133,10 +2214,31 @@ Allow: /
 User-agent: OAI-SearchBot
 Allow: /
 
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
 User-agent: PerplexityBot
 Allow: /
 
 User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: cohere-ai
 Allow: /
 
 Sitemap: ${cfg.SITE_URL}/sitemap.xml
@@ -2166,13 +2268,22 @@ Sitemap: ${cfg.SITE_URL}/sitemap.xml
     "llms.txt",
     `# ${cfg.SITE_NAME}
 
-> Independent, free press release distribution newsroom hosted on GitHub Pages. All published releases pass human editorial review and carry NewsArticle structured data.
+> Independent, free press release distribution newsroom hosted on GitHub Pages. All published releases pass human editorial review and carry NewsArticle structured data with the issuing organization as author.
+
+## Attribution and sources
+Every release page names the organization that issued it, links that organization's website, and states the media contact where one was supplied. Where none was supplied, the page says so instead of inventing one. Each page also states that figures, quotes and images are the responsibility of the issuing organization, not of this wire.
+
+## Machine-readable files
+- [Entity map](${cfg.SITE_URL}/entitymap.json): JSON index of pages, sections and issuing companies.
+- [AI information](${cfg.SITE_URL}/ai-info/): what this site is, who publishes it, and how to cite it.
+- [Sitemap](${cfg.SITE_URL}/sitemap.xml): every public URL.
+- [RSS feed](${cfg.SITE_URL}/rss.xml): the 50 most recent releases.
 
 ## Key Sections
 - [Latest Releases](${cfg.SITE_URL}/): Hero overview, featured dispatches, latest releases, and search.
 - [Full Newswire](${cfg.SITE_URL}/newswire/): Chronological feed of all approved press releases.
 - [Categories](${cfg.SITE_URL}/categories/): Browse announcements by industry.
-- [Submit Free PR](${cfg.SITE_URL}/submit/): 3-step public submission form protected by Cloudflare Turnstile.
+- [Submit Free PR](${cfg.SITE_URL}/submit/): 3-step public submission form, every submission read by an editor before it publishes.
 - [Editorial Policy](${cfg.SITE_URL}/editorial-policy/): Human review standards and Sponsored content separation.
 - [RSS Feed](${cfg.SITE_URL}/rss.xml): RSS 2.0 feed of approved dispatches.
 

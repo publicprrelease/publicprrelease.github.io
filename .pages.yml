@@ -93,8 +93,28 @@ content:
         description: "City and country the release is filed from, for example BERLIN, Germany. Any city in the world."
       - name: contact_name
         type: string
+        description: "Name of the person a journalist should ask for. Leave blank if the issuer gave no name."
       - name: contact_email
         type: string
+      - name: media_contact_org
+        type: string
+        description: "Organization the media contact sits in. Usually the issuing company."
+      - name: media_contact_name
+        type: string
+        description: "Named spokesperson or press contact. Only fill this with a name the issuer actually supplied."
+      - name: media_contact_role
+        type: string
+        description: "Their title, for example Head of Communications."
+      - name: media_contact_phone
+        type: string
+      - name: media_contact_email
+        type: string
+      - name: source_url
+        type: string
+        description: "Link to the original announcement or the issuer page this release is based on, including https://."
+      - name: source_label
+        type: string
+        description: "What that link is, for example Issuer website or Original announcement."
       - name: image_url
         type: image
         options:
