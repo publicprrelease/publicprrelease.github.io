@@ -2121,7 +2121,7 @@ Sitemap: ${cfg.SITE_URL}/sitemap.xml
 
   const rssReleases = releases.filter((r) => !r.is_demo);
   const rssItems = (rssReleases.length ? rssReleases : releases)
-    .slice(0, 50)
+    .slice(0, 100)
     .map((r) => {
       const link = toAbsoluteUrl(cfg.SITE_URL, `/releases/${r.slug}/`);
       const pubDate = new Date(r.published_at || r.submitted_at || Date.now()).toUTCString();
@@ -2135,7 +2135,6 @@ Sitemap: ${cfg.SITE_URL}/sitemap.xml
   );
 
   const llmsReleases = (rssReleases.length ? rssReleases : releases)
-    .slice(0, 20)
     .map((r) => `- [${r.title}](${cfg.SITE_URL}/releases/${r.slug}/): ${r.summary} (${r.company}, ${r.category})`)
     .join("\n");
 
