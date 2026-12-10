@@ -568,7 +568,7 @@ function renderReleaseCard(r, headingTag = "h3") {
 </article>`;
 }
 
-function renderSidebar(categoryCounts, activePromos, { release = null, category = "", moreFrom = [], moreFromCompany = "" } = {}) {
+function renderSidebar(categoryCounts, activePromos, { release = null, category = "", moreFrom = [], moreFromCompany = "", topHtml = "", showSubmitCard = true, showCategories = true } = {}) {
   const sidebarPromo = pickPromo(activePromos, "sidebar_card", { release, category });
   const catItems = S.CATEGORIES.map((cat) => {
     const slug = S.slugify(cat);
@@ -576,10 +576,11 @@ function renderSidebar(categoryCounts, activePromos, { release = null, category 
   }).join("");
 
   return `<aside class="sidebar" aria-label="Sidebar">
-  <div class="card sidebar-card">
+  ${topHtml}
+  ${showCategories ? `<div class="card sidebar-card">
     <h2>Categories</h2>
     <ul class="cat-list">${catItems}</ul>
-  </div>
+  </div>` : ""}
   ${moreFrom.length ? `<div class="card sidebar-card">
     <h2>More from ${S.escapeHtml(moreFromCompany)}</h2>
     <ul class="cat-list">${moreFrom.map((o) => `<li><a href="/releases/${encodeURIComponent(o.slug)}/"><span>${S.escapeHtml(o.title)}</span></a></li>`).join("")}</ul>
@@ -587,11 +588,11 @@ function renderSidebar(categoryCounts, activePromos, { release = null, category 
   <div data-promo-slot="sidebar_card">
     ${sidebarPromo ? renderPromoBlock(sidebarPromo, "sidebar_card") : ""}
   </div>
-  <div class="card sidebar-card">
+  ${showSubmitCard ? `<div class="card sidebar-card">
     <h2>Submit a Press Release</h2>
     <p style="margin:0 0 0.85rem;font-size:0.9rem;color:var(--ink-muted);">Free newsroom distribution. All submissions are reviewed under our <a href="/editorial-policy/">Editorial Policy</a>.</p>
     <a class="btn btn-accent btn-sm" href="/submit/">Submit Free PR</a>
-  </div>
+  </div>` : ""}
 </aside>`;
 }
 
@@ -770,6 +771,42 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
 
   // Submit page (3-step wizard)
   const submitCategories = S.CATEGORIES.map((c) => `<option value="${S.escapeHtml(c)}">${S.escapeHtml(c)}</option>`).join("");
+  const submitRailHtml = `<div class="rail-section">
+    <h2>Before you submit</h2>
+    <ul class="checklist">
+      <li>A headline of 60 to 110 characters that says what happened.</li>
+      <li>A first paragraph that answers who, what, when and where.</li>
+      <li>One wide image, 1200x630 or larger, that you own.</li>
+      <li>A media contact who answers the same day.</li>
+      <li>No more than two outbound links in the body.</li>
+    </ul>
+  </div>
+  <div class="rail-section">
+    <h2>How the queue works</h2>
+    <ol class="queue">
+      <li>You submit. The release enters the editorial queue as pending.</li>
+      <li>An editor reads it, usually within one business day.</li>
+      <li>Approved releases publish to the wire, the RSS feed and the sitemap.</li>
+    </ol>
+  </div>
+  <div class="rail-section">
+    <h2>We do not publish</h2>
+    <ul class="plain-list">
+      <li>Duplicate or near duplicate releases.</li>
+      <li>Thin promotional copy with no news in it.</li>
+      <li>Adult, gambling or supplement claims.</li>
+      <li>Images you do not hold the rights to.</li>
+    </ul>
+  </div>
+  <div class="rail-section">
+    <h2>Help</h2>
+    <ul class="rail-links">
+      <li><a href="/how-to-write-a-press-release/">How to write a press release</a></li>
+      <li><a href="/guidelines/">Submission guidelines</a></li>
+      <li><a href="/editorial-policy/">Editorial policy</a></li>
+      <li><a href="/free-vs-paid-press-release-distribution/">Free vs paid distribution</a></li>
+    </ul>
+  </div>`;
   const submitCrumbs = [{ name: "Home", path: "/" }, { name: "Submit Free PR", path: "/submit/" }];
   writeOut(
     "submit/index.html",
@@ -784,18 +821,32 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       extraScripts: ["/assets/js/submit.js"],
       exitPromo,
       bodyHtml: `${renderBreadcrumbsHtml(submitCrumbs)}
+<header class="page-masthead">
+  <p class="kicker"><span class="kicker-label">Submissions</span></p>
+  <h1 class="page-title">Submit a press release</h1>
+  <p class="lead">Free distribution on an editor-reviewed wire. Write the release, attach a lead image, and an editor reads it before it publishes. No account, no fee, no software.</p>
+  <ul class="fact-strip">
+    <li><span>Cost</span><strong>Free</strong></li>
+    <li><span>Review</span><strong>One business day</strong></li>
+    <li><span>Length</span><strong>3 steps, about 10 minutes</strong></li>
+    <li><span>Limit</span><strong>One release per company, per 30 days</strong></li>
+  </ul>
+</header>
+
 <div class="two-col-layout">
   <div>
-    <div id="submit-wizard-wrap" class="card form-card">
-      <h1 class="page-title">Submit a Press Release</h1>
-      <p class="lead">Complete the 3 steps below. All submissions enter editorial review before publication.</p>
-      <div id="config-missing-notice" class="alert alert-warn" hidden>Supabase keys are not yet configured in <code>config.js</code>. Follow <code>SETUP.md</code> before accepting live submissions.</div>
+    <div id="submit-wizard-wrap">
+      <div id="config-missing-notice" class="notice" hidden>
+        <h2>Online submissions are paused</h2>
+        <p>The desk is finishing its submission setup. You can still write the release below and use <strong>Copy release text</strong> to take it away, then send it to the desk. Nothing you type leaves your browser until you submit.</p>
+        <p style="margin:0;"><a href="/contact/">Contact the desk</a> &middot; <a href="/guidelines/">Submission guidelines</a></p>
+      </div>
       <div id="submit-status" class="alert" hidden role="status" aria-live="polite"></div>
 
       <div class="wizard-progress" aria-label="Submission progress">
-        <div id="step-pill-1" class="wizard-step-pill is-active">1. Release Details</div>
-        <div id="step-pill-2" class="wizard-step-pill">2. Content</div>
-        <div id="step-pill-3" class="wizard-step-pill">3. Contact</div>
+        <div id="step-pill-1" class="wizard-step-pill is-active"><span class="step-num">1</span> Release details</div>
+        <div id="step-pill-2" class="wizard-step-pill"><span class="step-num">2</span> The release</div>
+        <div id="step-pill-3" class="wizard-step-pill"><span class="step-num">3</span> Contact</div>
       </div>
 
       <form id="press-submit-form" novalidate>
@@ -804,48 +855,58 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
           <input id="hp-fax" name="fax_number" type="text" tabindex="-1" autocomplete="off">
         </div>
 
-        <div id="wizard-step-1" class="wizard-panel form-grid">
+        <section id="wizard-step-1" class="wizard-panel form-grid" aria-labelledby="step1-head">
+          <div class="step-head">
+            <h2 id="step1-head">Release details</h2>
+            <p>The headline and summary are what readers see on the front page, in search and in the feed. Both have a fixed length so releases stay uniform across the wire.</p>
+          </div>
           <div class="field">
-            <label for="field-title">Headline * (60–110 characters)</label>
-            <input id="field-title" name="title" type="text" required minlength="60" maxlength="110" placeholder="Example: Acme Robotics Launches Warehouse Telemetry Sensor Suite Across US Depots">
+            <label for="field-title">Headline <span class="req">*</span></label>
+            <input id="field-title" name="title" type="text" required minlength="60" maxlength="110" placeholder="Max Estates opens Estate 360, a 11-acre senior living community in Sector 36A">
             <div class="field-meta-row">
-              <span>Required length: 60–110 characters, plain title case</span>
+              <span>60 to 110 characters. Say what happened and to whom.</span>
               <span id="counter-title" class="char-counter">0 / 60–110 chars</span>
             </div>
             <span id="err-title" class="field-error" hidden></span>
           </div>
           <div class="field">
-            <label for="field-summary">Summary / Deck * (150–300 characters)</label>
-            <textarea id="field-summary" name="summary" rows="3" required minlength="150" maxlength="300" placeholder="Summarize who is announcing what, key numbers or dates, and why it matters in 150 to 300 characters."></textarea>
+            <label for="field-summary">Summary <span class="req">*</span></label>
+            <textarea id="field-summary" name="summary" rows="3" required minlength="150" maxlength="300" placeholder="Who is announcing what, the number or date that makes it news, and why it matters. Two or three plain sentences."></textarea>
             <div class="field-meta-row">
-              <span>Required length: 150–300 characters</span>
+              <span>150 to 300 characters. This is the deck under the headline.</span>
               <span id="counter-summary" class="char-counter">0 / 150–300 chars</span>
             </div>
             <span id="err-summary" class="field-error" hidden></span>
           </div>
           <div class="form-grid form-grid-2">
             <div class="field">
-              <label for="field-category">Category *</label>
+              <label for="field-category">Category <span class="req">*</span></label>
               <select id="field-category" name="category" required>${submitCategories}</select>
               <span id="err-category" class="field-error" hidden></span>
             </div>
             <div class="field">
-              <label for="field-dateline">Dateline (City, State/Country)</label>
-              <input id="field-dateline" name="dateline" type="text" maxlength="80" placeholder="AUSTIN, TX">
+              <label for="field-dateline">Dateline</label>
+              <input id="field-dateline" name="dateline" type="text" maxlength="80" placeholder="GURUGRAM, HR">
+              <div class="field-meta-row"><span>City and state or country, shown before the first paragraph.</span></div>
             </div>
           </div>
           <div class="field">
-            <label for="field-tags">Topic Tags (comma-separated)</label>
-            <input id="field-tags" name="tags" type="text" placeholder="SaaS, AI, Product Launch">
+            <label for="field-tags">Topic tags</label>
+            <input id="field-tags" name="tags" type="text" placeholder="Real Estate, Gurugram, Senior Living">
+            <div class="field-meta-row"><span>Up to 8, comma separated. Tags build the topic hubs and the related release links.</span></div>
           </div>
           <div class="wizard-nav" style="justify-content:flex-end;">
-            <button id="next-step-1" type="button" class="btn btn-navy">Continue to Content &rarr;</button>
+            <button id="next-step-1" type="button" class="btn btn-accent">Continue to the release &rarr;</button>
           </div>
-        </div>
+        </section>
 
-        <div id="wizard-step-2" class="wizard-panel form-grid" hidden>
+        <section id="wizard-step-2" class="wizard-panel form-grid" aria-labelledby="step2-head" hidden>
+          <div class="step-head">
+            <h2 id="step2-head">The release</h2>
+            <p>Plain paragraphs, subheads where the release changes subject, and one quote if you have a named one. Editors cut anything that reads as an advertisement.</p>
+          </div>
           <div class="field">
-            <label for="rte-body">Release Body *</label>
+            <label for="rte-body">Release body <span class="req">*</span></label>
             <div id="rte-toolbar" class="rte-toolbar" role="toolbar" aria-label="Formatting tools">
               <button type="button" class="rte-btn" data-cmd="bold"><strong>B</strong></button>
               <button type="button" class="rte-btn" data-cmd="italic"><em>I</em></button>
@@ -857,81 +918,110 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
               <button type="button" class="rte-btn" data-cmd="createLink">Link</button>
             </div>
             <div id="rte-body" class="rte-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Press release body"></div>
+            <div class="field-meta-row"><span>At least 80 characters. Two outbound links in the body at most, both nofollow unless an editor grants otherwise.</span></div>
             <span id="err-body" class="field-error" hidden></span>
           </div>
           <div class="form-grid form-grid-2">
             <div class="field">
-              <label for="field-image">Lead Press Image (optional, max 2 MB)</label>
+              <label for="field-image">Lead image</label>
               <input id="field-image" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+              <div class="field-meta-row"><span>1200x630 or wider, under 2 MB. Releases with an image get picked up in more places.</span></div>
               <span id="err-image" class="field-error" hidden></span>
               <div id="image-preview-wrap"></div>
             </div>
             <div class="field">
-              <label for="field-logo">Issuer Logo (optional, max 2 MB)</label>
+              <label for="field-logo">Issuer logo</label>
               <input id="field-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+              <div class="field-meta-row"><span>Square, under 2 MB. Shown beside the company name on the release and the company page.</span></div>
               <span id="err-logo" class="field-error" hidden></span>
               <div id="logo-preview-wrap"></div>
             </div>
           </div>
           <div class="wizard-nav">
             <button id="prev-step-2" type="button" class="btn btn-outline">&larr; Back</button>
-            <button id="next-step-2" type="button" class="btn btn-navy">Continue to Contact &rarr;</button>
+            <button id="next-step-2" type="button" class="btn btn-accent">Continue to contact &rarr;</button>
           </div>
-        </div>
+        </section>
 
-        <div id="wizard-step-3" class="wizard-panel form-grid" hidden>
+        <section id="wizard-step-3" class="wizard-panel form-grid" aria-labelledby="step3-head" hidden>
+          <div class="step-head">
+            <h2 id="step3-head">Who is issuing this</h2>
+            <p>The company page, the About block and the media contact on the release all come from here. Use an address a journalist can reach the same day.</p>
+          </div>
           <div class="form-grid form-grid-2">
             <div class="field">
-              <label for="field-company">Company / Organization *</label>
-              <input id="field-company" name="company" type="text" required minlength="2" maxlength="120" placeholder="Acme Robotics Inc.">
+              <label for="field-company">Company or organisation <span class="req">*</span></label>
+              <input id="field-company" name="company" type="text" required minlength="2" maxlength="120" placeholder="Max Estates Limited">
               <span id="err-company" class="field-error" hidden></span>
             </div>
             <div class="field">
-              <label for="field-website">Company Website</label>
+              <label for="field-website">Company website</label>
               <input id="field-website" name="website" type="url" placeholder="https://example.org">
               <span id="err-website" class="field-error" hidden></span>
             </div>
           </div>
           <div class="field">
-            <label for="field-company-about">About the Issuer (boilerplate, optional)</label>
-            <textarea id="field-company-about" name="company_about" rows="2" maxlength="500" placeholder="Brief factual description of your organization displayed in the About section."></textarea>
+            <label for="field-company-about">About the issuer</label>
+            <textarea id="field-company-about" name="company_about" rows="2" maxlength="500" placeholder="Two factual sentences about the organisation. This becomes the boilerplate under the release."></textarea>
           </div>
           <div class="form-grid form-grid-2">
             <div class="field">
-              <label for="field-contact-name">Media Contact Name</label>
-              <input id="field-contact-name" name="contact_name" type="text" maxlength="100" placeholder="Jane Doe">
+              <label for="field-contact-name">Media contact name</label>
+              <input id="field-contact-name" name="contact_name" type="text" maxlength="100" placeholder="Jane Doe, Head of Communications">
             </div>
             <div class="field">
-              <label for="field-contact-email">Media Contact Email *</label>
+              <label for="field-contact-email">Media contact email <span class="req">*</span></label>
               <input id="field-contact-email" name="contact_email" type="email" required placeholder="press@company.com">
               <span id="err-email" class="field-error" hidden></span>
             </div>
           </div>
           <div id="turnstile-wrap" class="field" hidden>
-            <label>Spam Verification</label>
+            <label>Spam verification</label>
             <div id="cf-turnstile-widget"></div>
             <span id="err-turnstile" class="field-error" hidden></span>
           </div>
+          <p class="terms-note">By submitting you confirm the release is accurate, that you hold the rights to every image, and that you are authorised to send it for the organisation. Submissions are checked under our <a href="/editorial-policy/">Editorial Policy</a> and <a href="/guidelines/">Submission Guidelines</a>.</p>
           <div class="wizard-nav">
             <button id="prev-step-3" type="button" class="btn btn-outline">&larr; Back</button>
-            <button id="submit-release-btn" type="submit" class="btn btn-accent">Submit Press Release</button>
+            <div class="btn-row">
+              <button id="copy-release-btn" type="button" class="btn btn-outline" hidden>Copy release text</button>
+              <button id="submit-release-btn" type="submit" class="btn btn-accent">Submit press release</button>
+            </div>
           </div>
-        </div>
+        </section>
       </form>
     </div>
 
-    <div id="submit-success-screen" class="card form-card" hidden>
-      <div class="alert alert-ok" style="margin-bottom:1.25rem;">Submission Received</div>
-      <h2 style="font-size:1.6rem;">Submitted for review. We usually approve within 24 hours.</h2>
-      <p style="color:var(--ink-muted);">Your press release is now in our editorial queue with status <code>pending</code>. Once approved, it is published to the wire and added to our RSS feed and sitemap.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.25rem;">
-        <a class="btn btn-navy" href="/">Return to Homepage</a>
-        <button id="submit-another-btn" type="button" class="btn btn-outline">Submit Another Release</button>
+    <div id="submit-success-screen" class="success-panel" hidden>
+      <p class="kicker"><span class="kicker-label">Received</span></p>
+      <h2>Submitted for review</h2>
+      <p class="success-lede">The release is in the editorial queue with status <code>pending</code>. An editor usually reads it within one business day. Approved releases publish to the wire, the RSS feed and the sitemap.</p>
+      <div class="btn-row">
+        <a class="btn btn-navy" href="/">Return to the front page</a>
+        <button id="submit-another-btn" type="button" class="btn btn-outline">Submit another release</button>
       </div>
     </div>
   </div>
-  ${sidebar}
-</div>`
+  ${renderSidebar(categoryCounts, activePromos, { topHtml: submitRailHtml, showSubmitCard: false, showCategories: false })}
+</div>
+
+<section class="guide-strip" aria-label="Writing guidance">
+  <div>
+    <h3>Headline</h3>
+    <p>Lead with the news, not the company name. "Max Estates opens Estate 360 in Sector 36A" beats "Max Estates is pleased to announce".</p>
+    <a href="/how-to-write-a-press-release/">How to write a press release</a>
+  </div>
+  <div>
+    <h3>Body</h3>
+    <p>First paragraph answers who, what, when and where. Then the detail, one quote if you have a named one, and the boilerplate last.</p>
+    <a href="/guidelines/">Submission guidelines</a>
+  </div>
+  <div>
+    <h3>Images and links</h3>
+    <p>One wide lead image you own. Two outbound links in the body at most, both nofollow unless an editor grants otherwise.</p>
+    <a href="/editorial-policy/">Editorial policy</a>
+  </div>
+</section>`
     })
   );
 
