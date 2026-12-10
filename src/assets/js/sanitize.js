@@ -58,7 +58,7 @@
   function isSafeAssetOrHttpUrl(url) {
     if (!url || typeof url !== "string") return false;
     var trimmed = url.trim();
-    if (/^\/assets\/img\/[a-zA-Z0-9._-]+$/.test(trimmed)) return true;
+    if (/^\/assets\/img\/(?:[a-zA-Z0-9_-][a-zA-Z0-9._-]*\/)*[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(trimmed)) return true;
     return isSafeHttpUrl(trimmed);
   }
 

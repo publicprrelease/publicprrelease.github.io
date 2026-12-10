@@ -1,0 +1,195 @@
+# Pages CMS configuration for publicprrelease.github.io
+# Reference: https://pagescms.org/docs/reference.md
+#
+# Every save in the editor commits to this repository. The "Build and Deploy to
+# GitHub Pages" workflow then rebuilds the site from content/, so there is no
+# database, no object storage and nothing billable.
+#
+# Releases live one per file in content/releases/. Images live in the repository
+# under src/assets/img/releases/ and are served from /assets/img/releases/.
+
+media:
+  - name: releases
+    label: Release images
+    input: src/assets/img/releases
+    output: /assets/img/releases
+    categories: [image]
+    extensions: [jpg, jpeg, png, webp, avif]
+    rename: safe
+    maxsize: 2MB
+
+settings:
+  content:
+    merge: true
+
+content:
+  - name: releases
+    label: Releases
+    icon: News
+    type: collection
+    path: content/releases
+    filename: "{primary}.json"
+    view:
+      primary: title
+      fields: [slug, status, published_at, category]
+      sort: [published_at, title]
+      default:
+        sort: published_at
+        order: desc
+    fields:
+      - name: id
+        type: uuid
+        hidden: true
+      - name: title
+        type: string
+        required: true
+        description: "Headline of the release, as it should appear on the page and in search results."
+      - name: slug
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9-]+$"
+          message: "Lowercase letters, numbers and dashes only, for example max-estate-360"
+        description: "The URL is /releases/<slug>/. Changing it on a published release breaks existing links."
+      - name: summary
+        type: text
+        required: true
+        description: "One or two sentences. Used on cards, in search and as the page description."
+      - name: body
+        type: rich-text
+        required: true
+        options:
+          format: html
+          media: releases
+        description: "The release itself. Open the dateline in bold, use Heading 2 for sections, and put links on plain words rather than pasting long URLs."
+      - name: category
+        type: select
+        required: true
+        options:
+          values: [Technology, eCommerce, Real Estate, Business, Health, Finance]
+      - name: tags
+        type: string
+        list: true
+        description: "Topic tags. Each tag gets its own page at /tag/<tag>/."
+      - name: company
+        type: string
+        required: true
+        description: "Company or organization the release is about."
+      - name: company_slug
+        type: string
+        description: "Optional. Built from the company name when left empty."
+      - name: company_about
+        type: text
+        description: "Two or three sentences of company boilerplate for the company page."
+      - name: logo_url
+        type: image
+        options:
+          media: releases
+      - name: website
+        type: string
+        description: "Company website, including https://."
+      - name: dateline
+        type: string
+        description: "Where and when the release is filed, for example GURUGRAM, India."
+      - name: contact_name
+        type: string
+      - name: contact_email
+        type: string
+      - name: image_url
+        type: image
+        options:
+          media: releases
+        description: "Lead image. An upload is stored in the repository and served from /assets/img/releases/."
+      - name: image_alt
+        type: string
+        description: "What the image shows, for screen readers and image search."
+      - name: image_credit
+        type: string
+      - name: status
+        type: select
+        default: approved
+        options:
+          values: [approved, pending, rejected]
+        description: "Only approved releases are published. Use pending for a draft."
+      - name: is_featured
+        type: boolean
+        default: false
+        description: "Show in the featured block on the homepage."
+      - name: allow_dofollow
+        type: boolean
+        default: true
+        description: "Follow the release's outbound link. Turn off for sponsored placements."
+      - name: is_demo
+        type: boolean
+        hidden: true
+        default: false
+      - name: promo_id
+        type: string
+        hidden: true
+      - name: submitted_at
+        type: date
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ss"
+      - name: published_at
+        type: date
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ss"
+        description: "Publication time. The wire, sitemap and feed sort by this."
+      - name: updated_at
+        type: date
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ss"
+
+  - name: promotions
+    label: Promotions
+    icon: Megaphone01
+    type: collection
+    path: content/promotions
+    filename: "{primary}.json"
+    view:
+      primary: title
+      fields: [placement, is_active]
+    fields:
+      - name: id
+        type: uuid
+        hidden: true
+      - name: title
+        type: string
+        required: true
+      - name: text
+        type: text
+      - name: url
+        type: string
+      - name: button_label
+        type: string
+      - name: image_url
+        type: image
+        options:
+          media: releases
+      - name: placement
+        type: select
+        options:
+          values: [sidebar_card, in_article, footer_strip]
+        description: "Where the card appears."
+      - name: pinned_category
+        type: string
+        description: "Optional. Limits the card to one category."
+      - name: pinned_release_id
+        type: string
+        description: "Optional. Limits the card to one release id."
+      - name: start_date
+        type: date
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ss"
+      - name: end_date
+        type: date
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ss"
+      - name: is_active
+        type: boolean
+        default: true
