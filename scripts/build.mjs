@@ -692,9 +692,16 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
   const clusterPeers = brandPeers
     .filter((peer) => !linkedAlready.has(peer.slug))
     .sort((a, b) => String(b.published_at || b.submitted_at || "").localeCompare(String(a.published_at || a.submitted_at || "")));
+  const brandSiteHost = (() => {
+    try {
+      return hasWebsite ? new URL(r.website).hostname.replace(/^www\./, "") : "";
+    } catch {
+      return "";
+    }
+  })();
   const clusterHtml = clusterPeers.length
     ? `<section class="section-block" aria-label="All ${S.escapeHtml(brandName)} releases">
-  <div class="section-head"><h2>All ${S.escapeHtml(brandName)} releases</h2><a href="/company/${encodeURIComponent(compSlug)}/">Every release &rarr;</a></div>
+  <div class="section-head"><h2>All ${S.escapeHtml(brandName)} releases</h2>${hasWebsite ? `<a href="${S.escapeHtml(r.website)}" target="_blank" rel="${websiteRel}">${S.escapeHtml(brandSiteHost)} &rarr;</a>` : `<a href="/company/${encodeURIComponent(compSlug)}/">Every release &rarr;</a>`}</div>
   <ul class="cat-list">
     ${clusterPeers.map((peer) => `<li><a href="/releases/${encodeURIComponent(peer.slug)}/"><span>${S.escapeHtml(peer.title)}</span><span>${S.escapeHtml(S.formatDate(peer.published_at || peer.submitted_at || ""))}</span></a></li>`).join("\n    ")}
   </ul>
