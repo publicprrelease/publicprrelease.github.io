@@ -390,7 +390,8 @@ function renderLayout({
   const logoHtml =
     cfg.SITE_LOGO_URL && S.isSafeAssetOrHttpUrl(cfg.SITE_LOGO_URL)
       ? `<img src="${S.escapeHtml(cfg.SITE_LOGO_URL)}" alt="${S.escapeHtml(cfg.SITE_NAME)} logo" width="32" height="32" style="border-radius:6px;object-fit:contain;">`
-      : `<span class="brand-mark" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" role="presentation"><rect x="1" y="3" width="26" height="5"/><rect x="1" y="11" width="26" height="2"/><rect x="1" y="16" width="17" height="2"/><rect x="1" y="21" width="22" height="2"/></svg></span>`;
+      : `<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="presentation" focusable="false"><rect width="32" height="32" fill="currentColor"/><rect x="7" y="5" width="6.5" height="22" fill="#faf8f3"/><rect x="7" y="5" width="19" height="14" fill="#faf8f3"/><rect x="13.5" y="10" width="7.5" height="5.5" fill="#b83a10"/></svg></span>`;
+  const footerMarkHtml = `<span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="presentation" focusable="false"><rect width="32" height="32" fill="#faf8f3"/><rect x="7" y="5" width="6.5" height="22" fill="#14140f"/><rect x="7" y="5" width="19" height="14" fill="#14140f"/><rect x="13.5" y="10" width="7.5" height="5.5" fill="#b83a10"/></svg></span>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -410,6 +411,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="robots" content="${S.escapeHtml(robots)}">
   <link rel="canonical" href="${S.escapeHtml(canonicalUrl)}">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#14140f">
   <link rel="alternate" type="application/rss+xml" title="${S.escapeHtml(cfg.SITE_NAME)} RSS Feed" href="/rss.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -476,10 +481,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="container">
       <div class="footer-grid">
         <div>
-          <h3>${S.escapeHtml(cfg.SITE_NAME)}</h3>
-          <p style="margin:0 0 0.6rem;color:#c9d6e6;">An independent, free press release distribution newsroom publishing editor-reviewed company announcements.</p>
+          <a class="footer-brand" href="/">${footerMarkHtml}<span>${S.escapeHtml(cfg.SITE_NAME)}</span></a>
+          <p style="margin:0 0 0.6rem;color:#b8b1a4;">An independent, free press release distribution newsroom publishing editor-reviewed company announcements.</p>
           ${cfg.CONTACT_EMAIL || cfg.OFFICE_ADDRESS
-            ? `<p style="margin:0;font-size:0.82rem;color:#b4c2d4;">${[
+            ? `<p style="margin:0;font-size:0.82rem;color:#9a9384;">${[
                 cfg.CONTACT_EMAIL ? `Email: <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a>` : "",
                 cfg.OFFICE_ADDRESS ? `Address: ${S.escapeHtml(cfg.OFFICE_ADDRESS)}` : ""
               ].filter(Boolean).join("<br>")}</p>`
@@ -563,7 +568,7 @@ function renderReleaseCard(r, headingTag = "h3") {
 </article>`;
 }
 
-function renderSidebar(categoryCounts, activePromos, { release = null, category = "" } = {}) {
+function renderSidebar(categoryCounts, activePromos, { release = null, category = "", moreFrom = [], moreFromCompany = "" } = {}) {
   const sidebarPromo = pickPromo(activePromos, "sidebar_card", { release, category });
   const catItems = S.CATEGORIES.map((cat) => {
     const slug = S.slugify(cat);
@@ -575,6 +580,10 @@ function renderSidebar(categoryCounts, activePromos, { release = null, category 
     <h2>Categories</h2>
     <ul class="cat-list">${catItems}</ul>
   </div>
+  ${moreFrom.length ? `<div class="card sidebar-card">
+    <h2>More from ${S.escapeHtml(moreFromCompany)}</h2>
+    <ul class="cat-list">${moreFrom.map((o) => `<li><a href="/releases/${encodeURIComponent(o.slug)}/"><span>${S.escapeHtml(o.title)}</span></a></li>`).join("")}</ul>
+  </div>` : ""}
   <div data-promo-slot="sidebar_card">
     ${sidebarPromo ? renderPromoBlock(sidebarPromo, "sidebar_card") : ""}
   </div>
@@ -639,10 +648,12 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
     .slice(0, 3)
     .map((x) => x.other);
 
+  const moreFrom = allReleases.filter((other) => other.slug !== r.slug && other.company === r.company).slice(0, 4);
+
   const relatedHtml = related.length
     ? `<section class="section-block" style="margin-top:2rem;">
   <div class="section-head"><h2>Related Releases</h2><a href="/category/${encodeURIComponent(catSlug)}/">More in ${S.escapeHtml(r.category)} &rarr;</a></div>
-  <div class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr));">
+  <div class="cards-grid related-feed">
     ${related.map((item) => renderReleaseCard(item, "h3")).join("\n")}
   </div>
 </section>`
@@ -673,7 +684,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
       "@type": "Organization",
       name: cfg.SITE_NAME,
       url: cfg.SITE_URL,
-      logo: { "@type": "ImageObject", url: `${cfg.SITE_URL}/assets/img/favicon.svg` }
+      logo: { "@type": "ImageObject", url: `${cfg.SITE_URL}/assets/img/logo-512.png`, width: 512, height: 512 }
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl }
   };
@@ -683,24 +694,15 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
   <div>
     <article class="card article-card" data-release-context="1" data-release-id="${S.escapeHtml(r.id || "")}" data-release-category="${S.escapeHtml(r.category)}" data-attached-promo-id="${S.escapeHtml(r.promo_id || "")}">
       <header class="article-header">
-        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.6rem;">
-          <a class="badge badge-cat" href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(r.category)}</a>
-          ${r.is_featured ? '<span class="badge badge-featured">Featured</span>' : ""}
-          ${r.is_demo ? '<span class="badge badge-demo">Demo</span>' : ""}
-        </div>
-        <h1 class="page-title">${S.escapeHtml(r.title)}</h1>
+        <p class="kicker"><a href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(r.category)}</a>${r.is_featured ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Featured</span>' : ""}${r.is_demo ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Demo</span>' : ""}</p>
+        <h1 class="page-title article-title">${S.escapeHtml(r.title)}</h1>
         <p class="article-deck">${S.escapeHtml(r.summary)}</p>
-        <div class="article-dateline">
-          <time datetime="${S.escapeHtml(publishedIso)}">${S.escapeHtml(datelineText)}</time>
-        </div>
-        <div class="release-meta" style="align-items:center;">
+        <div class="article-byline">
           <span class="issuer-row">${renderIssuerBadge(r)}Issued by <a href="/company/${encodeURIComponent(compSlug)}/"><strong>${S.escapeHtml(r.company)}</strong></a></span>
-        </div>
-        <div class="trust-bar" aria-label="Editorial verification details">
-          <span>Reviewed by <strong>${S.escapeHtml(editorName)}</strong></span>
-          <span>Published: <time datetime="${S.escapeHtml(publishedIso)}">${S.escapeHtml(formattedPublished)}</time></span>
-          <span>Updated: <time datetime="${S.escapeHtml(modifiedIso)}">${S.escapeHtml(formattedUpdated)}</time></span>
-          <a href="/editorial-policy/">Editorial Policy</a>
+          <span class="byline-dot" aria-hidden="true">&middot;</span>
+          <time datetime="${S.escapeHtml(publishedIso)}">${S.escapeHtml(datelineText)}</time>
+          <span class="byline-dot" aria-hidden="true">&middot;</span>
+          <span>Reviewed by ${S.escapeHtml(editorName)}</span>
         </div>
       </header>
       ${heroImg}
@@ -709,6 +711,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
         ${sanitizedBody}
       </div>
       ${tagsHtml ? `<div class="tag-row" aria-label="Topics">${tagsHtml}</div>` : ""}
+      <p class="policy-note">Reviewed under our <a href="/editorial-policy/">Editorial Policy</a>${formattedUpdated !== formattedPublished ? `. Last updated <time datetime="${S.escapeHtml(modifiedIso)}">${S.escapeHtml(formattedUpdated)}</time>` : ""}. Statements remain the responsibility of the issuing organization.</p>
       <div class="share-bar" aria-label="Share this release">
         <span class="share-label">Share:</span>
         <button id="share-copy-btn" type="button" class="btn btn-outline btn-sm">Copy Link</button>
@@ -743,7 +746,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
     </div>
     ${relatedHtml}
   </div>
-  ${renderSidebar(categoryCounts, activePromos, { release: r })}
+  ${renderSidebar(categoryCounts, activePromos, { release: r, moreFrom, moreFromCompany: r.company })}
 </div>`;
 
   return renderLayout({
@@ -1482,49 +1485,54 @@ window.PPR_CONFIG = ${JSON.stringify(
   const featuredReleases = releases.filter((r) => r.is_featured);
   const featuredLead = featuredReleases.length ? featuredReleases : releases.slice(0, 1);
   const featuredSlugs = new Set(featuredLead.map((r) => r.slug));
-  const latestFeed = releases.filter((r) => !featuredSlugs.has(r.slug));
-  const allDisplayCards = latestFeed.length ? latestFeed : releases;
+  const leadSlug = featuredLead.length ? featuredLead[0].slug : null;
+  const latestFeed = leadSlug ? releases.filter((r) => r.slug !== leadSlug) : releases;
+  const allDisplayCards = latestFeed;
 
   const todayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date());
-  const heroHtml = `<section class="masthead-strip" aria-label="About this wire">
-  <div class="container masthead-inner">
-    <h1 class="masthead-title">${S.escapeHtml(cfg.SITE_NAME)}</h1>
-    <p class="masthead-sub">An independent wire for company announcements. An editor reads every release before it is published.</p>
-    <p class="masthead-meta"><time datetime="${new Date().toISOString().slice(0, 10)}">${S.escapeHtml(todayLabel)}</time> <span aria-hidden="true">&middot;</span> <a href="/submit/">Submit a release</a> <span aria-hidden="true">&middot;</span> <a href="/editorial-policy/">Editorial policy</a></p>
+  const heroHtml = `<section class="masthead" aria-label="About this wire">
+  <div class="container">
+    <div class="masthead-top">
+      <span>Independent press release wire</span>
+      <span><time datetime="${new Date().toISOString().slice(0, 10)}">${S.escapeHtml(todayLabel)}</time></span>
+      <span>${releases.length} releases &middot; editor reviewed</span>
+    </div>
+    <h1 class="masthead-name">${S.escapeHtml(cfg.SITE_NAME)}</h1>
+    <div class="masthead-foot">
+      <p class="masthead-sub">Company announcements, read by an editor before they publish. Free to submit, free to read.</p>
+      <form id="wire-search-form" class="search-bar" role="search" aria-label="Search press releases">
+        <div class="search-row">
+          <label class="sr-only" for="wire-search-input">Search press releases</label>
+          <input id="wire-search-input" type="search" placeholder="Search the wire">
+          <button type="submit" class="btn btn-navy">Search</button>
+        </div>
+        <div id="wire-search-meta" class="search-meta" aria-live="polite"></div>
+      </form>
+    </div>
   </div>
 </section>`;
 
-  const featuredHtml = featuredLead.length
-    ? `<section class="section-block" aria-label="Featured releases">
-  <div class="section-head"><h2>Top story</h2><a href="/newswire/">Full Newswire &rarr;</a></div>
-  <div class="featured-grid">
-    ${featuredLead
-      .map((f) => {
+  const leadRelease = featuredLead.length ? featuredLead[0] : null;
+  const leadHtml = leadRelease
+    ? (() => {
+        const f = leadRelease;
         const hasImg = f.image_url && S.isSafeAssetOrHttpUrl(f.image_url);
         const catSlug = S.slugify(f.category);
         const compSlug = f.company_slug || S.slugify(f.company);
         const dateIso = f.published_at || f.submitted_at || "";
-        return `<article class="card featured-card" style="${hasImg ? "" : "grid-template-columns:1fr;"}" data-release-slug="${S.escapeHtml(f.slug)}">
-      <div class="featured-body">
-        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.55rem;">
-          <span class="badge badge-featured">Featured</span>
-          <a class="badge badge-cat" href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(f.category)}</a>
-          ${f.is_demo ? '<span class="badge badge-demo">Demo</span>' : ""}
-        </div>
-        <h3 style="font-size:1.45rem;margin:0 0 0.55rem;"><a href="/releases/${encodeURIComponent(f.slug)}/">${S.escapeHtml(f.title)}</a></h3>
-        <p class="release-summary-clamp" style="-webkit-line-clamp:3;">${S.escapeHtml(f.summary)}</p>
-        <div class="release-meta" style="align-items:center;">
-          <span class="issuer-row">${renderIssuerBadge(f)}<a href="/company/${encodeURIComponent(compSlug)}/">${S.escapeHtml(f.company)}</a></span>
-          ${f.dateline ? `<span>${S.escapeHtml(f.dateline)}</span>` : ""}
-          <time datetime="${S.escapeHtml(dateIso)}">${S.escapeHtml(S.formatDate(dateIso))}</time>
-        </div>
-      </div>
-      ${hasImg ? `<a class="featured-media" href="/releases/${encodeURIComponent(f.slug)}/"><img src="${S.escapeHtml(f.image_url)}" alt="${S.escapeHtml(f.image_alt || f.title)}" width="800" height="420" fetchpriority="high"></a>` : ""}
-    </article>`;
-      })
-      .join("\n")}
+        const leadUrl = `/releases/${encodeURIComponent(f.slug)}/`;
+        return `<section class="lead-block" aria-label="Top story">
+  <p class="kicker"><span class="kicker-label">Top story</span><a href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(f.category)}</a>${f.is_demo ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Demo</span>' : ""}</p>
+  <div class="lead-grid">
+    <div class="lead-text">
+      <h2 class="lead-title"><a href="${leadUrl}">${S.escapeHtml(f.title)}</a></h2>
+      <p class="lead-dek">${S.escapeHtml(f.summary)}</p>
+      <p class="lead-byline">${renderIssuerBadge(f)}<a href="/company/${encodeURIComponent(compSlug)}/">${S.escapeHtml(f.company)}</a>${f.dateline ? `<span class="kicker-sep">&middot;</span><span>${S.escapeHtml(f.dateline)}</span>` : ""}<span class="kicker-sep">&middot;</span><time datetime="${S.escapeHtml(dateIso)}">${S.escapeHtml(S.formatDate(dateIso))}</time></p>
+    </div>
+    ${hasImg ? `<a class="lead-media" href="${leadUrl}"><img src="${S.escapeHtml(f.image_url)}" alt="${S.escapeHtml(f.image_alt || f.title)}" width="800" height="450" fetchpriority="high"></a>` : ""}
   </div>
-</section>`
+</section>`;
+      })()
     : "";
 
   const catTilesHtml = S.CATEGORIES.map((cat) => {
@@ -1539,7 +1547,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     name: cfg.SITE_NAME,
     url: cfg.SITE_URL,
     description: "Free, editor-reviewed press release distribution newsroom.",
-    logo: { "@type": "ImageObject", url: `${cfg.SITE_URL}/assets/img/favicon.svg` }
+    logo: { "@type": "ImageObject", url: `${cfg.SITE_URL}/assets/img/logo-512.png`, width: 512, height: 512 }
   };
   const webSiteJsonLd = {
     "@context": "https://schema.org",
@@ -1557,21 +1565,12 @@ window.PPR_CONFIG = ${JSON.stringify(
   ${homeBannerPromo ? renderPromoBlock(homeBannerPromo, "homepage_banner") : ""}
 </div>
 
-<form id="wire-search-form" class="search-bar" role="search" aria-label="Search press releases">
-  <div class="search-row">
-    <label class="sr-only" for="wire-search-input">Search press releases</label>
-    <input id="wire-search-input" type="search" placeholder="Search press releases by headline, company, topic, or city...">
-    <button type="submit" class="btn btn-navy">Search</button>
-  </div>
-  <div id="wire-search-meta" class="search-meta" aria-live="polite"></div>
-</form>
-
-${featuredHtml}
+${leadHtml}
 
 <section id="latest-releases" class="section-block" aria-label="Latest releases">
   <div class="section-head">
     <h2>Latest releases</h2>
-    <a href="/rss.xml">RSS feed</a>
+    <span class="section-meta"><a href="/newswire/">All ${releases.length} releases</a> &middot; <a href="/rss.xml">RSS</a></span>
   </div>
   <div id="wire-release-list" class="cards-grid">
     ${allDisplayCards.length ? allDisplayCards.map((r) => renderReleaseCard(r, "h3")).join("\n") : '<div class="card prose-card" style="grid-column:1/-1;"><p>No approved press releases yet. <a href="/submit/">Submit the first announcement.</a></p></div>'}
@@ -1623,7 +1622,7 @@ ${featuredHtml}
 <div class="two-col-layout">
   <div>
     <div class="section-head"><h1>Newswire</h1><span>${releases.length} release${releases.length === 1 ? "" : "s"}</span></div>
-    <div id="wire-release-list" class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">
+    <div id="wire-release-list" class="cards-grid">
       ${releases.length ? releases.map((r) => renderReleaseCard(r, "h2")).join("\n") : '<div class="card prose-card" style="grid-column:1/-1;"><p>No releases published yet. <a href="/submit/">Submit a release.</a></p></div>'}
     </div>
   </div>
@@ -1683,7 +1682,7 @@ ${featuredHtml}
 <div class="two-col-layout">
   <div>
     <div class="section-head"><h1>${S.escapeHtml(cat)} Press Releases</h1><span>${items.length} release${items.length === 1 ? "" : "s"}</span></div>
-    <div class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">
+    <div class="cards-grid">
       ${items.length ? items.map((r) => renderReleaseCard(r, "h2")).join("\n") : `<div class="card prose-card" style="grid-column:1/-1;"><p>No approved releases in ${S.escapeHtml(cat)} yet. <a href="/submit/">Submit an announcement.</a></p></div>`}
     </div>
   </div>
@@ -1753,7 +1752,7 @@ ${featuredHtml}
 <div class="two-col-layout">
   <div>
     <div class="section-head"><h1>Topic: ${S.escapeHtml(t.name)}</h1><span>${t.items.length} release${t.items.length === 1 ? "" : "s"}</span></div>
-    <div class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">${t.items.map((r) => renderReleaseCard(r, "h2")).join("\n")}</div>
+    <div class="cards-grid">${t.items.map((r) => renderReleaseCard(r, "h2")).join("\n")}</div>
   </div>
   ${renderSidebar(categoryCounts, activePromos)}
 </div>`
@@ -1817,7 +1816,7 @@ ${featuredHtml}
 <div class="two-col-layout">
   <div>
     <div class="section-head"><h1>${S.escapeHtml(c.name)}</h1><span>${c.items.length} release${c.items.length === 1 ? "" : "s"}</span></div>
-    <div class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">${c.items.map((r) => renderReleaseCard(r, "h2")).join("\n")}</div>
+    <div class="cards-grid">${c.items.map((r) => renderReleaseCard(r, "h2")).join("\n")}</div>
   </div>
   ${renderSidebar(categoryCounts, activePromos)}
 </div>`
@@ -1860,7 +1859,7 @@ ${featuredHtml}
 <div class="two-col-layout">
   <div>
     <div class="section-head"><h1>Press Release Archive</h1><span>${releases.length} total</span></div>
-    ${monthGroups.length ? monthGroups.map((g) => `<section style="margin-bottom:2rem;"><h2 style="margin-bottom:0.85rem;"><a href="/archive/${g.key}/">${S.escapeHtml(g.label)}</a> (${g.items.length})</h2><div class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">${g.items.map((r) => renderReleaseCard(r, "h3")).join("\n")}</div></section>`).join("") : '<div class="card prose-card"><p>No archived releases yet.</p></div>'}
+    ${monthGroups.length ? monthGroups.map((g) => `<section style="margin-bottom:2rem;"><h2 style="margin-bottom:0.85rem;"><a href="/archive/${g.key}/">${S.escapeHtml(g.label)}</a> (${g.items.length})</h2><div class="cards-grid">${g.items.map((r) => renderReleaseCard(r, "h3")).join("\n")}</div></section>`).join("") : '<div class="card prose-card"><p>No archived releases yet.</p></div>'}
   </div>
   ${renderSidebar(categoryCounts, activePromos)}
 </div>`
@@ -1883,7 +1882,7 @@ ${featuredHtml}
 <div class="two-col-layout">
   <div>
     <div class="section-head"><h1>Archive: ${S.escapeHtml(g.label)}</h1><span>${g.items.length} release${g.items.length === 1 ? "" : "s"}</span></div>
-    <div class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">${g.items.map((r) => renderReleaseCard(r, "h2")).join("\n")}</div>
+    <div class="cards-grid">${g.items.map((r) => renderReleaseCard(r, "h2")).join("\n")}</div>
   </div>
   ${renderSidebar(categoryCounts, activePromos)}
 </div>`
