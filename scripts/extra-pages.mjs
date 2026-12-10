@@ -13,7 +13,6 @@ const PAGE_LABELS = {
   "/privacy/": "Privacy policy",
   "/terms/": "Terms and conditions",
   "/archive/": "Release archive",
-  "/companies/": "Companies",
   "/tags/": "Tags",
   "/blog/": "Blog",
   "/author/editorial-desk/": "Editorial desk (author)",

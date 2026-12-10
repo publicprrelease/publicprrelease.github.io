@@ -494,7 +494,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <ul>
             <li><a href="/newswire/">Latest releases</a></li>
             <li><a href="/categories/">All sections</a></li>
-            <li><a href="/companies/">Company directory</a></li>
             <li><a href="/archive/">Release archive</a></li>
           </ul>
         </div>
@@ -1705,7 +1704,6 @@ window.PPR_CONFIG = ${JSON.stringify(
     { path: "/contact/", lastmod: buildDate },
     { path: "/privacy/", lastmod: buildDate },
     { path: "/terms/", lastmod: buildDate },
-    { path: "/companies/", lastmod: buildDate },
     { path: "/tags/", lastmod: buildDate },
     ...TRAFFIC_GUIDES.map((g) => ({ path: g.path, lastmod: g.updatedAt }))
   ];
@@ -2007,31 +2005,30 @@ ${leadHtml}
     if (!r.is_demo) entry.hasReal = true;
   }
   const companiesList = Array.from(companyMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-  const compDirCrumbs = [{ name: "Home", path: "/" }, { name: "Companies", path: "/companies/" }];
+  // The company directory page was removed. /companies/ still resolves, and sends
+  // readers and crawlers to the home page, because the URL may be in a sitemap that
+  // has already been submitted.
   writeOut(
     "companies/index.html",
-    renderLayout({
-      cfg,
-      title: "Issuing Companies",
-      description: "Directory of organizations distributing press releases on Public PR Release.",
-      canonicalPath: "/companies/",
-      jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, compDirCrumbs)],
-      exitPromo,
-      bodyHtml: `${renderBreadcrumbsHtml(compDirCrumbs)}
-<div class="two-col-layout">
-  <div>
-    <div class="section-head"><h1>Issuing Companies</h1><span>${companiesList.length} organizations</span></div>
-    <div class="directory-grid">
-      ${companiesList.length ? companiesList.map((c) => `<a class="card directory-item" href="/company/${encodeURIComponent(c.slug)}/"><strong>${S.escapeHtml(c.name)}</strong><span>${c.items.length} release${c.items.length === 1 ? "" : "s"}</span></a>`).join("") : '<div class="card prose-card"><p>No companies listed yet.</p></div>'}
-    </div>
-  </div>
-  ${renderSidebar(categoryCounts, activePromos)}
-</div>`
-    })
+    `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=/">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="${cfg.SITE_URL}/">
+<title>Page moved | ${S.escapeHtml(cfg.SITE_NAME)}</title>
+</head>
+<body>
+<p>This page has moved. <a href="/">Go to the latest releases</a>.</p>
+</body>
+</html>
+`
   );
 
   for (const c of companiesList) {
-    const crumbs = [{ name: "Home", path: "/" }, { name: "Companies", path: "/companies/" }, { name: c.name, path: `/company/${c.slug}/` }];
+    const crumbs = [{ name: "Home", path: "/" }, { name: c.name, path: `/company/${c.slug}/` }];
     writeOut(
       `company/${c.slug}/index.html`,
       renderLayout({
