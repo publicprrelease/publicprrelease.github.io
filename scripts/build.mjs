@@ -8,6 +8,7 @@ const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const SRC_DIR = path.join(ROOT_DIR, "src");
 const DIST_DIR = path.join(ROOT_DIR, "dist");
 const SEED_PATH = path.join(ROOT_DIR, "seed", "sample-releases.json");
+const CONTENT_DIR = path.join(ROOT_DIR, "content");
 const CONFIG_PATH = path.join(ROOT_DIR, "config.js");
 
 const S = (() => {
@@ -82,6 +83,68 @@ function loadClientConfig() {
   fallback.OFFICE_ADDRESS = cleanPublicText(fallback.OFFICE_ADDRESS);
   fallback.EDITOR_NAME = cleanPublicText(fallback.EDITOR_NAME) || "Editorial Desk";
   return fallback;
+}
+
+// Releases and promotions edited through the git-based CMS (Pages CMS) are one
+// JSON file per entry under content/. Everything the site publishes can be
+// edited there, so no database or object storage is needed.
+function readContentEntry(filePath) {
+  const label = path.relative(ROOT_DIR, filePath);
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  } catch (err) {
+    throw new Error(`${label} is not valid JSON: ${err.message}`);
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`${label} must contain a single JSON object.`);
+  }
+  // Keep the source path for validation messages, then drop it before publishing.
+  parsed.__file = label;
+  return parsed;
+}
+
+function loadContentCollection(dirName) {
+  const dir = path.join(CONTENT_DIR, dirName);
+  if (!fs.existsSync(dir)) return null;
+  const files = fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith(".json"))
+    .sort();
+  if (!files.length) return null;
+  return files.map((name) => readContentEntry(path.join(dir, name)));
+}
+
+function loadRepoContent() {
+  const releases = loadContentCollection("releases");
+  if (!releases) return null;
+  return { releases, promotions: loadContentCollection("promotions") || [] };
+}
+
+// A date field in the CMS saves "2026-12-02T09:30:00" with no zone. Read that as
+// UTC so the published time does not shift with the build machine's timezone.
+function normalizeTimestamp(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text)) return `${text}:00Z`;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(text)) return `${text}Z`;
+  return text;
+}
+
+function validateReleases(releases) {
+  const seen = new Set();
+  releases.forEach((release, index) => {
+    const label = release.__file || `release #${index + 1}`;
+    if (!String(release.title || "").trim()) throw new Error(`${label}: title is empty.`);
+    if (!/^[a-z0-9-]+$/.test(String(release.slug || ""))) {
+      throw new Error(`${label}: slug must use lowercase letters, numbers and dashes.`);
+    }
+    if (!String(release.summary || "").trim()) throw new Error(`${label}: summary is empty.`);
+    if (!String(release.body || "").trim()) throw new Error(`${label}: body is empty.`);
+    if (!String(release.category || "").trim()) throw new Error(`${label}: category is empty.`);
+    if (seen.has(release.slug)) throw new Error(`${label}: duplicate slug "${release.slug}".`);
+    seen.add(release.slug);
+  });
 }
 
 async function fetchSupabaseData(cfg) {
@@ -869,20 +932,39 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
     })
   );
 
+  // When the site has no database behind it, the editor desk points at the free
+  // git-based CMS instead of a login form that cannot work.
+  function renderCmsAdminPanel(cfg) {
+    return `<div class="card form-card">
+  <h1 class="page-title">Content Desk</h1>
+  <p class="lead">This site is edited through a free, git-based CMS. You sign in with GitHub, open a release, change it and save. The save is committed to the repository and the site rebuilds by itself in about a minute.</p>
+  <p style="margin-top:1.25rem;"><a class="btn btn-navy" href="https://app.pagescms.org/" target="_blank" rel="noopener">Open the content editor</a></p>
+
+  <h2 style="font-size:1.25rem;margin-top:1.75rem;">First time only</h2>
+  <ol style="padding-left:1.25rem;line-height:1.8;">
+    <li>Open the content editor and sign in with the GitHub account that owns the repository.</li>
+    <li>Install the Pages CMS app on the <code>publicprrelease</code> account when GitHub asks. It is given access only to the repository you pick.</li>
+    <li>Choose <code>publicprrelease/publicprrelease.github.io</code>, then open <strong>Releases</strong>.</li>
+  </ol>
+
+  <h2 style="font-size:1.25rem;margin-top:1.75rem;">What you can edit</h2>
+  <ul style="padding-left:1.25rem;line-height:1.8;">
+    <li><strong>Releases:</strong> title, summary, body, category, tags, company details, lead image, featured flag and whether a release is published.</li>
+    <li><strong>Promotions:</strong> the sponsored cards in the sidebar, inside articles and in the footer.</li>
+  </ul>
+  <p>Images are uploaded into the repository itself, so there is no bucket, no database and nothing to pay for.</p>
+
+  <h2 style="font-size:1.25rem;margin-top:1.75rem;">If the editor is unavailable</h2>
+  <p>Each release is one file in <code>content/releases/</code> in the repository. Editing that file on GitHub does the same thing: commit the change and the site rebuilds. A release needs a title, a slug, a summary, a body and a category, and the build stops with the file name if one is missing.</p>
+</div>`;
+  }
+
   // Admin page
   const adminCats = S.CATEGORIES.map((c) => `<option value="${S.escapeHtml(c)}">${S.escapeHtml(c)}</option>`).join("");
   const adminCrumbs = [{ name: "Home", path: "/" }, { name: "Editor Desk", path: "/admin/" }];
-  writeOut(
-    "admin/index.html",
-    renderLayout({
-      cfg,
-      title: "Editor Desk",
-      description: "Private editorial review queue and sponsored promotion manager.",
-      canonicalPath: "/admin/",
-      robots: "noindex, nofollow",
-      jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, adminCrumbs)],
-      extraScripts: ["/assets/js/admin.js"],
-      bodyHtml: `<div class="card form-card">
+  const supabaseConfigured = Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
+  const adminBodyHtml = supabaseConfigured
+    ? `<div class="card form-card">
   <h1 class="page-title">Editor Desk</h1>
   <div id="admin-alert" class="alert" hidden role="alert"></div>
 
@@ -1034,6 +1116,21 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
     <div id="release-preview-content"></div>
   </div>
 </div>`
+    : renderCmsAdminPanel(cfg);
+
+  writeOut(
+    "admin/index.html",
+    renderLayout({
+      cfg,
+      title: supabaseConfigured ? "Editor Desk" : "Content Desk",
+      description: supabaseConfigured
+        ? "Private editorial review queue and sponsored promotion manager."
+        : "Sign in with GitHub to write and edit press releases. Every save commits to the repository and rebuilds the site.",
+      canonicalPath: "/admin/",
+      robots: "noindex, nofollow",
+      jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, adminCrumbs)],
+      extraScripts: supabaseConfigured ? ["/assets/js/admin.js"] : [],
+      bodyHtml: adminBodyHtml
     })
   );
 
@@ -1279,13 +1376,23 @@ function assertNoPlaceholders() {
 async function build() {
   const cfg = loadClientConfig();
   let source = null;
+  let sourceName = "seed/sample-releases.json";
 
   if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
     try {
       source = await fetchSupabaseData(cfg);
+      sourceName = "Supabase";
       console.log(`Loaded ${source.releases.length} approved releases and ${source.promotions.length} active promotions from Supabase.`);
     } catch (err) {
-      console.warn("Supabase fetch failed during build, falling back to local seed:", err.message);
+      console.warn("Supabase fetch failed during build, falling back to local content:", err.message);
+    }
+  }
+
+  if (!source) {
+    source = loadRepoContent();
+    if (source) {
+      sourceName = "content/";
+      console.log(`Loaded ${source.releases.length} releases and ${source.promotions.length} promotions from content/.`);
     }
   }
 
@@ -1295,7 +1402,19 @@ async function build() {
   }
 
   const nowMs = Date.now();
-  const releases = (source.releases || [])
+  const allReleases = (source.releases || []).map((r) => ({
+    ...r,
+    submitted_at: normalizeTimestamp(r.submitted_at),
+    published_at: normalizeTimestamp(r.published_at),
+    updated_at: normalizeTimestamp(r.updated_at)
+  }));
+  // Content edited in the CMS is checked before publishing, so a half-filled
+  // release fails the build with the file name instead of shipping broken HTML.
+  if (sourceName === "content/") {
+    validateReleases(allReleases);
+    for (const release of allReleases) delete release.__file;
+  }
+  const releases = allReleases
     .filter((r) => !r.status || r.status === "approved")
     .sort((a, b) => new Date(b.published_at || b.submitted_at || 0) - new Date(a.published_at || a.submitted_at || 0));
 
