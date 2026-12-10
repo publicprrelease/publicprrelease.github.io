@@ -114,6 +114,9 @@ export function buildExtraPages(ctx) {
   <ul>
     <li>Every release is a statement from the organization named on the page. It is not the site's own reporting.</li>
     <li>Release pages show the dateline, issuer, publication date and the editor who reviewed them.</li>
+    <li>Every release names the organization that issued it and links that organization's website. Where the issuer supplied a media contact, the page shows the name and the number or address; where none was supplied, the page says so rather than inventing one.</li>
+    <li>Where an external source or original announcement exists, the release links it under Attribution.</li>
+    <li>Figures, quotes and images are the responsibility of the issuing organization. Editorial review checks publication standards, not the truth of every claim.</li>
     <li>Paid placements are labelled "Sponsored" and carry rel="sponsored".</li>
   </ul>
   <h2>Current sections</h2>

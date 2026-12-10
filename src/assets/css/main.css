@@ -1086,3 +1086,15 @@ a:hover { color: var(--accent); }
   .footer-brand span { font-size: 1.25rem; }
   .footer-standing { gap: 0.5rem 1rem; }
 }
+
+/* ===== Release attribution block ===== */
+.attrib-list { display: grid; gap: 0; margin: 0 0 0.8rem; }
+.attrib-list > div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+.attrib-list > div:first-child { padding-top: 0; }
+.attrib-list > div:last-child { border-bottom: 0; padding-bottom: 0.2rem; }
+.attrib-list dt { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-muted); padding-top: 0.22rem; }
+.attrib-list dd { margin: 0; font-size: 0.94rem; line-height: 1.55; }
+@media (max-width: 640px) {
+  .attrib-list > div { grid-template-columns: 1fr; gap: 0.15rem; padding: 0.55rem 0; }
+  .attrib-list dt { padding-top: 0; }
+}
