@@ -442,7 +442,7 @@
         (r.contact_name ? "<div><strong>Contact:</strong> " + S.escapeHtml(r.contact_name) + "</div>" : "") +
         '<div><strong>Email:</strong> <a href="mailto:' + S.escapeHtml(r.contact_email) + '">' + S.escapeHtml(r.contact_email) + "</a></div>" +
         "</div>" +
-        '<p class="policy-note">' + (r.allow_dofollow ? "One editorial-approved dofollow link active." : 'Release outbound links carry rel="nofollow".') + "</p></section></article>";
+        "</section></article>";
 
       hydratePromotions();
     } catch (err) {
