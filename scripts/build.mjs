@@ -392,9 +392,9 @@ function renderLayout({
 
   const logoHtml =
     cfg.SITE_LOGO_URL && S.isSafeAssetOrHttpUrl(cfg.SITE_LOGO_URL)
-      ? `<img src="${S.escapeHtml(cfg.SITE_LOGO_URL)}" alt="${S.escapeHtml(cfg.SITE_NAME)} logo" width="32" height="32" style="border-radius:6px;object-fit:contain;">`
-      : `<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="presentation" focusable="false"><rect width="32" height="32" fill="#14140f"/><rect x="3.5" y="13.5" width="7.5" height="5" fill="#faf8f3"/><circle cx="16" cy="16" r="6" fill="#b83a10"/><rect x="21" y="13.5" width="7.5" height="5" fill="#faf8f3"/></svg></span>`;
-  const footerMarkHtml = `<span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="presentation" focusable="false"><rect width="32" height="32" fill="#14140f"/><rect x="3.5" y="13.5" width="7.5" height="5" fill="#faf8f3"/><circle cx="16" cy="16" r="6" fill="#b83a10"/><rect x="21" y="13.5" width="7.5" height="5" fill="#faf8f3"/></svg></span>`;
+      ? `<img class="brand-logo" src="${S.escapeHtml(cfg.SITE_LOGO_URL)}" alt="${S.escapeHtml(cfg.SITE_NAME)}" width="202" height="34" decoding="async">`
+      : `<img class="brand-logo" src="/assets/img/logo-header.svg" alt="${S.escapeHtml(cfg.SITE_NAME)}" width="202" height="34" decoding="async">`;
+  const footerMarkHtml = `<img class="footer-logo" src="/assets/img/logo-lockup-reverse.svg" alt="${S.escapeHtml(cfg.SITE_NAME)}, press release distribution platform" width="248" height="42" loading="lazy" decoding="async">`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -416,8 +416,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
-  <meta name="theme-color" content="#14140f">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#041428">
   <link rel="alternate" type="application/rss+xml" title="${S.escapeHtml(cfg.SITE_NAME)} RSS Feed" href="/rss.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -446,9 +448,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/">
+      <a class="brand" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">
         ${logoHtml}
-        <span class="brand-title">${S.escapeHtml(cfg.SITE_NAME)}</span>
       </a>
       <nav class="desktop-nav" aria-label="Primary navigation">
         ${desktopNavHtml}
@@ -483,7 +484,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <footer class="site-footer">
     <div class="container">
       <div class="footer-masthead">
-        <a class="footer-brand" href="/">${footerMarkHtml}<span>${S.escapeHtml(cfg.SITE_NAME)}</span></a>
+        <a class="footer-brand" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">${footerMarkHtml}</a>
         <p class="footer-tagline">An independent press release wire. Organizations file their own announcements; an editor reads each one before it publishes. Free to file, free to read.</p>
         <p class="footer-standing"><span>Filed from anywhere</span><span>No account required</span><span>Reviewed before publication</span></p>
       </div>
@@ -695,7 +696,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
     dateModified: modifiedIso,
     articleSection: r.category,
     keywords: Array.isArray(r.tags) ? r.tags.join(", ") : "",
-    image: r.image_url ? [toAbsoluteUrl(cfg.SITE_URL, r.image_url)] : [`${cfg.SITE_URL}/assets/img/favicon.svg`],
+    image: r.image_url ? [toAbsoluteUrl(cfg.SITE_URL, r.image_url)] : [`${cfg.SITE_URL}/assets/img/logo-512.png`],
     author: {
       "@type": "Organization",
       name: r.company,
@@ -2095,6 +2096,29 @@ ${leadHtml}
   writeOut(
     "sitemap.xml",
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`
+  );
+
+  writeOut(
+    "site.webmanifest",
+    JSON.stringify(
+      {
+        name: cfg.SITE_NAME,
+        short_name: "Public PR Release",
+        description: "An independent press release wire. Organizations file their own announcements; an editor reads each one before it publishes.",
+        start_url: "/",
+        scope: "/",
+        display: "standalone",
+        background_color: "#faf8f3",
+        theme_color: "#041428",
+        icons: [
+          { src: "/assets/img/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/assets/img/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/assets/img/favicon.svg", sizes: "any", type: "image/svg+xml" }
+        ]
+      },
+      null,
+      2
+    ) + "\n"
   );
 
   writeOut(
