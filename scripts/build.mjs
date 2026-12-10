@@ -616,6 +616,14 @@ function renderSidebar(categoryCounts, activePromos, { release = null, category 
 </aside>`;
 }
 
+// A brand family keeps its project releases together even when the issuer name
+// differs (BluBay releases are filed by BluBay by ORA Land but belong to ORA).
+const BRAND_ALIASES = { "blubay-by-ora-land": "ora-group" };
+function brandSlugOf(release) {
+  const slug = release.company_slug || S.slugify(release.company);
+  return BRAND_ALIASES[slug] || slug;
+}
+
 function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
   const catSlug = S.slugify(r.category);
   const compSlug = r.company_slug || S.slugify(r.company);
@@ -670,6 +678,28 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
     .map((x) => x.other);
 
   const moreFrom = allReleases.filter((other) => other.slug !== r.slug && other.company === r.company).slice(0, 4);
+
+  // Every release in the same brand family links to the rest of that family, so a
+  // reader on any Max Estates or ORA Group release can reach the whole project set.
+  const brandSlug = brandSlugOf(r);
+  const brandPeers = allReleases.filter((other) => other.slug !== r.slug && brandSlugOf(other) === brandSlug);
+  const brandName = (() => {
+    const counts = new Map();
+    for (const peer of [...brandPeers, r]) counts.set(peer.company, (counts.get(peer.company) || 0) + 1);
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0][0];
+  })();
+  const linkedAlready = new Set([...related.map((x) => x.slug), ...moreFrom.map((x) => x.slug)]);
+  const clusterPeers = brandPeers
+    .filter((peer) => !linkedAlready.has(peer.slug))
+    .sort((a, b) => String(b.published_at || b.submitted_at || "").localeCompare(String(a.published_at || a.submitted_at || "")));
+  const clusterHtml = clusterPeers.length
+    ? `<section class="section-block" aria-label="All ${S.escapeHtml(brandName)} releases">
+  <div class="section-head"><h2>All ${S.escapeHtml(brandName)} releases</h2><a href="/company/${encodeURIComponent(compSlug)}/">Every release &rarr;</a></div>
+  <ul class="cat-list">
+    ${clusterPeers.map((peer) => `<li><a href="/releases/${encodeURIComponent(peer.slug)}/"><span>${S.escapeHtml(peer.title)}</span><span>${S.escapeHtml(S.formatDate(peer.published_at || peer.submitted_at || ""))}</span></a></li>`).join("\n    ")}
+  </ul>
+</section>`
+    : "";
 
   const relatedHtml = related.length
     ? `<section class="section-block" style="margin-top:2rem;">
@@ -824,6 +854,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
       ${footerPromo ? renderPromoBlock(footerPromo, "footer_strip") : ""}
     </div>
     ${relatedHtml}
+    ${clusterHtml}
   </div>
   ${renderSidebar(categoryCounts, activePromos, { release: r, moreFrom, moreFromCompany: r.company })}
 </div>`;
