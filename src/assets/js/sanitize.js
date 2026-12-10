@@ -8,12 +8,21 @@
   "use strict";
 
   var CATEGORIES = [
-    "Technology",
-    "eCommerce",
-    "Real Estate",
     "Business",
+    "Finance",
+    "Technology",
     "Health",
-    "Finance"
+    "Energy",
+    "Real Estate",
+    "Retail & E-commerce",
+    "Policy & Regulation",
+    "Manufacturing",
+    "Media & Entertainment",
+    "Science",
+    "Travel & Hospitality",
+    "Education",
+    "Sports",
+    "Nonprofit & ESG"
   ];
 
   var SPAM_TERMS = [
