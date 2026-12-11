@@ -6,9 +6,9 @@
   "author": "newsprly-desk",
   "published_at": "2026-12-11T11:40:00+05:30",
   "updated_at": "2026-12-11T11:40:00+05:30",
-  "image_url": "/assets/img/covers/project-launches.svg",
-  "image_alt": "MahaRERA clears 435 projects in a single approval round",
-  "image_credit": "",
+  "image_url": "/assets/img/news/gurgaon-financial-district.webp",
+  "image_alt": "High-rise towers under construction, with tower cranes above them",
+  "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
   "body": "<p>MahaRERA approved 435 housing projects on 23 October 2026, according to a PropertyWala report published on 17 November that cites Mumbai Live and Times of India coverage of the round. The approvals cover an estimated investment of Rs 23,719 crore and 32,981 flats.</p>\n<h2>Where the approvals landed</h2>\n<p>The Mumbai Metropolitan Region accounted for 201 of the 435 projects. Thane had 70, Mumbai city and its suburbs 63, Raigad 36, Palghar 25, Ratnagiri 5 and Sindhudurg 2. Pune recorded 140 projects, the highest for any single district.</p>\n<p>The round came around Dussehra, as developers moved projects into the market ahead of Diwali, the report says.</p>\n<h2>What an approval does and does not mean</h2>\n<p>Registration makes a project legal to sell and puts its plans, promoter details and declared timelines on the authority's record. It does not certify construction quality, and it does not guarantee the delivery date the promoter has filed.</p>\n<p>Buyers comparing projects from a round like this one should check the registered carpet area, the number of units, the promoter's other registered projects and their delivery record, all of which sit in the MahaRERA record for each project.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://propertywala.com/news/regulatory/maharera-registers-63-projects-in-mumbai-city-and-suburbs-in-a-single-23-october-approval-round\" target=\"_blank\" rel=\"noopener\">PropertyWala</a>, 17 November 2026.</p>",
   "sources": [
     {
@@ -28,5 +28,6 @@
   "is_sample": false,
   "seo_title": "",
   "seo_description": "",
-  "status": "published"
+  "status": "published",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Highrises_under_construction_near_Financial_district.jpg"
 }

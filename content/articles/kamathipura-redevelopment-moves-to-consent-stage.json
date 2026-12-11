@@ -6,9 +6,9 @@
   "author": "newsprly-desk",
   "published_at": "2026-12-11T15:00:00+05:30",
   "updated_at": "2026-12-11T15:00:00+05:30",
-  "image_url": "/assets/img/covers/mumbai.svg",
-  "image_alt": "Kamathipura redevelopment moves to consent stage with February 2027 construction target",
-  "image_credit": "",
+  "image_url": "/assets/img/news/mumbai-skyline-sail.webp",
+  "image_alt": "The Mumbai skyline seen across the water, with yachts moored in front",
+  "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
   "body": "<p>The Kamathipura Cluster Redevelopment Project in South Mumbai has opened a project office, a consent registration centre and a sample flat, with MHADA targeting a construction start in February 2027, according to The ESG India, reporting on 27 November.</p>\n<p>The facilities were inaugurated by MPs Milind Deora and Arvind Sawant and MLA Amin Patel, with MHADA's vice president and chief executive officer Sanjeev Jaiswal present. The project office is at Lane No. 1 in Kamathipura.</p>\n<h2>The scheme</h2>\n<p>The cluster covers more than 1,200 buildings. The consent registration centre is where residents, tenants and landowners submit consent and get guidance on rehabilitation, and the sample flat shows the proposed 500 square foot rehabilitation home.</p>\n<p>MHADA is leading the project under the Development Control and Promotion Regulations 2034, and a 7 December consent deadline has been set.</p>\n<h2>What residents should watch</h2>\n<p>Cluster redevelopment turns on consent and on the rehabilitation agreement, not on the model flat. Before signing, a resident should have the permanent alternative accommodation terms, the corpus, the rent during construction and the date from which it is paid in writing, along with the carpet area of the replacement home.</p>\n<p>The construction start is a target at this stage. The dates that bind the developer are the ones in the agreement each resident signs.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://theesgindia.com/kamathipura-redevelopment-project-mhada/\" target=\"_blank\" rel=\"noopener\">The ESG India</a>, 27 November 2026.</p>",
   "sources": [
     {
@@ -28,5 +28,6 @@
   "is_sample": false,
   "seo_title": "",
   "seo_description": "",
-  "status": "published"
+  "status": "published",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_and_Sail_boats.jpg"
 }

@@ -29,7 +29,9 @@ export function loadPortalContent(contentDir) {
     : { sections: [], cities: [] };
   const authors = readJsonFiles(path.join(contentDir, "authors")).sort((a, b) => a.name.localeCompare(b.name));
   const articles = readJsonFiles(path.join(contentDir, "articles"));
-  return { categories, authors, articles };
+  const creditsPath = path.join(contentDir, "image-credits.json");
+  const credits = fs.existsSync(creditsPath) ? JSON.parse(fs.readFileSync(creditsPath, "utf8")) : {};
+  return { categories, authors, articles, credits };
 }
 
 export function articleUrl(a) {
@@ -58,6 +60,13 @@ export function createPortal(ctx) {
   const sectionBySlug = new Map(sections.map((s) => [s.slug, s]));
   const cityBySlug = new Map(cities.map((c) => [c.slug, c]));
   const authorBySlug = new Map(authors.map((a) => [a.slug, a]));
+
+  function creditHtml(text, url) {
+    if (!text) return "";
+    return url
+      ? `<a href="${S.escapeHtml(url)}" target="_blank" rel="noopener">${S.escapeHtml(text)}</a>`
+      : S.escapeHtml(text);
+  }
 
   function categoryLabel(slug) {
     return (sectionBySlug.get(slug) || cityBySlug.get(slug) || { name: slug }).name;
@@ -366,7 +375,7 @@ ${heroBlock(articles, releases)}
           <span>${readingTime(a.body, S)} min read</span>
         </div>
       </header>
-      ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high">${a.image_credit ? `<figcaption class="image-credit">${S.escapeHtml(a.image_credit)}</figcaption>` : ""}</figure>` : ""}
+      ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high">${a.image_credit ? `<figcaption class="image-credit">${creditHtml(a.image_credit, a.image_credit_url)}</figcaption>` : ""}</figure>` : ""}
       <div data-promo-slot="in_article" hidden></div>
       <div id="release-article-body" class="article-body">${S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false })}</div>
       ${(a.tags || []).length ? `<div class="tag-row" aria-label="Topics">${a.tags.map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`).join("")}</div>` : ""}
@@ -497,9 +506,13 @@ ${heroBlock(articles, releases)}
       ${rels.length ? `<section class="section-block"><div class="section-head"><h2>Press releases</h2><a href="/press-releases/">All releases &rarr;</a></div><div class="news-list">${rels.slice(0, 5).map((r) => releaseRow(r)).join("\n")}</div></section>` : ""}`;
     }
 
+    const hero = cat.image && S.isSafeAssetOrHttpUrl(cat.image)
+      ? `<figure class="section-hero"><img src="${S.escapeHtml(cat.image)}" alt="${S.escapeHtml(cat.image_alt || cat.name)}" width="1600" height="900" fetchpriority="high">${cat.image_credit ? `<figcaption class="image-credit">${creditHtml(cat.image_credit, cat.image_credit_url)}</figcaption>` : ""}</figure>`
+      : "";
     const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
 <div class="two-col-layout">
   <div>
+    ${hero}
     <div class="section-head"><h1>${S.escapeHtml(cat.name)}</h1><span>${isReleases ? `${ctx.releases.length} releases` : `${items.length} article${items.length === 1 ? "" : "s"}`}</span></div>
     <p class="lead">${S.escapeHtml(cat.description || "")}</p>
     ${main}
@@ -588,8 +601,42 @@ ${heroBlock(articles, releases)}
     });
   }
 
+  function renderPhotoCreditsPage() {
+    const credits = Object.entries(content.credits || {});
+    const crumbs = [{ name: "Home", path: "/" }, { name: "Photo credits", path: "/photo-credits/" }];
+    const rows = credits
+      .map(
+        ([slug, c]) => `<tr>
+      <td><a href="${S.escapeHtml(c.source)}" target="_blank" rel="noopener">${S.escapeHtml((c.title || slug).replace(/^File:/, ""))}</a></td>
+      <td>${S.escapeHtml(c.author || "")}</td>
+      <td>${c.license_url ? `<a href="${S.escapeHtml(c.license_url)}" target="_blank" rel="noopener">${S.escapeHtml(c.license || "")}</a>` : S.escapeHtml(c.license || "")}</td>
+      <td><a href="${S.escapeHtml(c.file)}">${S.escapeHtml(c.file.split("/").pop())}</a></td>
+    </tr>`
+      )
+      .join("\n");
+    const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
+<article class="card prose-card">
+  <h1 class="page-title">Photo credits</h1>
+  <p class="lead">Every photograph used on ${S.escapeHtml(cfg.SITE_NAME)} is listed here with its author and licence, as those licences require. The same credit appears under the picture itself. Files are cropped to 16:9 and converted to WebP; no other edit is made.</p>
+  <table class="credit-table">
+    <thead><tr><th>Photograph</th><th>Author</th><th>Licence</th><th>File</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <p style="font-size:0.9rem;color:var(--ink-muted);">Photographs are hosted from Wikimedia Commons and reused under the licence shown. If you hold rights to a picture used here and want it credited differently, contact the desk and we will correct or remove it.</p>
+</article>`;
+    return ctx.renderLayout({
+      cfg,
+      title: "Photo credits",
+      description: `Photograph authors and licences for every image used on ${cfg.SITE_NAME}.`,
+      canonicalPath: "/photo-credits/",
+      jsonLdBlocks: [ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      bodyHtml: body
+    });
+  }
+
   return {
     sections,
+    renderPhotoCreditsPage,
     cities,
     authors,
     authorBySlug,

@@ -6,9 +6,9 @@
   "author": "newsprly-desk",
   "published_at": "2026-12-11T12:10:00+05:30",
   "updated_at": "2026-12-11T12:10:00+05:30",
-  "image_url": "/assets/img/covers/policy-rera.svg",
-  "image_alt": "UP-RERA says it has resolved 12,696 cases worth Rs 6,661 crore since 2017",
-  "image_credit": "",
+  "image_url": "/assets/img/news/noida-hilton-view.webp",
+  "image_alt": "An expressway interchange beside a river, seen from above in Noida",
+  "image_credit": "Photo: Edmund Gall / Wikimedia Commons, CC BY-SA 2.0",
   "body": "<p>The Uttar Pradesh Real Estate Regulatory Authority has resolved 12,696 cases involving property disputes worth Rs 6,661 crore since 2017, according to a Times of India report published on 7 December. The figure covers cases closed through the legal recovery process, mutual settlements between promoters and allottees, and the conciliation forum.</p>\n<p>Of that, district magistrate offices made Rs 2,342 crore available to allottees across 8,921 cases, the report says. Most complaints were filed under Section 31 of the Act, which covers refunds and registration issues.</p>\n<h2>Who is exempt</h2>\n<p>The report sets out the categories of project that do not need to register under Section 3(2) of the Act: projects on land of 500 square metres or less, or with eight apartments or fewer; projects completed before 1 May 2017 where the promoter had a completion certificate before the section came into force; and renovation, repair or redevelopment of those projects.</p>\n<p>The authority's chairman, Sanjay Bhoosreddy, said the objective was timely relief for homebuyers along with transparency and accountability, and that disputes are resolved through consent and conciliation wherever possible, according to the report.</p>\n<h2>What this means for a buyer in a stalled project</h2>\n<p>The recovery figures are the practical measure of the authority's reach: an order is only worth what can be recovered against it. A buyer filing a complaint should keep the payment trail, the allotment letter and the correspondence on record, because those are what a recovery proceeding works from.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://timesofindia.indiatimes.com/city/noida/up-rera-resolved-property-disputes-worth-rs-6-6k-crore/articleshow/136508324.cms\" target=\"_blank\" rel=\"noopener\">The Times of India</a>, 7 December 2026.</p>",
   "sources": [
     {
@@ -28,5 +28,6 @@
   "is_sample": false,
   "seo_title": "",
   "seo_description": "",
-  "status": "published"
+  "status": "published",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:View_of_Noida_city_from_the_Hilton_Noida.jpg"
 }
