@@ -178,7 +178,7 @@ export function createPortal(ctx) {
   <article class="hero-lead">
     ${img ? `<a class="hero-lead-img" href="${articleUrl(featured)}"><img src="${S.escapeHtml(featured.image_url)}" alt="${S.escapeHtml(featured.image_alt || featured.title)}" width="800" height="450" fetchpriority="high"></a>` : ""}
     <p class="kicker"><a href="${categoryUrl(featured.category)}">${S.escapeHtml(categoryLabel(featured.category))}</a>${featured.is_sample ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Sample</span>' : ""}</p>
-    <h2 class="hero-title"><a href="${articleUrl(featured)}">${S.escapeHtml(featured.title)}</a></h2>
+    <h1 class="hero-title"><a href="${articleUrl(featured)}">${S.escapeHtml(featured.title)}</a></h1>
     <p class="hero-dek">${S.escapeHtml(featured.dek)}</p>
     <p class="byline-line">${S.escapeHtml((authorBySlug.get(featured.author) || {}).name || "")} &middot; <time datetime="${S.escapeHtml(featured.published_at)}">${S.escapeHtml(S.formatDate(featured.published_at))}</time> &middot; ${readingTime(featured.body, S)} min read</p>
   </article>
@@ -566,7 +566,7 @@ ${heroBlock(articles, releases)}
   ${sidebar()}
 </div>`;
 
-    const indexable = isReleases || items.length >= 2;
+    const indexable = isReleases || items.length >= 5;
     return ctx.renderLayout({
       cfg,
       title: cat.name,

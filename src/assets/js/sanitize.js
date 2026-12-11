@@ -140,11 +140,9 @@
         if (!isSafeHttpUrl(href)) {
           return "<span>";
         }
-        var rel = "nofollow noopener";
-        if (allowDofollow && !dofollowUsed) {
-          rel = "noopener";
-          dofollowUsed = true;
-        }
+        // Outbound links in submitted content are never followed: the issuer or
+        // client link is a sponsored placement, so it carries nofollow sponsored.
+        var rel = "nofollow sponsored noopener";
         return '<a href="' + escapeHtml(href) + '" target="_blank" rel="' + rel + '">';
       }
       return "<" + tag + ">";
