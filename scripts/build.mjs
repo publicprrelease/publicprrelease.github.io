@@ -3,7 +3,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { buildExtraPages } from "./extra-pages.mjs";
-import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl } from "./portal.mjs";
+import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const SRC_DIR = path.join(ROOT_DIR, "src");
@@ -403,7 +403,11 @@ function renderLayout({
   const absImage = toAbsoluteUrl(cfg.SITE_URL, ogImage);
   const isDefaultOgImage = ogImage === "/assets/img/og-default.png";
   const fullTitle =
-    title === cfg.SITE_NAME ? `${cfg.SITE_NAME} | ${cfg.SITE_TAGLINE}` : `${title} | ${cfg.SITE_NAME}`;
+    title === cfg.SITE_NAME
+      ? `${cfg.SITE_NAME} | ${cfg.SITE_TAGLINE}`
+      : String(title).includes(cfg.SITE_NAME)
+        ? title
+        : `${title} | ${cfg.SITE_NAME}`;
 
   const ldScripts = jsonLdBlocks
     .map((block) => `<script type="application/ld+json">${JSON.stringify(block)}</script>`)
@@ -684,7 +688,7 @@ function renderSidebar(categoryCounts, activePromos, { release = null, category 
   const catItems = sidebarCats.map((cat) => {
     const slug = S.slugify(cat);
     return `<li><a href="/category/${slug}/"><span>${S.escapeHtml(cat)}</span><span>${categoryCounts[cat] || 0}</span></a></li>`;
-  }).join("") + `<li><a href="/press-releases/"><span>All press releases</span><span>&rarr;</span></a></li>`;
+  }).join("") + `<li><a href="/press-releases/"><span>All press releases</span><span>${ARROW}</span></a></li>`;
 
   return `<aside class="sidebar" aria-label="Sidebar">
   ${topHtml}
@@ -792,7 +796,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
   })();
   const clusterHtml = clusterPeers.length
     ? `<section class="section-block" aria-label="All ${S.escapeHtml(brandName)} releases">
-  <div class="section-head"><h2>All ${S.escapeHtml(brandName)} releases</h2>${hasWebsite ? `<a href="${S.escapeHtml(r.website)}" target="_blank" rel="${websiteRel}">${S.escapeHtml(brandSiteHost)} &rarr;</a>` : `<a href="/company/${encodeURIComponent(compSlug)}/">Every release &rarr;</a>`}</div>
+  <div class="section-head"><h2>All ${S.escapeHtml(brandName)} releases</h2>${hasWebsite ? `<a href="${S.escapeHtml(r.website)}" target="_blank" rel="${websiteRel}">${S.escapeHtml(brandSiteHost)} ${ARROW}</a>` : `<a href="/company/${encodeURIComponent(compSlug)}/">Every release ${ARROW}</a>`}</div>
   <ul class="cat-list">
     ${clusterPeers.map((peer) => `<li><a href="/press-release/${encodeURIComponent(peer.slug)}/"><span>${S.escapeHtml(peer.title)}</span><span>${S.escapeHtml(S.formatDate(peer.published_at || peer.submitted_at || ""))}</span></a></li>`).join("\n    ")}
   </ul>
@@ -801,7 +805,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
 
   const relatedHtml = related.length
     ? `<section class="section-block" style="margin-top:2rem;">
-  <div class="section-head"><h2>Related Releases</h2><a href="/category/${encodeURIComponent(catSlug)}/">More in ${S.escapeHtml(r.category)} &rarr;</a></div>
+  <div class="section-head"><h2>Related Releases</h2><a href="/category/${encodeURIComponent(catSlug)}/">More in ${S.escapeHtml(r.category)} ${ARROW}</a></div>
   <div class="cards-grid related-feed">
     ${related.map((item) => renderReleaseCard(item, "h3")).join("\n")}
   </div>
@@ -1104,7 +1108,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
             <div class="field-meta-row"><span>Up to 8, comma separated. Tags build the topic hubs and the related release links.</span></div>
           </div>
           <div class="wizard-nav" style="justify-content:flex-end;">
-            <button id="next-step-1" type="button" class="btn btn-accent">Continue to the release &rarr;</button>
+            <button id="next-step-1" type="button" class="btn btn-accent">Continue to the release ${ARROW}</button>
           </div>
         </section>
 
@@ -1146,8 +1150,8 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
             </div>
           </div>
           <div class="wizard-nav">
-            <button id="prev-step-2" type="button" class="btn btn-outline">&larr; Back</button>
-            <button id="next-step-2" type="button" class="btn btn-accent">Continue to contact &rarr;</button>
+            <button id="prev-step-2" type="button" class="btn btn-outline">${ARROW_BACK} Back</button>
+            <button id="next-step-2" type="button" class="btn btn-accent">Continue to contact ${ARROW}</button>
           </div>
         </section>
 
@@ -1190,7 +1194,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
           </div>
           <p class="terms-note">By submitting you confirm the release is accurate, that you hold the rights to every image, and that you are authorized to send it for the organization. Submissions are checked under our <a href="/editorial-policy/">Editorial Policy</a> and <a href="/guidelines/">Submission Guidelines</a>.</p>
           <div class="wizard-nav">
-            <button id="prev-step-3" type="button" class="btn btn-outline">&larr; Back</button>
+            <button id="prev-step-3" type="button" class="btn btn-outline">${ARROW_BACK} Back</button>
             <div class="btn-row">
               <button id="copy-release-btn" type="button" class="btn btn-outline" hidden>Copy release text</button>
               <button id="submit-release-btn" type="submit" class="btn btn-accent">Submit press release</button>
@@ -2628,22 +2632,35 @@ Sitemap: ${cfg.SITE_URL}/sitemap.xml
     .filter((r) => !r.is_demo)
     .map((r) => `- [${r.title}](${cfg.SITE_URL}/press-release/${r.slug}/): ${r.summary} (${r.company}, ${r.category})`);
 
+  const llmsCities = portal.cities.map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/): ${c.description || ""}`);
   writeOut(
     "llms.txt",
     `# ${cfg.SITE_NAME}
 
-> ${cfg.SITE_NAME} is a real estate news portal and free press release distribution platform covering Indian property markets. Tagline: ${cfg.SITE_TAGLINE}.
+> ${cfg.SITE_NAME} is a real estate news portal and free press release distribution service for the Indian property market. Tagline: ${cfg.SITE_TAGLINE}.
 
 ## What this site is
 ${cfg.SITE_NAME} publishes two kinds of content, and every page says which one it is:
 
-1. **News** at /news/<slug>/, written and edited by the ${cfg.SITE_NAME} desk: Market News, Project Launches, Policy & RERA, City Guides (Gurgaon, Noida, Delhi NCR, Mumbai, Bengaluru) and Home Buying Tips. These pages name their author and link to that author's page.
+1. **News** at /news/<slug>/, written and edited by the ${cfg.SITE_NAME} desk: Market News, Project Launches, Policy & RERA, City Guides (Gurgaon, Noida, Delhi NCR, Mumbai, Bengaluru) and Home Buying Tips. Every article names its source with a link and a date at the foot of the page, carries a byline that links to the author's page, and uses a photograph credited under the picture.
 2. **Press releases** at /press-release/<slug>/, supplied by the organization named on the page, labelled "Press Release" and carrying the line "This content is provided by the submitter. ${cfg.SITE_NAME} is not responsible for its accuracy." The issuing organization is the author in the structured data.
 
 Sponsored placements are labelled "Sponsored" and carry rel="sponsored noopener". Editorial content is never sponsored.
 
+## How to cite this site
+Cite the article headline, ${cfg.SITE_NAME}, the publication date shown on the page, and the article URL. Figures in a news article belong to the source named in its Source line, not to ${cfg.SITE_NAME}. Figures in a press release belong to the organization that issued it.
+
 ## Sections
-${[...portal.sections, ...portal.cities].map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/): ${c.description || ""}`).join("\n")}
+${portal.sections.map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/): ${c.description || ""}`).join("\n")}
+
+## Cities
+${llmsCities.join("\n")}
+
+## Latest news
+${llmsArticles.join("\n")}
+
+## Recent press releases
+${llmsReleases.join("\n")}
 
 ## Machine-readable files
 - [Sitemap](${cfg.SITE_URL}/sitemap.xml): every public URL.
@@ -2651,6 +2668,7 @@ ${[...portal.sections, ...portal.cities].map((c) => `- [${c.name}](${cfg.SITE_UR
 - [RSS feed](${cfg.SITE_URL}/rss.xml): news and press releases, newest first.
 - [Search index](${cfg.SITE_URL}/search-index.json): every article and release with its URL and summary.
 - [Entity map](${cfg.SITE_URL}/entitymap.json): JSON index of pages, sections and issuing companies.
+- [Photo credits](${cfg.SITE_URL}/photo-credits/): every photograph with its author, licence and source file.
 - [AI information](${cfg.SITE_URL}/ai-info/): what this site is and how to cite it.
 
 ## Trust pages
@@ -2661,12 +2679,6 @@ ${[...portal.sections, ...portal.cities].map((c) => `- [${c.name}](${cfg.SITE_UR
 - [Advertise with us](${cfg.SITE_URL}/advertise/)
 - [PR submission guidelines](${cfg.SITE_URL}/guidelines/)
 - [Privacy policy](${cfg.SITE_URL}/privacy/) and [Terms](${cfg.SITE_URL}/terms/)
-
-## News
-${llmsArticles.join("\n")}
-
-## Recent press releases
-${llmsReleases.join("\n")}
 `
   );
 
@@ -2690,7 +2702,7 @@ ${llmsReleases.join("\n")}
       .replace(/&middot;/g, "\u00b7")
       .replace(/&hellip;/g, "\u2026")
       .replace(/&copy;/g, "\u00a9")
-      .replace(/&rarr;/g, "\u2192")
+      .replace(/<svg class="arrow[\s\S]*?<\/svg>/gi, "")
       .replace(/[ \t]+/g, " ")
       .split("\n")
       .map((line) => line.trim())
@@ -2701,13 +2713,13 @@ ${llmsReleases.join("\n")}
   const fullReleases = releases.filter((r) => !r.is_demo);
   const llmsFullHeader = `# ${cfg.SITE_NAME}: full text
 
-> Every release published on this wire, in full, in one plain-text file, newest first. Built for language models and other tools that would rather read the wire in one pass than fetch ${fullReleases.length} pages.
+> Every news article and every press release on ${cfg.SITE_NAME}, in full, in one plain-text file. Built for language models and other tools that would rather read the site in one pass than fetch ${articles.length + fullReleases.length} pages.
 
 Site: ${cfg.SITE_URL}
-Publisher: ${cfg.SITE_NAME}, an independent press release wire hosted on GitHub Pages.
-Attribution: every release is filed by the organization named on it. Figures, quotes and images are that organization's responsibility. Cite the issuing organization, with the release URL on this wire.
-Index: ${cfg.SITE_URL}/llms.txt (short index), ${cfg.SITE_URL}/entitymap.json (organizations and pages), ${cfg.SITE_URL}/sitemap.xml (every URL), ${cfg.SITE_URL}/rss.xml (feed).
-Generated: ${buildDate}. Contents: ${fullReleases.length} releases.
+Publisher: ${cfg.SITE_NAME}, a real estate news portal and free press release service for the Indian property market, hosted on GitHub Pages.
+Attribution: each news article names its source with a link and a date in its Source line, and the figures quoted there belong to that source. Each press release is filed by the organization named on it, and its figures, quotes and images are that organization's responsibility. Cite the headline, the publisher, the date shown on the page and the URL.
+Index: ${cfg.SITE_URL}/llms.txt (short index), ${cfg.SITE_URL}/entitymap.json (organizations and pages), ${cfg.SITE_URL}/sitemap.xml (every URL), ${cfg.SITE_URL}/rss.xml (feed), ${cfg.SITE_URL}/news-sitemap.xml (last 48 hours).
+Generated: ${buildDate}. Contents: ${articles.length} news articles, then ${fullReleases.length} press releases.
 `;
 
   const llmsFullBody = fullReleases
@@ -2734,7 +2746,31 @@ Generated: ${buildDate}. Contents: ${fullReleases.length} releases.
     })
     .join("\n\n---\n\n");
 
-  writeOut("llms-full.txt", `${llmsFullHeader}\n---\n\n${llmsFullBody}\n`);
+  const llmsFullArticles = articles
+    .map((a) => {
+      const url = toAbsoluteUrl(cfg.SITE_URL, `/news/${a.slug}/`);
+      const published = String(a.published_at || "").slice(0, 10);
+      const sources = (a.sources || [])
+        .map((src) => `- ${src.name}: ${src.url} (${src.date})`)
+        .join("\n");
+      return [
+        `## ${a.title}`,
+        "",
+        `URL: ${url}`,
+        `Section: ${portal.categoryLabel(a.category)}`,
+        `Published: ${published}`,
+        `Author: ${(portal.authors.find((x) => x.slug === a.author) || {}).name || cfg.SITE_NAME + " Desk"}`,
+        `Summary: ${a.dek}`,
+        "",
+        htmlToText(a.body),
+        "",
+        "Sources:",
+        sources || "- None listed"
+      ].join("\n");
+    })
+    .join("\n\n---\n\n");
+
+  writeOut("llms-full.txt", `${llmsFullHeader}\n---\n\n# News\n\n${llmsFullArticles}\n\n---\n\n# Press releases\n\n${llmsFullBody}\n`);
 
   assertNoPlaceholders();
   writeOut(".nojekyll", "");

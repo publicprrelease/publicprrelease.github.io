@@ -160,5 +160,50 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "crop": "centre 16:9, 1600x900"
+  },
+  "delhi-aerial": {
+    "title": "File:Aerial view of Delhi, India, 2013-03 (11550832204).jpg",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "/assets/img/news/delhi-aerial.webp",
+    "crop": "centre 16:9, 1600x900",
+    "author": "Edmund Gall",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Delhi,_India,_2013-03_(11550832204).jpg"
+  },
+  "greater-noida": {
+    "title": "File:Panoramic view of Greater Noida.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "/assets/img/news/greater-noida.webp",
+    "crop": "centre 16:9, 1600x900",
+    "author": "Him2586",
+    "source": "https://commons.wikimedia.org/wiki/File:Panoramic_view_of_Greater_Noida.jpg"
+  },
+  "greater-noida-expressway": {
+    "title": "File:Greaternoida expressway Q2.jpg",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "/assets/img/news/greater-noida-expressway.webp",
+    "crop": "centre 16:9, 1600x900",
+    "author": "⌡K",
+    "source": "https://commons.wikimedia.org/wiki/File:Greaternoida_expressway_Q2.jpg"
+  },
+  "karjat-hills": {
+    "title": "File:Karjat - Murbad Rd, Neral, Maharashtra 410101, India - panoramio (1).jpg",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "/assets/img/news/karjat-hills.webp",
+    "crop": "centre 16:9, 1600x900",
+    "author": "Udaykumar PR",
+    "source": "https://commons.wikimedia.org/wiki/File:Karjat_-_Murbad_Rd,_Neral,_Maharashtra_410101,_India_-_panoramio_(1).jpg"
+  },
+  "indirapuram": {
+    "title": "File:Indirapuram.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "/assets/img/news/indirapuram.webp",
+    "crop": "centre 16:9, 1600x900",
+    "author": "Mnstwr2418",
+    "source": "https://commons.wikimedia.org/wiki/File:Indirapuram.jpg"
   }
 }

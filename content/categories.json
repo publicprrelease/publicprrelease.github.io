@@ -69,7 +69,8 @@
       "image": "/assets/img/news/gurgaon-night.webp",
       "image_alt": "Gurgaon's skyline at night, seen from a distance",
       "image_credit": "Photo: Unknown23322 / Wikimedia Commons, CC BY-SA 4.0",
-      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Gurgaon-night-skyline.jpg"
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Gurgaon-night-skyline.jpg",
+      "description": "Dwarka Expressway, Golf Course Road and the new sectors: launches, prices and the deals behind them."
     },
     {
       "slug": "noida",
@@ -78,7 +79,8 @@
       "image": "/assets/img/news/noida-hilton-view.webp",
       "image_alt": "An expressway interchange beside a river, seen from above in Noida",
       "image_credit": "Photo: Edmund Gall / Wikimedia Commons, CC BY-SA 2.0",
-      "image_credit_url": "https://commons.wikimedia.org/wiki/File:View_of_Noida_city_from_the_Hilton_Noida.jpg"
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:View_of_Noida_city_from_the_Hilton_Noida.jpg",
+      "description": "Noida and Greater Noida: authority schemes, stalled projects, RERA orders and what flats cost."
     },
     {
       "slug": "delhi-ncr",
@@ -87,7 +89,8 @@
       "image": "/assets/img/news/delhi-skyline-01.webp",
       "image_alt": "Jama Masjid silhouetted against the evening sky in Delhi",
       "image_credit": "Photo: Fredericknoronha / Wikimedia Commons, CC BY-SA 4.0",
-      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Delhi_skyline._01.jpg"
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Delhi_skyline._01.jpg",
+      "description": "Land pooling, Delhi's new master plan, the airport belt and Ghaziabad, with the numbers behind NCR housing."
     },
     {
       "slug": "mumbai",
@@ -96,7 +99,8 @@
       "image": "/assets/img/news/mumbai-skyline-sail.webp",
       "image_alt": "The Mumbai skyline seen across the water, with yachts moored in front",
       "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
-      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_and_Sail_boats.jpg"
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_and_Sail_boats.jpg",
+      "description": "MMR launches, redevelopment and the price bands from Mumbai to Karjat."
     },
     {
       "slug": "bengaluru",
@@ -105,7 +109,8 @@
       "image": "/assets/img/news/bengaluru-promont.webp",
       "image_alt": "A high-rise tower with the Bengaluru cityscape beyond it",
       "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
-      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Bengaluru_Skyline_from_Tata_Promont.jpg"
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Bengaluru_Skyline_from_Tata_Promont.jpg",
+      "description": "Launches, unsold stock and the corridors where Bengaluru is growing."
     }
   ]
 }
