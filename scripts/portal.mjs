@@ -679,12 +679,12 @@ ${heroBlock(articles, releases)}
     const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
 <article class="card prose-card">
   <h1 class="page-title">Photo credits</h1>
-  <p class="lead">Every photograph used on ${S.escapeHtml(cfg.SITE_NAME)} is listed here with its author and licence, as those licences require. The same credit appears under the picture itself. Files are cropped to 16:9 and converted to WebP; no other edit is made.</p>
+  <p class="lead">Every image used on ${S.escapeHtml(cfg.SITE_NAME)} is listed here with its author and terms, as those terms require. The same credit appears under the picture itself. Photographs from Wikimedia Commons are reused under the licence shown and are cropped to 16:9 and converted to WebP. Project images are published by the developer named in the credit and are used as supplied.</p>
   <table class="credit-table">
     <thead><tr><th>Photograph</th><th>Author</th><th>Licence</th><th>File</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>
-  <p style="font-size:0.9rem;color:var(--ink-muted);">Photographs are hosted from Wikimedia Commons and reused under the licence shown. If you hold rights to a picture used here and want it credited differently, contact the desk and we will correct or remove it.</p>
+  <p style="font-size:0.9rem;color:var(--ink-muted);">Developer images are the company's own published project images, several of which are artist's impressions rather than photographs. If you hold rights to an image used here and want it credited differently, contact the desk and we will correct or remove it.</p>
 </article>`;
     return ctx.renderLayout({
       cfg,
@@ -703,7 +703,9 @@ ${heroBlock(articles, releases)}
             "@type": "ImageObject",
             contentUrl: cfg.SITE_URL + c.file,
             name: (c.title || slug).replace(/^File:/, ""),
-            creator: { "@type": "Person", name: c.author || "Unknown" },
+            creator: /^Company image/i.test(c.license || "")
+              ? { "@type": "Organization", name: c.author || "Unknown" }
+              : { "@type": "Person", name: c.author || "Unknown" },
             creditText: c.author ? `${c.author} / Wikimedia Commons` : "Wikimedia Commons",
             license: c.license_url || c.license || ""
           }))
