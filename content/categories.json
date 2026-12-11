@@ -1,0 +1,47 @@
+{
+  "sections": [
+    {
+      "slug": "market-news",
+      "name": "Market News",
+      "type": "news",
+      "description": "Prices, absorption, launches and the numbers behind the Indian property market."
+    },
+    {
+      "slug": "project-launches",
+      "name": "Project Launches",
+      "type": "news",
+      "description": "New residential and commercial launches, what is on offer and the RERA status of each one."
+    },
+    {
+      "slug": "policy-rera",
+      "name": "Policy & RERA",
+      "type": "news",
+      "description": "RERA orders, state policy, stamp duty, taxation and the rules that decide what a buyer can do."
+    },
+    {
+      "slug": "city-guides",
+      "name": "City Guides",
+      "type": "hub",
+      "description": "Neighbourhood reporting for Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru."
+    },
+    {
+      "slug": "home-buying-tips",
+      "name": "Home Buying Tips",
+      "type": "news",
+      "description": "Paperwork, site checks, home loans and the practical side of buying a home in India."
+    },
+    {
+      "slug": "press-releases",
+      "name": "Press Releases",
+      "type": "releases",
+      "description": "Company announcements, published as filed and clearly labelled as press releases."
+    }
+  ],
+  "cities": [
+    { "slug": "gurgaon", "name": "Gurgaon", "parent": "city-guides" },
+    { "slug": "noida", "name": "Noida", "parent": "city-guides" },
+    { "slug": "delhi-ncr", "name": "Delhi NCR", "parent": "city-guides" },
+    { "slug": "mumbai", "name": "Mumbai", "parent": "city-guides" },
+    { "slug": "bengaluru", "name": "Bengaluru", "parent": "city-guides" }
+  ]
+}

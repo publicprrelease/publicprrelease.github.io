@@ -17,12 +17,164 @@ media:
     extensions: [jpg, jpeg, png, webp, avif]
     rename: safe
     maxsize: 2MB
+  - name: articles
+    label: News images
+    input: src/assets/img/news
+    output: /assets/img/news
+    categories: [image]
+    extensions: [jpg, jpeg, png, webp, avif]
+    rename: safe
+    maxsize: 2MB
+  - name: authors
+    label: Author photos
+    input: src/assets/img/authors
+    output: /assets/img/authors
+    categories: [image]
+    extensions: [jpg, jpeg, png, webp, avif]
+    rename: safe
+    maxsize: 1MB
 
 settings:
   content:
     merge: true
 
 content:
+  - name: articles
+    label: News articles
+    icon: Newspaper
+    type: collection
+    path: content/articles
+    filename: "{primary}.json"
+    view:
+      primary: title
+      fields: [title, category, author, published_at, is_sample]
+      sort: [published_at, title]
+      default:
+        sort: published_at
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+        description: "Headline. Sentence case, no ALL CAPS, no clickbait."
+      - name: slug
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9-]+$"
+          message: "Lowercase letters, numbers and dashes only."
+        description: "URL is /news/<slug>/. Changing it on a published story breaks the link."
+      - name: dek
+        type: text
+        required: true
+        description: "Standfirst: one or two sentences under the headline. Also used as the meta description."
+      - name: category
+        type: select
+        required: true
+        options:
+          values: [market-news, project-launches, policy-rera, city-guides, gurgaon, noida, delhi-ncr, mumbai, bengaluru, home-buying-tips]
+        description: "Section. City slugs file the story under City Guides."
+      - name: author
+        type: string
+        required: true
+        default: newsprly-desk
+        description: "Author slug from content/authors/, for example newsprly-desk."
+      - name: published_at
+        type: date
+        required: true
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ss"
+      - name: updated_at
+        type: date
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ss"
+      - name: body
+        type: rich-text
+        required: true
+        options:
+          format: html
+          media: articles
+        description: "The story. Heading 2 for sections, links on plain words, no pasted long URLs."
+      - name: image_url
+        type: image
+        options:
+          media: articles
+        description: "Lead image, 16:9. Served from /assets/img/news/."
+      - name: image_alt
+        type: string
+        description: "What the photo shows. Required for accessibility and image search."
+      - name: image_credit
+        type: string
+        description: "Photographer or source. Leave empty if you own the image."
+      - name: tags
+        type: string
+        list: true
+      - name: is_featured
+        type: boolean
+        default: false
+        description: "Runs as the homepage lead story."
+      - name: is_trending
+        type: boolean
+        default: false
+        description: "Shows in the homepage Trending list."
+      - name: is_sponsored
+        type: boolean
+        default: false
+        description: "Adds the Sponsored label. Never use this on reporting."
+      - name: is_sample
+        type: boolean
+        default: false
+        description: "Placeholder copy: shows a Sample banner and noindex. Turn it off when the real story lands."
+      - name: seo_title
+        type: string
+        description: "Optional. Overrides the title tag only."
+      - name: seo_description
+        type: string
+        description: "Optional. Overrides the meta description only."
+      - name: status
+        type: select
+        options:
+          values: [published, draft]
+        default: published
+  - name: authors
+    label: Authors
+    icon: User
+    type: collection
+    path: content/authors
+    filename: "{primary}.json"
+    view:
+      primary: name
+      fields: [name, role]
+    fields:
+      - name: name
+        type: string
+        required: true
+      - name: slug
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9-]+$"
+          message: "Lowercase letters, numbers and dashes only."
+        description: "URL is /author/<slug>/."
+      - name: role
+        type: string
+        description: "For example: Senior Correspondent, Gurgaon."
+      - name: bio
+        type: text
+        description: "Two or three sentences, first person or neutral. Shown on the author page and under every story."
+      - name: photo
+        type: image
+        options:
+          media: authors
+        description: "Square headshot, at least 300x300."
+      - name: linkedin
+        type: string
+        description: "Full LinkedIn URL. Optional."
+      - name: email
+        type: string
+        description: "Optional. Shown only if you want reader mail on the author page."
   - name: releases
     label: Releases
     icon: News
