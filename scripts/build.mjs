@@ -3,6 +3,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { buildExtraPages } from "./extra-pages.mjs";
+import { buildDataPages } from "./data-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
 
 // Release bodies arrive from submitters. Strip the SEO furniture they paste in
@@ -35,6 +36,14 @@ const SRC_DIR = path.join(ROOT_DIR, "src");
 const DIST_DIR = path.join(ROOT_DIR, "dist");
 const SEED_PATH = path.join(ROOT_DIR, "seed", "sample-releases.json");
 const CONTENT_DIR = path.join(ROOT_DIR, "content");
+const CLIENT_BRANDS = (() => {
+  try {
+    return (JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "clients.json"), "utf8")).brands || []).map((b) => String(b).toLowerCase());
+  } catch (err) {
+    return [];
+  }
+})();
+const isClientIssuer = (company) => CLIENT_BRANDS.includes(String(company || "").trim().toLowerCase());
 
 // The newest date anything on the site actually changed. Used for the lastmod
 // of pages that are not a single article or release, so the sitemap stops
@@ -672,7 +681,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <li><a href="/authors/">Authors</a></li>
             <li><a href="/contact/">Contact &amp; corrections</a></li>
             <li><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; <a href="/disclaimer/">Disclaimer</a></li>
-            <li><a href="/photo-credits/">Photo credits</a></li>
+            <li><a href="/rera/">RERA registrations</a> &middot; <a href="/fact-sheets/">Fact sheets</a></li>
+            <li><a href="/corrections/">Corrections</a> &middot; <a href="/photo-credits/">Photo credits</a></li>
           </ul>
         </div>
       </div>
@@ -726,6 +736,7 @@ function renderReleaseCard(r, headingTag = "h3") {
     <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
       <a class="badge badge-cat" href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(r.category)}</a>
       ${r.is_demo ? '<span class="badge badge-demo">Demo</span>' : ""}
+      ${isClientIssuer(r.company) ? '<span class="badge badge-client">Client</span>' : ""}
     </div>
     <${headingTag} class="release-card-title"><a href="/press-release/${encodeURIComponent(r.slug)}/">${S.escapeHtml(r.title)}</a></${headingTag}>
     <p class="release-summary-clamp">${S.escapeHtml(r.summary)}</p>
@@ -953,7 +964,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
   <div>
     <article class="card article-card" data-release-context="1" data-release-id="${S.escapeHtml(r.id || "")}" data-release-category="${S.escapeHtml(r.category)}" data-attached-promo-id="${S.escapeHtml(r.promo_id || "")}">
       <header class="article-header">
-        <p class="kicker"><span class="kicker-label pr-label">Press Release</span><span class="kicker-sep">&middot;</span><a href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(r.category)}</a>${r.is_featured ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Featured</span>' : ""}${r.is_demo ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Demo</span>' : ""}</p>
+        <p class="kicker"><span class="kicker-label pr-label">Press Release</span><span class="kicker-sep">&middot;</span><a href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(r.category)}</a>${r.is_featured ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Featured</span>' : ""}${r.is_demo ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Demo</span>' : ""}${isClientIssuer(r.company) ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Client release</span>' : ""}</p>
         <h1 class="page-title article-title">${S.escapeHtml(r.title)}</h1>
         <p class="article-deck">${S.escapeHtml(r.summary)}</p>
         <div class="article-byline">
@@ -2499,6 +2510,7 @@ window.PPR_CONFIG = ${JSON.stringify(
   writeOut("search-index.json", JSON.stringify(searchIndex));
 
   buildExtraPages({ cfg, releases, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, escapeXml, S });
+  buildDataPages({ cfg: { ...cfg, CONTENT_DATE: siteLastmod }, S, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, contentDir: CONTENT_DIR });
 
   const sitemapEntries = sitemapUrls
     .map((item) => `  <url><loc>${escapeXml(toAbsoluteUrl(cfg.SITE_URL, item.path))}</loc><lastmod>${escapeXml(item.lastmod)}</lastmod></url>`)

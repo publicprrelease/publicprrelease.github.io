@@ -1360,3 +1360,6 @@ a:hover { color: var(--accent); }
 /* Side-rail thumbnails sit on the 4:3 crop the trade papers use */
 .hero-side-thumb img { width: 104px; height: 78px; }
 @media (max-width: 520px) { .hero-side-thumb img { width: 84px; height: 63px; } }
+
+/* Client release label: a release from a publisher client, shown on the card and the page */
+.badge-client { background: #fdf1e7; color: #8a4b1f; border: 1px solid #efc7a6; }
