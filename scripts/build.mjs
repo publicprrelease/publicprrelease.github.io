@@ -2198,6 +2198,18 @@ window.PPR_CONFIG = ${JSON.stringify(
       if (!r.is_demo) entry.nonDemoCount += 1;
     }
   }
+  // Article tags share the same tag pages as releases.
+  for (const a of articles) {
+    for (const tag of a.tags || []) {
+      const tSlug = S.slugify(tag);
+      if (!tSlug) continue;
+      if (!tagMap.has(tSlug)) tagMap.set(tSlug, { name: tag, slug: tSlug, items: [], articles: [], nonDemoCount: 0 });
+      const tagEntry = tagMap.get(tSlug);
+      if (!tagEntry.articles) tagEntry.articles = [];
+      tagEntry.articles.push(a);
+    }
+  }
+  for (const entry of tagMap.values()) if (!entry.articles) entry.articles = [];
   const tagsList = Array.from(tagMap.values()).sort((a, b) => a.name.localeCompare(b.name));
   const tagsDirCrumbs = [{ name: "Home", path: "/" }, { name: "Tags", path: "/tags/" }];
   writeOut(
@@ -2238,8 +2250,9 @@ window.PPR_CONFIG = ${JSON.stringify(
         bodyHtml: `${renderBreadcrumbsHtml(crumbs)}
 <div class="two-col-layout">
   <div>
-    <div class="section-head"><h1>Topic: ${S.escapeHtml(t.name)}</h1><span>${t.items.length} release${t.items.length === 1 ? "" : "s"}</span></div>
-    <div class="cards-grid">${t.items.map((r) => renderReleaseCard(r, "h2")).join("\n")}</div>
+    <div class="section-head"><h1>Topic: ${S.escapeHtml(t.name)}</h1><span>${t.items.length + t.articles.length} item${t.items.length + t.articles.length === 1 ? "" : "s"}</span></div>
+    ${t.articles.length ? `<div class="cards-grid">${t.articles.map((a) => portal.articleCard(a, "h2")).join("\n")}</div>` : ""}
+    ${t.items.length ? `<div class="cards-grid" style="margin-top:${t.articles.length ? "1.5rem" : "0"};">${t.items.map((r) => renderReleaseCard(r, "h2")).join("\n")}</div>` : ""}
   </div>
   ${renderSidebar(categoryCounts, activePromos)}
 </div>`
