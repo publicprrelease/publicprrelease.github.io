@@ -5,11 +5,61 @@ import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { buildExtraPages } from "./extra-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
 
+// Release bodies arrive from submitters. Strip the SEO furniture they paste in
+// (keyword lines, hashtag lines), point legacy /releases/ links at the live
+// path, and mark every outbound issuer or client link nofollow sponsored.
+function cleanReleaseBody(html, siteHost) {
+  let out = String(html || "");
+  out = out.replace(/<p[^>]*>\s*<em>\s*Keywords?\s*:[\s\S]*?<\/em>\s*<\/p>/gi, "");
+  out = out.replace(/<p[^>]*>\s*(?:<em>)?\s*Keywords?\s*:[\s\S]*?<\/p>/gi, "");
+  out = out.replace(/<p[^>]*>\s*(?:#[^\s<#]+\s*)+<\/p>/gi, "");
+  out = out.replace(/href="(?:https?:\/\/(?:www\.)?[^"/]+)?\/releases\//g, 'href="/press-release/');
+  out = out.replace(/<a\b([^>]*)>/gi, (tag, attrs) => {
+    const hrefMatch = attrs.match(/href="([^"]+)"/i);
+    if (!hrefMatch) return tag;
+    const href = hrefMatch[1];
+    if (!/^https?:\/\//i.test(href)) return tag;
+    try {
+      if (new URL(href).host.replace(/^www\./, "") === siteHost) return tag;
+    } catch (err) {
+      return tag;
+    }
+    const cleaned = attrs.replace(/\srel="[^"]*"/gi, "").replace(/\starget="[^"]*"/gi, "");
+    return `<a${cleaned} target="_blank" rel="nofollow sponsored noopener">`;
+  });
+  return out;
+}
+
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const SRC_DIR = path.join(ROOT_DIR, "src");
 const DIST_DIR = path.join(ROOT_DIR, "dist");
 const SEED_PATH = path.join(ROOT_DIR, "seed", "sample-releases.json");
 const CONTENT_DIR = path.join(ROOT_DIR, "content");
+
+// The newest date anything on the site actually changed. Used for the lastmod
+// of pages that are not a single article or release, so the sitemap stops
+// claiming every page changed on the day of the build.
+const contentStamp = (() => {
+  let newest = "";
+  for (const dir of ["articles", "releases"]) {
+    const full = path.join(CONTENT_DIR, dir);
+    if (!fs.existsSync(full)) continue;
+    for (const file of fs.readdirSync(full)) {
+      if (!file.endsWith(".json")) continue;
+      try {
+        const data = JSON.parse(fs.readFileSync(path.join(full, file), "utf8"));
+        const value = String(data.updated_at || data.published_at || "").slice(0, 10);
+        if (value > newest) newest = value;
+      } catch (err) {
+        /* a malformed content file is caught later with a clearer message */
+      }
+    }
+  }
+  return newest || new Date().toISOString().slice(0, 10);
+})();
+const siteLastmod = contentStamp;
+const newestArticleDate = contentStamp;
+const newestReleaseDate = contentStamp;
 const CONFIG_PATH = path.join(ROOT_DIR, "config.js");
 
 const S = (() => {
@@ -241,7 +291,7 @@ function renderRedirectPage(cfg, targetPath, label) {
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="${url}">
   <meta http-equiv="refresh" content="0; url=${targetPath}">
-  <title>Moved: ${S.escapeHtml(String(label || "").slice(0, 70))}</title>
+  <title>Moved: ${S.escapeHtml(String(label || "").slice(0, 48))}</title>
   <script>location.replace(${JSON.stringify(targetPath)} + location.search + location.hash);</script>
 </head>
 <body><p>This page has moved to <a href="${targetPath}">${url}</a>.</p></body>
@@ -402,12 +452,22 @@ function renderLayout({
   const canonicalUrl = toAbsoluteUrl(cfg.SITE_URL, canonicalPath);
   const absImage = toAbsoluteUrl(cfg.SITE_URL, ogImage);
   const isDefaultOgImage = ogImage === "/assets/img/og-default.png";
-  const fullTitle =
+  const clampText = (value, max) => {
+    const text = String(value || "").replace(/\s+/g, " ").trim();
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max);
+    const space = cut.lastIndexOf(" ");
+    return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-\u2013\u2014]+$/, "");
+  };
+  const fullTitle = clampText(
     title === cfg.SITE_NAME
-      ? `${cfg.SITE_NAME} | ${cfg.SITE_TAGLINE}`
+      ? `${cfg.SITE_NAME} | Real Estate News & Press Releases`
       : String(title).includes(cfg.SITE_NAME)
         ? title
-        : `${title} | ${cfg.SITE_NAME}`;
+        : `${title} | ${cfg.SITE_NAME}`,
+    60
+  );
+  const metaDescription = clampText(description, 155);
 
   const ldScripts = jsonLdBlocks
     .map((block) => `<script type="application/ld+json">${JSON.stringify(block)}</script>`)
@@ -479,7 +539,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-583VBCKZ');</script>
   <!-- End Google Tag Manager -->
   <title>${S.escapeHtml(fullTitle)}</title>
-  <meta name="description" content="${S.escapeHtml(description)}">
+  <meta name="description" content="${S.escapeHtml(metaDescription)}">
   <meta name="robots" content="${S.escapeHtml(robots)}">
   <link rel="canonical" href="${S.escapeHtml(canonicalUrl)}">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -497,7 +557,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:site_name" content="${S.escapeHtml(cfg.SITE_NAME)}">
   <meta property="og:type" content="${S.escapeHtml(ogType)}">
   <meta property="og:title" content="${S.escapeHtml(fullTitle)}">
-  <meta property="og:description" content="${S.escapeHtml(description)}">
+  <meta property="og:description" content="${S.escapeHtml(metaDescription)}">
   <meta property="og:url" content="${S.escapeHtml(canonicalUrl)}">
   <meta property="og:image" content="${S.escapeHtml(absImage)}">
   ${isDefaultOgImage ? `<meta property="og:image:width" content="1200">
@@ -505,7 +565,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:image:alt" content="${S.escapeHtml(cfg.SITE_NAME)} masthead">` : ""}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${S.escapeHtml(fullTitle)}">
-  <meta name="twitter:description" content="${S.escapeHtml(description)}">
+  <meta name="twitter:description" content="${S.escapeHtml(metaDescription)}">
   <meta name="twitter:image" content="${S.escapeHtml(absImage)}">
   <link rel="stylesheet" href="/assets/css/main.css">
   ${ldScripts}
@@ -729,7 +789,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
 
   const hasWebsite = S.isSafeHttpUrl(r.website);
   const allowDofollow = Boolean(r.allow_dofollow);
-  const websiteRel = allowDofollow ? "noopener" : "nofollow noopener";
+  const websiteRel = "nofollow sponsored noopener";
 
   let sanitizedBody = S.sanitizeRichHtml(r.body, {
     allowDofollow,
@@ -1869,6 +1929,8 @@ function mergeSources(contentSource, supabaseSource) {
   }
   const stamp = (r) => new Date(r.published_at || r.submitted_at || r.updated_at || 0).getTime() || 0;
   const releases = Array.from(bySlug.values()).sort((a, b) => stamp(b) - stamp(a));
+  const siteHost = "publicprrelease.github.io";
+  for (const r of releases) r.body = cleanReleaseBody(r.body, siteHost);
 
   const promotions = [];
   const seenPromos = new Set();
@@ -1978,22 +2040,22 @@ window.PPR_CONFIG = ${JSON.stringify(
 
   // Sitemap entries: { path, lastmod } — exclude empty/noindex/demo pages
   const sitemapUrls = [
-    { path: "/", lastmod: buildDate },
-    { path: "/news/", lastmod: buildDate },
-    { path: "/press-releases/", lastmod: buildDate },
-    { path: "/authors/", lastmod: buildDate },
-    { path: "/photo-credits/", lastmod: buildDate },
-    { path: "/categories/", lastmod: buildDate },
-    ...(cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? [{ path: "/submit/", lastmod: buildDate }] : []),
-    { path: "/about/", lastmod: buildDate },
-    { path: "/guidelines/", lastmod: buildDate },
-    { path: "/editorial-policy/", lastmod: buildDate },
-    { path: "/contact/", lastmod: buildDate },
-    { path: "/privacy/", lastmod: buildDate },
-    { path: "/terms/", lastmod: buildDate },
-    { path: "/disclaimer/", lastmod: buildDate },
-    { path: "/advertise/", lastmod: buildDate },
-    { path: "/tags/", lastmod: buildDate },
+    { path: "/", lastmod: siteLastmod },
+    { path: "/news/", lastmod: newestArticleDate },
+    { path: "/press-releases/", lastmod: newestReleaseDate },
+    { path: "/authors/", lastmod: siteLastmod },
+    { path: "/photo-credits/", lastmod: siteLastmod },
+    { path: "/categories/", lastmod: siteLastmod },
+    ...(cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? [{ path: "/submit/", lastmod: siteLastmod }] : []),
+    { path: "/about/", lastmod: siteLastmod },
+    { path: "/guidelines/", lastmod: siteLastmod },
+    { path: "/editorial-policy/", lastmod: siteLastmod },
+    { path: "/contact/", lastmod: siteLastmod },
+    { path: "/privacy/", lastmod: siteLastmod },
+    { path: "/terms/", lastmod: siteLastmod },
+    { path: "/disclaimer/", lastmod: siteLastmod },
+    { path: "/advertise/", lastmod: siteLastmod },
+    { path: "/tags/", lastmod: siteLastmod },
     ...TRAFFIC_GUIDES.map((g) => ({ path: g.path, lastmod: g.updatedAt }))
   ];
 
@@ -2110,7 +2172,7 @@ window.PPR_CONFIG = ${JSON.stringify(
 
   for (const author of portal.authors) {
     writeOut(`author/${author.slug}/index.html`, portal.renderAuthorPage(author));
-    sitemapUrls.push({ path: `/author/${author.slug}/`, lastmod: buildDate });
+    sitemapUrls.push({ path: `/author/${author.slug}/`, lastmod: siteLastmod });
   }
 
   // 2. The old newswire URL is indexed; keep it pointing at the new list.
@@ -2157,7 +2219,7 @@ window.PPR_CONFIG = ${JSON.stringify(
   for (const cat of [...portal.sections, ...portal.cities]) {
     writeOut(`category/${cat.slug}/index.html`, portal.renderCategoryPage(cat));
     const count = cat.type === "releases" ? releases.length : articleCounts[cat.slug] || 0;
-    if (count > 0) sitemapUrls.push({ path: `/category/${cat.slug}/`, lastmod: buildDate });
+    if (count > 0) sitemapUrls.push({ path: `/category/${cat.slug}/`, lastmod: siteLastmod });
   }
 
   const portalSlugs = new Set([...portal.sections.map((s) => s.slug), ...portal.cities.map((c) => c.slug)]);
@@ -2190,7 +2252,7 @@ window.PPR_CONFIG = ${JSON.stringify(
 </div>`
       })
     );
-    sitemapUrls.push({ path: `/category/${slug}/`, lastmod: buildDate });
+    sitemapUrls.push({ path: `/category/${slug}/`, lastmod: siteLastmod });
   }
 
   // 5. Tags (noindex if < 5 non-demo releases; exclude empty/noindex from sitemap)
