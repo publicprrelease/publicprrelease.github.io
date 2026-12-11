@@ -186,9 +186,12 @@ export function createPortal(ctx) {
     ${side
       .map(
         (a) => `<article class="hero-side-item">
-      <p class="kicker"><a href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a></p>
-      <h3 class="hero-side-title"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></h3>
-      <p class="hero-side-meta"><time datetime="${S.escapeHtml(a.published_at)}">${S.escapeHtml(S.formatDate(a.published_at))}</time></p>
+      ${a.image_url && S.isSafeAssetOrHttpUrl(a.image_url) ? `<a class="hero-side-thumb" href="${articleUrl(a)}" tabindex="-1" aria-hidden="true"><img src="${S.escapeHtml(a.image_url)}" alt="" loading="lazy" width="160" height="107"></a>` : ""}
+      <div class="hero-side-text">
+        <p class="kicker"><a href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a></p>
+        <h3 class="hero-side-title"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></h3>
+        <p class="hero-side-meta"><time datetime="${S.escapeHtml(a.published_at)}">${S.escapeHtml(S.formatDate(a.published_at))}</time></p>
+      </div>
     </article>`
       )
       .join("\n    ")}
@@ -199,7 +202,9 @@ export function createPortal(ctx) {
   function renderHomePage() {
     const { articles, releases } = ctx;
     const bySection = (slug) => articles.filter((a) => a.category === slug);
-    const latest = articles.slice(0, 6);
+    const heroSlugs = new Set([(articles.find((a) => a.is_featured) || articles[0] || {}).slug]);
+    articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 4).forEach((a) => heroSlugs.add(a.slug));
+    const latest = articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 6);
     const launches = bySection("project-launches").slice(0, 3);
     const trending = (articles.filter((a) => a.is_trending).length ? articles.filter((a) => a.is_trending) : articles.slice(0, 5)).slice(0, 5);
     const latestReleases = releases.slice(0, 5);
@@ -485,6 +490,28 @@ ${heroBlock(articles, releases)}
     });
   }
 
+  function collectionJsonLd({ path, name, description, items }) {
+    return {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name,
+      description,
+      url: cfg.SITE_URL + path,
+      isPartOf: { "@type": "WebSite", name: cfg.SITE_NAME, url: cfg.SITE_URL + "/" },
+      publisher: { "@type": "Organization", name: cfg.SITE_NAME, url: cfg.SITE_URL + "/" },
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: items.length,
+        itemListElement: items.slice(0, 25).map((a, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          url: cfg.SITE_URL + articleUrl(a),
+          name: a.title
+        }))
+      }
+    };
+  }
+
   function renderCategoryPage(cat) {
     const isCity = Boolean(cityBySlug.get(cat.slug));
     const isHub = cat.type === "hub";
@@ -533,7 +560,15 @@ ${heroBlock(articles, releases)}
       canonicalPath: categoryUrl(cat.slug),
       robots: indexable ? "index, follow" : "noindex, follow",
       categoryAttr: cat.name,
-      jsonLdBlocks: [ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      jsonLdBlocks: [
+        collectionJsonLd({
+          path: categoryUrl(cat.slug),
+          name: `${cat.name} news`,
+          description: cat.description || `${cat.name} coverage on ${cfg.SITE_NAME}.`,
+          items: isReleases ? ctx.releases : items
+        }),
+        ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)
+      ],
       exitPromo: ctx.pickPromo(ctx.activePromos, "exit_intent", { category: cat.name }),
       bodyHtml: body
     });
@@ -554,7 +589,15 @@ ${heroBlock(articles, releases)}
       title: "All News",
       description: `Every news report on ${cfg.SITE_NAME}: market, launches, policy, city guides and buying advice.`,
       canonicalPath: "/news/",
-      jsonLdBlocks: [ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      jsonLdBlocks: [
+        collectionJsonLd({
+          path: "/news/",
+          name: `All news on ${cfg.SITE_NAME}`,
+          description: `Every news report on ${cfg.SITE_NAME}: market, launches, policy, city guides and buying advice.`,
+          items: ctx.articles
+        }),
+        ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)
+      ],
       bodyHtml: body
     });
   }
@@ -634,7 +677,25 @@ ${heroBlock(articles, releases)}
       title: "Photo credits",
       description: `Photograph authors and licences for every image used on ${cfg.SITE_NAME}.`,
       canonicalPath: "/photo-credits/",
-      jsonLdBlocks: [ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      jsonLdBlocks: [
+        {
+          "@context": "https://schema.org",
+          "@type": "ImageGallery",
+          name: `Photo credits on ${cfg.SITE_NAME}`,
+          description: `Photograph authors and licences for every image used on ${cfg.SITE_NAME}.`,
+          url: cfg.SITE_URL + "/photo-credits/",
+          isPartOf: { "@type": "WebSite", name: cfg.SITE_NAME, url: cfg.SITE_URL + "/" },
+          image: credits.slice(0, 30).map(([slug, c]) => ({
+            "@type": "ImageObject",
+            contentUrl: cfg.SITE_URL + c.file,
+            name: (c.title || slug).replace(/^File:/, ""),
+            creator: { "@type": "Person", name: c.author || "Unknown" },
+            creditText: c.author ? `${c.author} / Wikimedia Commons` : "Wikimedia Commons",
+            license: c.license_url || c.license || ""
+          }))
+        },
+        ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)
+      ],
       bodyHtml: body
     });
   }
