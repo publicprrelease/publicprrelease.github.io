@@ -8,6 +8,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// Small inline arrow used after links. Drawn as SVG rather than the → glyph,
+// which collapses into a dash at the small sizes the site uses.
+export const ARROW = '<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.6 8h10.2M8.7 4.1 12.6 8l-3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export const ARROW_BACK = '<svg class="arrow arrow-back" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 8H3.2M7.3 4.1 3.4 8l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 function readJsonFiles(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs
@@ -149,7 +154,7 @@ export function createPortal(ctx) {
   <div class="card sidebar-card">
     <h2>City guides</h2>
     <ul class="cat-list">
-      ${topCities.map((c) => `<li><a href="${categoryUrl(c.slug)}"><span>${S.escapeHtml(c.name)}</span><span>&rarr;</span></a></li>`).join("\n      ")}
+      ${topCities.map((c) => `<li><a href="${categoryUrl(c.slug)}"><span>${S.escapeHtml(c.name)}</span><span>${ARROW}</span></a></li>`).join("\n      ")}
     </ul>
   </div>
   <div class="card sidebar-card">
@@ -222,30 +227,30 @@ ${heroBlock(articles, releases)}
 <div class="two-col-layout">
   <div>
     <section class="section-block" aria-label="Latest news">
-      <div class="section-head"><h2>Latest News</h2><a href="/news/">All news &rarr;</a></div>
+      <div class="section-head"><h2>Latest News</h2><a href="/news/">All news ${ARROW}</a></div>
       <div class="cards-grid">
         ${latest.length ? latest.map((a) => articleCard(a, "h3")).join("\n") : '<div class="card prose-card"><p>No news articles yet.</p></div>'}
       </div>
     </section>
 
     <section class="section-block" aria-label="Project launches">
-      <div class="section-head"><h2>Project Launches</h2><a href="${categoryUrl("project-launches")}">All launches &rarr;</a></div>
+      <div class="section-head"><h2>Project Launches</h2><a href="${categoryUrl("project-launches")}">All launches ${ARROW}</a></div>
       <div class="news-list">
         ${launches.length ? launches.map((a) => articleRow(a)).join("\n") : '<p class="muted">No launches reported yet.</p>'}
       </div>
     </section>
 
     <section class="section-block" aria-label="City-wise news">
-      <div class="section-head"><h2>City-wise News</h2><a href="${categoryUrl("city-guides")}">All city guides &rarr;</a></div>
+      <div class="section-head"><h2>City-wise News</h2><a href="${categoryUrl("city-guides")}">All city guides ${ARROW}</a></div>
       <div class="city-columns">${cityColumns}</div>
     </section>
 
     <section class="section-block" aria-label="Latest press releases">
-      <div class="section-head"><h2>Latest Press Releases</h2><a href="/press-releases/">All ${releases.length} releases &rarr;</a></div>
+      <div class="section-head"><h2>Latest Press Releases</h2><a href="/press-releases/">All ${releases.length} releases ${ARROW}</a></div>
       <div class="news-list">
         ${latestReleases.length ? latestReleases.map((r) => releaseRow(r)).join("\n") : '<p class="muted">No releases published yet.</p>'}
       </div>
-      <p class="section-foot"><a href="/submit/">Submit your own release, free &rarr;</a></p>
+      <p class="section-foot"><a href="/submit/">Submit your own release, free ${ARROW}</a></p>
     </section>
 
     <section class="section-block" aria-label="Trending">
@@ -408,7 +413,7 @@ ${heroBlock(articles, releases)}
     ${
       related.length
         ? `<section class="section-block" style="margin-top:2rem;">
-      <div class="section-head"><h2>Related</h2><a href="${categoryUrl(catSlug)}">More in ${S.escapeHtml(catName)} &rarr;</a></div>
+      <div class="section-head"><h2>Related</h2><a href="${categoryUrl(catSlug)}">More in ${S.escapeHtml(catName)} ${ARROW}</a></div>
       <div class="cards-grid related-feed">${related.map((o) => articleCard(o, "h3")).join("\n")}</div>
     </section>`
         : ""
@@ -459,7 +464,7 @@ ${heroBlock(articles, releases)}
         <h1 class="page-title">${S.escapeHtml(author.name)}</h1>
         <p class="author-role-line">${S.escapeHtml(author.role || "Reporter")}, ${S.escapeHtml(cfg.SITE_NAME)}</p>
         <p>${S.escapeHtml(author.bio || "")}</p>
-        ${author.linkedin ? `<p><a href="${S.escapeHtml(author.linkedin)}" target="_blank" rel="noopener">LinkedIn profile &rarr;</a></p>` : ""}
+        ${author.linkedin ? `<p><a href="${S.escapeHtml(author.linkedin)}" target="_blank" rel="noopener">LinkedIn profile ${ARROW}</a></p>` : ""}
         <p class="muted">${mine.length} article${mine.length === 1 ? "" : "s"} published</p>
       </div>
     </header>
@@ -503,7 +508,7 @@ ${heroBlock(articles, releases)}
       <p class="section-foot"><a class="btn btn-accent btn-sm" href="/submit/">Submit a press release</a></p>`;
     } else {
       main = `<div class="cards-grid">${items.length ? items.map((a) => articleCard(a, "h2")).join("\n") : '<div class="card prose-card"><p>No articles filed in this section yet. <a href="/press-releases/">Read the press releases</a>.</p></div>'}</div>
-      ${rels.length ? `<section class="section-block"><div class="section-head"><h2>Press releases</h2><a href="/press-releases/">All releases &rarr;</a></div><div class="news-list">${rels.slice(0, 5).map((r) => releaseRow(r)).join("\n")}</div></section>` : ""}`;
+      ${rels.length ? `<section class="section-block"><div class="section-head"><h2>Press releases</h2><a href="/press-releases/">All releases ${ARROW}</a></div><div class="news-list">${rels.slice(0, 5).map((r) => releaseRow(r)).join("\n")}</div></section>` : ""}`;
     }
 
     const hero = cat.image && S.isSafeAssetOrHttpUrl(cat.image)

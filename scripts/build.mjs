@@ -3,7 +3,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { buildExtraPages } from "./extra-pages.mjs";
-import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl } from "./portal.mjs";
+import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const SRC_DIR = path.join(ROOT_DIR, "src");
@@ -684,7 +684,7 @@ function renderSidebar(categoryCounts, activePromos, { release = null, category 
   const catItems = sidebarCats.map((cat) => {
     const slug = S.slugify(cat);
     return `<li><a href="/category/${slug}/"><span>${S.escapeHtml(cat)}</span><span>${categoryCounts[cat] || 0}</span></a></li>`;
-  }).join("") + `<li><a href="/press-releases/"><span>All press releases</span><span>&rarr;</span></a></li>`;
+  }).join("") + `<li><a href="/press-releases/"><span>All press releases</span><span>${ARROW}</span></a></li>`;
 
   return `<aside class="sidebar" aria-label="Sidebar">
   ${topHtml}
@@ -792,7 +792,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
   })();
   const clusterHtml = clusterPeers.length
     ? `<section class="section-block" aria-label="All ${S.escapeHtml(brandName)} releases">
-  <div class="section-head"><h2>All ${S.escapeHtml(brandName)} releases</h2>${hasWebsite ? `<a href="${S.escapeHtml(r.website)}" target="_blank" rel="${websiteRel}">${S.escapeHtml(brandSiteHost)} &rarr;</a>` : `<a href="/company/${encodeURIComponent(compSlug)}/">Every release &rarr;</a>`}</div>
+  <div class="section-head"><h2>All ${S.escapeHtml(brandName)} releases</h2>${hasWebsite ? `<a href="${S.escapeHtml(r.website)}" target="_blank" rel="${websiteRel}">${S.escapeHtml(brandSiteHost)} ${ARROW}</a>` : `<a href="/company/${encodeURIComponent(compSlug)}/">Every release ${ARROW}</a>`}</div>
   <ul class="cat-list">
     ${clusterPeers.map((peer) => `<li><a href="/press-release/${encodeURIComponent(peer.slug)}/"><span>${S.escapeHtml(peer.title)}</span><span>${S.escapeHtml(S.formatDate(peer.published_at || peer.submitted_at || ""))}</span></a></li>`).join("\n    ")}
   </ul>
@@ -801,7 +801,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
 
   const relatedHtml = related.length
     ? `<section class="section-block" style="margin-top:2rem;">
-  <div class="section-head"><h2>Related Releases</h2><a href="/category/${encodeURIComponent(catSlug)}/">More in ${S.escapeHtml(r.category)} &rarr;</a></div>
+  <div class="section-head"><h2>Related Releases</h2><a href="/category/${encodeURIComponent(catSlug)}/">More in ${S.escapeHtml(r.category)} ${ARROW}</a></div>
   <div class="cards-grid related-feed">
     ${related.map((item) => renderReleaseCard(item, "h3")).join("\n")}
   </div>
@@ -1104,7 +1104,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
             <div class="field-meta-row"><span>Up to 8, comma separated. Tags build the topic hubs and the related release links.</span></div>
           </div>
           <div class="wizard-nav" style="justify-content:flex-end;">
-            <button id="next-step-1" type="button" class="btn btn-accent">Continue to the release &rarr;</button>
+            <button id="next-step-1" type="button" class="btn btn-accent">Continue to the release ${ARROW}</button>
           </div>
         </section>
 
@@ -1146,8 +1146,8 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
             </div>
           </div>
           <div class="wizard-nav">
-            <button id="prev-step-2" type="button" class="btn btn-outline">&larr; Back</button>
-            <button id="next-step-2" type="button" class="btn btn-accent">Continue to contact &rarr;</button>
+            <button id="prev-step-2" type="button" class="btn btn-outline">${ARROW_BACK} Back</button>
+            <button id="next-step-2" type="button" class="btn btn-accent">Continue to contact ${ARROW}</button>
           </div>
         </section>
 
@@ -1190,7 +1190,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
           </div>
           <p class="terms-note">By submitting you confirm the release is accurate, that you hold the rights to every image, and that you are authorized to send it for the organization. Submissions are checked under our <a href="/editorial-policy/">Editorial Policy</a> and <a href="/guidelines/">Submission Guidelines</a>.</p>
           <div class="wizard-nav">
-            <button id="prev-step-3" type="button" class="btn btn-outline">&larr; Back</button>
+            <button id="prev-step-3" type="button" class="btn btn-outline">${ARROW_BACK} Back</button>
             <div class="btn-row">
               <button id="copy-release-btn" type="button" class="btn btn-outline" hidden>Copy release text</button>
               <button id="submit-release-btn" type="submit" class="btn btn-accent">Submit press release</button>
@@ -2690,7 +2690,7 @@ ${llmsReleases.join("\n")}
       .replace(/&middot;/g, "\u00b7")
       .replace(/&hellip;/g, "\u2026")
       .replace(/&copy;/g, "\u00a9")
-      .replace(/&rarr;/g, "\u2192")
+      .replace(/${ARROW}/g, "\u2192")
       .replace(/[ \t]+/g, " ")
       .split("\n")
       .map((line) => line.trim())

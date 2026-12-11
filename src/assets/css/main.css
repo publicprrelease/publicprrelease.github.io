@@ -1309,3 +1309,10 @@ a:hover { color: var(--accent); }
 .credit-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin: 1rem 0; }
 .credit-table th, .credit-table td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 .credit-table th { font-family: var(--font-sans); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+
+/* Link arrows: inline SVG, so they stay legible where the → glyph shrinks to a dash */
+.arrow { width: 0.85em; height: 0.85em; display: inline-block; vertical-align: -0.06em; margin-left: 0.3em; flex: none; }
+.arrow-back { margin-left: 0; margin-right: 0.3em; }
+.section-head a .arrow, .section-head span .arrow { width: 1.1em; height: 1.1em; }
+.cat-list a .arrow { margin-left: 0; width: 1em; height: 1em; }
+.btn .arrow { vertical-align: -0.08em; }
