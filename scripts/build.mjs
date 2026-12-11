@@ -1238,7 +1238,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
     return `<div class="card form-card">
   <h1 class="page-title">Content Desk</h1>
   <p class="lead">This site is edited through a free, git-based CMS. You sign in with GitHub, open a story or a release, change it and save. The save is committed to the repository and the site rebuilds by itself in about a minute.</p>
-  <p style="margin-top:1.25rem;"><a class="btn btn-navy" href="https://app.pagescms.org/" target="_blank" rel="noopener">Open the content editor</a></p>
+  <p style="margin-top:1.25rem;"><a class="btn btn-navy" href="https://app.pagescms.org/" target="_blank" rel="noopener">Open the content editor</a> <a class="btn btn-outline" href="/admin/news/" style="margin-left:0.5rem;">News desk</a></p>
 
   <h2 style="font-size:1.25rem;margin-top:1.75rem;">First time only</h2>
   <ol style="padding-left:1.25rem;line-height:1.8;">
@@ -1441,6 +1441,110 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, adminCrumbs)],
       extraScripts: supabaseConfigured ? ["/assets/js/admin.js"] : [],
       bodyHtml: adminBodyHtml
+    })
+  );
+
+  // News desk (/admin/news/): create and edit news articles in Supabase.
+  const newsCrumbs = [{ name: "Home", path: "/" }, { name: "News desk", path: "/admin/news/" }];
+  const newsCategories = [
+    ["market-news", "Market News"],
+    ["project-launches", "Project Launches"],
+    ["policy-rera", "Policy & RERA"],
+    ["city-guides", "City Guides"],
+    ["gurgaon", "Gurgaon"],
+    ["noida", "Noida"],
+    ["delhi-ncr", "Delhi NCR"],
+    ["mumbai", "Mumbai"],
+    ["bengaluru", "Bengaluru"],
+    ["home-buying-tips", "Home Buying Tips"]
+  ];
+  const newsCatOptions = newsCategories
+    .map(([slug, name]) => `<option value="${slug}">${name}</option>`)
+    .join("");
+  const newsBody = supabaseConfigured
+    ? `<div class="card form-card">
+  <h1 class="page-title">News desk</h1>
+  <div id="news-alert" class="alert" hidden role="alert"></div>
+  <section id="news-login-section">
+    <p class="lead">Sign in with the admin account to write and edit news articles. Press releases and promotions stay on the <a href="/admin/">editor desk</a>.</p>
+    <form id="news-login-form" class="form-grid" style="max-width:420px;">
+      <div class="field"><label for="news-login-email">Admin email</label><input id="news-login-email" type="email" required autocomplete="username"></div>
+      <div class="field"><label for="news-login-password">Password</label><input id="news-login-password" type="password" required autocomplete="current-password"></div>
+      <div><button class="btn btn-navy" type="submit">Sign in</button></div>
+    </form>
+  </section>
+  <section id="news-dashboard" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+      <h2 style="margin:0;">Articles</h2>
+      <button id="news-logout" type="button" class="btn btn-outline btn-sm">Sign out</button>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Headline</th><th>Section</th><th>State</th><th>Published</th><th>Actions</th></tr></thead>
+        <tbody id="news-articles-body"><tr><td colspan="5">Loading...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card form-card" style="margin-top:1.5rem;">
+      <h2 id="news-form-heading" style="margin-top:0;">Write a news article</h2>
+      <form id="news-form" class="form-grid">
+        <div class="form-grid form-grid-2">
+          <div class="field"><label for="news-title">Headline *</label><input id="news-title" type="text" required></div>
+          <div class="field"><label for="news-slug">Slug *</label><input id="news-slug" type="text" required pattern="[a-z0-9-]+" placeholder="gurgaon-resale-prices-q4"></div>
+        </div>
+        <div class="field"><label for="news-dek">Standfirst *</label><textarea id="news-dek" rows="2" required></textarea></div>
+        <div class="form-grid form-grid-2">
+          <div class="field"><label for="news-category">Section *</label><select id="news-category">${newsCatOptions}</select></div>
+          <div class="field"><label for="news-author">Author *</label><select id="news-author"></select></div>
+        </div>
+        <div class="form-grid form-grid-2">
+          <div class="field"><label for="news-published">Published *</label><input id="news-published" type="datetime-local" required></div>
+          <div class="field"><label for="news-status">Status *</label><select id="news-status"><option value="draft">draft</option><option value="published">published</option><option value="archived">archived</option></select></div>
+        </div>
+        <div class="field"><label for="news-body">Body (HTML) *</label><textarea id="news-body" rows="12" required></textarea></div>
+        <div class="form-grid form-grid-2">
+          <div class="field"><label for="news-image">Lead image URL</label><input id="news-image" type="text" placeholder="/assets/img/news/story.jpg"></div>
+          <div class="field"><label for="news-image-alt">Image alt text</label><input id="news-image-alt" type="text"></div>
+        </div>
+        <div class="form-grid form-grid-2">
+          <div class="field"><label for="news-seo-title">SEO title</label><input id="news-seo-title" type="text"></div>
+          <div class="field"><label for="news-tags">Tags (comma-separated)</label><input id="news-tags" type="text"></div>
+        </div>
+        <div class="field"><label for="news-seo-desc">Meta description</label><textarea id="news-seo-desc" rows="2"></textarea></div>
+        <div class="form-grid form-grid-2">
+          <label style="display:flex;align-items:center;gap:0.5rem;font-weight:600;"><input id="news-featured" type="checkbox"> Featured (homepage lead)</label>
+          <label style="display:flex;align-items:center;gap:0.5rem;font-weight:600;"><input id="news-trending" type="checkbox"> Trending</label>
+        </div>
+        <div class="form-grid form-grid-2">
+          <label style="display:flex;align-items:center;gap:0.5rem;font-weight:600;"><input id="news-sponsored" type="checkbox"> Sponsored</label>
+          <label style="display:flex;align-items:center;gap:0.5rem;font-weight:600;"><input id="news-sample" type="checkbox"> Sample placeholder (noindex)</label>
+        </div>
+        <div class="action-row">
+          <button type="submit" class="btn btn-navy">Save article</button>
+          <button id="news-reset" type="button" class="btn btn-outline">Clear form</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>`
+    : `<div class="card form-card">
+  <h1 class="page-title">News desk</h1>
+  <p class="lead">News articles are written in the git-based content editor, alongside press releases.</p>
+  <p>Open the content editor, choose <strong>News articles</strong>, and fill in the headline, standfirst, section, author, body, lead image, the featured and trending flags, the sponsored flag and the SEO title and description. Saving commits to the repository and the site rebuilds.</p>
+  <p style="margin-top:1.25rem;"><a class="btn btn-navy" href="https://app.pagescms.org/" target="_blank" rel="noopener">Open the content editor</a></p>
+  <p style="margin-top:1rem;font-size:0.9rem;color:var(--ink-muted);">To use this Supabase-backed desk instead, set SUPABASE_URL and SUPABASE_ANON_KEY in config.js and run <code>supabase/portal.sql</code>.</p>
+</div>`;
+
+  writeOut(
+    "admin/news/index.html",
+    renderLayout({
+      cfg,
+      title: "News desk",
+      description: "Write and edit news articles.",
+      canonicalPath: "/admin/news/",
+      robots: "noindex, nofollow",
+      jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, newsCrumbs)],
+      extraScripts: supabaseConfigured ? ["/assets/js/admin-news.js"] : [],
+      bodyHtml: newsBody
     })
   );
 
