@@ -199,12 +199,20 @@ export function createPortal(ctx) {
 </section>`;
   }
 
+  function headlineRow(a) {
+    return `<article class="headline-row">
+      <a class="headline-cat" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
+      <h3 class="headline-row-title"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></h3>
+      <time class="headline-row-date" datetime="${S.escapeHtml(a.published_at)}">${S.escapeHtml(S.formatDate(a.published_at))}</time>
+    </article>`;
+  }
+
   function renderHomePage() {
     const { articles, releases } = ctx;
     const bySection = (slug) => articles.filter((a) => a.category === slug);
     const heroSlugs = new Set([(articles.find((a) => a.is_featured) || articles[0] || {}).slug]);
     articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 4).forEach((a) => heroSlugs.add(a.slug));
-    const latest = articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 6);
+    const latest = articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 8);
     const launches = bySection("project-launches").slice(0, 3);
     const trending = (articles.filter((a) => a.is_trending).length ? articles.filter((a) => a.is_trending) : articles.slice(0, 5)).slice(0, 5);
     const latestReleases = releases.slice(0, 5);
@@ -226,16 +234,22 @@ export function createPortal(ctx) {
       })
       .join("\n    ");
 
+    const brief = articles.slice(0, 3);
     const body = `<div class="home-topbar-date" hidden>${S.escapeHtml(todayLabel)}</div>
 ${heroBlock(articles, releases)}
+<div class="brief-strip">
+  <span class="brief-label">Latest</span>
+  ${brief.map((a) => `<a class="brief-item" href="${articleUrl(a)}"><span class="brief-cat">${S.escapeHtml(categoryLabel(a.category))}</span>${S.escapeHtml(a.title)}</a>`).join("\n  ")}
+</div>
 
 <div class="two-col-layout">
   <div>
     <section class="section-block" aria-label="Latest news">
       <div class="section-head"><h2>Latest News</h2><a href="/news/">All news ${ARROW}</a></div>
       <div class="cards-grid">
-        ${latest.length ? latest.map((a) => articleCard(a, "h3")).join("\n") : '<div class="card prose-card"><p>No news articles yet.</p></div>'}
+        ${latest.length ? latest.slice(0, 3).map((a) => articleCard(a, "h3")).join("\n") : '<div class="card prose-card"><p>No news articles yet.</p></div>'}
       </div>
+      ${latest.length > 3 ? `<div class="headline-run">${latest.slice(3).map((a) => headlineRow(a)).join("\n")}</div>` : ""}
     </section>
 
     <section class="section-block" aria-label="Project launches">
