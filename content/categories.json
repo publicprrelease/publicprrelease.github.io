@@ -15,10 +15,10 @@
       "name": "Project Launches",
       "type": "news",
       "description": "New residential and commercial launches, what is on offer and the RERA status of each one.",
-      "image": "/assets/img/news/gurgaon-financial-district.webp",
-      "image_alt": "High-rise towers under construction, with tower cranes above them",
-      "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
-      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Highrises_under_construction_near_Financial_district.jpg"
+      "image": "/assets/img/releases/blubay-gallery-karjat.webp",
+      "image_alt": "The open-air theatre steps beside the lagoon at BluBay, Karjat",
+      "image_credit": "Photo: BluBay by ORA Land, from the gallery on blubay.in",
+      "image_credit_url": "https://blubay.in/gallery/"
     },
     {
       "slug": "policy-rera",
@@ -66,10 +66,10 @@
       "slug": "gurgaon",
       "name": "Gurgaon",
       "parent": "city-guides",
-      "image": "/assets/img/news/gurgaon-night.webp",
-      "image_alt": "Gurgaon's skyline at night, seen from a distance",
-      "image_credit": "Photo: Unknown23322 / Wikimedia Commons, CC BY-SA 4.0",
-      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Gurgaon-night-skyline.jpg",
+      "image": "/assets/img/releases/max-estate-361-gurugram.webp",
+      "image_alt": "Towers at Estate 361 by Max Estates on Dwarka Expressway, Gurugram, at dusk",
+      "image_credit": "Image: Max Estates, from the Estate 361 page on maxestates.in",
+      "image_credit_url": "https://maxestates.in/",
       "description": "Dwarka Expressway, Golf Course Road and the new sectors: launches, prices and the deals behind them."
     },
     {
