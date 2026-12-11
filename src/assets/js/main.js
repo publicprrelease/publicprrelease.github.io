@@ -154,6 +154,61 @@
     });
   }
 
+
+  // Sponsored popup: once per session, 20 seconds after arrival, easy to close.
+  var POPUP_SESSION_KEY = "ppr_popup_seen";
+
+  function setupTimedPopup(promo) {
+    if (!promo || !S.isSafeHttpUrl(promo.url)) return;
+    try {
+      if (sessionStorage.getItem(POPUP_SESSION_KEY)) return;
+    } catch (_err) { return; }
+
+    var delay = 20000;
+    var backdrop = document.createElement("div");
+    backdrop.className = "ppr-popup-backdrop";
+    backdrop.hidden = true;
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-labelledby", "popup-promo-title");
+    var imgHtml =
+      promo.image_url && S.isSafeAssetOrHttpUrl(promo.image_url)
+        ? '<img class="promo-img" src="' + S.escapeHtml(promo.image_url) + '" alt="' + S.escapeHtml(promo.title) + ' sponsored image" loading="lazy">'
+        : "";
+    backdrop.innerHTML =
+      '<div class="ppr-popup">' +
+      '<button type="button" class="ppr-popup-close" aria-label="Close promotion">&times;</button>' +
+      '<span class="badge badge-sponsored">Sponsored</span>' +
+      imgHtml +
+      '<h2 id="popup-promo-title">' + S.escapeHtml(promo.title) + "</h2>" +
+      '<p>' + S.escapeHtml(promo.text) + "</p>" +
+      '<a class="btn btn-navy btn-sm" href="' + S.escapeHtml(promo.url) + '" target="_blank" rel="sponsored noopener">' +
+      S.escapeHtml(promo.button_label || "Learn more") +
+      "</a></div>";
+    document.body.appendChild(backdrop);
+
+    function close() {
+      backdrop.hidden = true;
+      try { sessionStorage.setItem(POPUP_SESSION_KEY, "1"); } catch (_err) {}
+    }
+    backdrop.querySelector(".ppr-popup-close").addEventListener("click", close);
+    backdrop.addEventListener("click", function (e) { if (e.target === backdrop) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !backdrop.hidden) close(); });
+
+    setTimeout(function () {
+      try { if (sessionStorage.getItem(POPUP_SESSION_KEY)) return; } catch (_err) {}
+      backdrop.hidden = false;
+    }, delay);
+  }
+
+  function initTimedPopup() {
+    var el = document.getElementById("ppr-popup-promo-data");
+    if (!el) return;
+    var promo = null;
+    try { promo = JSON.parse(el.textContent || "null"); } catch (_err) { promo = null; }
+    if (promo) setupTimedPopup(promo);
+  }
+
   async function hydratePromotions() {
     var slots = document.querySelectorAll("[data-promo-slot]");
     var articleEl = document.querySelector("[data-release-context]");
@@ -211,11 +266,11 @@
   function renderReleaseCardHtml(r) {
     var imgHtml =
       r.image_url && S.isSafeAssetOrHttpUrl(r.image_url)
-        ? '<a class="release-card-img" href="' + (r._liveOnly ? "/release/?slug=" + encodeURIComponent(r.slug) : "/releases/" + encodeURIComponent(r.slug) + "/") + '"><img src="' + S.escapeHtml(r.image_url) + '" alt="' + S.escapeHtml(r.title) + '" loading="lazy" width="800" height="420"></a>'
+        ? '<a class="release-card-img" href="' + (r._liveOnly ? "/release/?slug=" + encodeURIComponent(r.slug) : "/press-release/" + encodeURIComponent(r.slug) + "/") + '"><img src="' + S.escapeHtml(r.image_url) + '" alt="' + S.escapeHtml(r.title) + '" loading="lazy" width="800" height="420"></a>'
         : "";
     var catSlug = S.slugify(r.category);
     var compSlug = r.company_slug || S.slugify(r.company);
-    var relUrl = r._liveOnly ? "/release/?slug=" + encodeURIComponent(r.slug) : "/releases/" + encodeURIComponent(r.slug) + "/";
+    var relUrl = r._liveOnly ? "/release/?slug=" + encodeURIComponent(r.slug) : "/press-release/" + encodeURIComponent(r.slug) + "/";
     return (
       '<article class="card release-card" data-release-slug="' + S.escapeHtml(r.slug) + '">' +
       imgHtml +
@@ -455,6 +510,7 @@
     initShareButtons();
     initSearch();
     initLiveReleaseViewer();
+    initTimedPopup();
     hydratePromotions();
   });
 })(window);

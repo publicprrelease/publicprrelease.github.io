@@ -7,22 +7,16 @@
 })(typeof self !== "undefined" ? self : globalThis, function () {
   "use strict";
 
+  // NewsPRly sections. These drive the submit form, the admin dropdowns and the
+  // section pages. Existing releases keep whatever category they were filed
+  // under; their old /category/ pages are still generated from that value.
   var CATEGORIES = [
-    "Business",
-    "Finance",
-    "Technology",
-    "Health",
-    "Energy",
-    "Real Estate",
-    "Retail & E-commerce",
-    "Policy & Regulation",
-    "Manufacturing",
-    "Media & Entertainment",
-    "Science",
-    "Travel & Hospitality",
-    "Education",
-    "Sports",
-    "Nonprofit & ESG"
+    "Market News",
+    "Project Launches",
+    "Policy & RERA",
+    "City Guides",
+    "Home Buying Tips",
+    "Press Releases"
   ];
 
   var SPAM_TERMS = [
@@ -39,7 +33,18 @@
     "buy followers",
     "hacked account",
     "darkweb",
-    "escort service"
+    "escort service",
+    "casino",
+    "betting tips",
+    "crypto investment",
+    "crypto signal",
+    "adult content",
+    "adult video",
+    "pharmacy online",
+    "pharma wholesale",
+    "buy prescription drugs",
+    "sports betting",
+    "loan approval guaranteed"
   ];
 
   function escapeHtml(str) {

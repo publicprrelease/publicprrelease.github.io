@@ -1,0 +1,611 @@
+// NewsPRly portal: articles, authors, sections and the news homepage.
+//
+// The site is a static build. News articles live in content/articles/ (one JSON
+// file each), authors in content/authors/, and the section list in
+// content/categories.json. When Supabase is configured, published rows in the
+// `articles` table are merged in the same way releases already are, so the
+// admin desk can write news without touching the repository.
+import fs from "node:fs";
+import path from "node:path";
+
+function readJsonFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => {
+      try {
+        return { ...JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), __file: f };
+      } catch (err) {
+        throw new Error(`content file ${path.join(dir, f)} is not valid JSON: ${err.message}`);
+      }
+    });
+}
+
+export function loadPortalContent(contentDir) {
+  const categoriesPath = path.join(contentDir, "categories.json");
+  const categories = fs.existsSync(categoriesPath)
+    ? JSON.parse(fs.readFileSync(categoriesPath, "utf8"))
+    : { sections: [], cities: [] };
+  const authors = readJsonFiles(path.join(contentDir, "authors")).sort((a, b) => a.name.localeCompare(b.name));
+  const articles = readJsonFiles(path.join(contentDir, "articles"));
+  return { categories, authors, articles };
+}
+
+export function articleUrl(a) {
+  return `/news/${encodeURIComponent(a.slug)}/`;
+}
+export function authorUrl(slug) {
+  return `/author/${encodeURIComponent(slug)}/`;
+}
+export function categoryUrl(slug) {
+  return `/category/${encodeURIComponent(slug)}/`;
+}
+export function releaseUrl(r) {
+  return `/press-release/${encodeURIComponent(r.slug)}/`;
+}
+
+export function readingTime(html, S) {
+  const words = S.stripHtml(String(html || "")).split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+}
+
+export function createPortal(ctx) {
+  const { cfg, S, content } = ctx;
+  const sections = content.categories.sections || [];
+  const cities = content.categories.cities || [];
+  const authors = content.authors || [];
+  const sectionBySlug = new Map(sections.map((s) => [s.slug, s]));
+  const cityBySlug = new Map(cities.map((c) => [c.slug, c]));
+  const authorBySlug = new Map(authors.map((a) => [a.slug, a]));
+
+  function categoryLabel(slug) {
+    return (sectionBySlug.get(slug) || cityBySlug.get(slug) || { name: slug }).name;
+  }
+
+  function articleCard(a, headingTag = "h3") {
+    const author = authorBySlug.get(a.author) || authors[0] || { name: "NewsPRly Desk", slug: "newsprly-desk" };
+    const img = a.image_url && S.isSafeAssetOrHttpUrl(a.image_url);
+    return `<article class="card release-card" data-article-slug="${S.escapeHtml(a.slug)}">
+  ${img ? `<a class="release-card-img" href="${articleUrl(a)}"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" loading="lazy" width="800" height="420"></a>` : ""}
+  <div class="release-card-body">
+    <div class="badge-row">
+      <a class="badge badge-cat" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
+      ${a.is_sample ? '<span class="badge badge-sample">Sample</span>' : ""}
+      ${a.is_sponsored ? '<span class="badge badge-sponsored">Sponsored</span>' : ""}
+    </div>
+    <${headingTag} class="release-card-title"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></${headingTag}>
+    <p class="release-summary-clamp">${S.escapeHtml(a.dek)}</p>
+    <div class="release-meta">
+      <span>${S.escapeHtml(author.name)}</span>
+      <time datetime="${S.escapeHtml(a.published_at)}">${S.escapeHtml(S.formatDate(a.published_at))}</time>
+    </div>
+  </div>
+</article>`;
+  }
+
+  function articleRow(a, index = null) {
+    const img = a.image_url && S.isSafeAssetOrHttpUrl(a.image_url);
+    return `<article class="news-row">
+  ${index !== null ? `<span class="trending-rank" aria-hidden="true">${index}</span>` : ""}
+  <div class="news-row-text">
+    <p class="kicker"><a href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>${a.is_sample ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Sample</span>' : ""}</p>
+    <h3 class="news-row-title"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></h3>
+    <p class="news-row-meta">${S.escapeHtml((authorBySlug.get(a.author) || {}).name || "")} &middot; <time datetime="${S.escapeHtml(a.published_at)}">${S.escapeHtml(S.formatDate(a.published_at))}</time></p>
+  </div>
+  ${img ? `<a class="news-row-img" href="${articleUrl(a)}"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" loading="lazy" width="160" height="104"></a>` : ""}
+</article>`;
+  }
+
+  function releaseRow(r) {
+    return `<article class="news-row">
+  <div class="news-row-text">
+    <p class="kicker"><span class="kicker-label pr-label">Press Release</span><span class="kicker-sep">&middot;</span>${S.escapeHtml(r.company)}</p>
+    <h3 class="news-row-title"><a href="${releaseUrl(r)}">${S.escapeHtml(r.title)}</a></h3>
+    <p class="news-row-meta"><time datetime="${S.escapeHtml(r.published_at || r.submitted_at)}">${S.escapeHtml(S.formatDate(r.published_at || r.submitted_at))}</time></p>
+  </div>
+</article>`;
+  }
+
+  function newsletterBlock() {
+    const configured = Boolean(cfg.NEWSLETTER_ENDPOINT);
+    return `<div class="card sidebar-card newsletter-card">
+    <h2>Morning property brief</h2>
+    <p class="sidebar-note">One email each weekday with the market, policy and city stories that moved. No sponsor copy.</p>
+    ${
+      configured
+        ? `<form class="newsletter-form" action="${S.escapeHtml(cfg.NEWSLETTER_ENDPOINT)}" method="post">
+      <label class="sr-only" for="newsletter-email">Email address</label>
+      <input id="newsletter-email" name="email" type="email" required placeholder="you@example.com">
+      <button class="btn btn-navy btn-sm" type="submit">Subscribe</button>
+    </form>`
+        : `<p class="sidebar-note" style="margin-bottom:0;"><a href="/contact/">Email the desk</a> to be added to the list while the signup form is being connected.</p>`
+    }
+  </div>`;
+  }
+
+  function sidebar(ctx2 = {}) {
+    const promo = ctx.pickPromo(ctx.activePromos, "sidebar_card");
+    const topCities = cities.slice(0, 5);
+    return `<aside class="sidebar" aria-label="Sidebar">
+  <div class="card sidebar-card submit-cta">
+    <h2>Submit a press release</h2>
+    <p class="sidebar-note">Free distribution to readers, journalists and search. Every submission is read by an editor before it publishes.</p>
+    <a class="btn btn-accent btn-sm" href="/submit/">Submit free PR</a>
+  </div>
+  ${newsletterBlock()}
+  <div data-promo-slot="sidebar_card" class="sponsored-slot">
+    ${promo ? ctx.renderPromoBlock(promo, "sidebar_card") : ""}
+  </div>
+  <div class="card sidebar-card">
+    <h2>City guides</h2>
+    <ul class="cat-list">
+      ${topCities.map((c) => `<li><a href="${categoryUrl(c.slug)}"><span>${S.escapeHtml(c.name)}</span><span>&rarr;</span></a></li>`).join("\n      ")}
+    </ul>
+  </div>
+  <div class="card sidebar-card">
+    <h2>Sections</h2>
+    <ul class="cat-list">
+      ${sections.filter((s) => s.type !== "releases").map((s) => `<li><a href="${categoryUrl(s.slug)}"><span>${S.escapeHtml(s.name)}</span><span>${(ctx.articleCounts[s.slug] || 0) || ""}</span></a></li>`).join("\n      ")}
+      <li><a href="/press-releases/"><span>Press Releases</span><span>${ctx.releases.length}</span></a></li>
+    </ul>
+  </div>
+</aside>`;
+  }
+
+  function heroBlock(articles, releases) {
+    const featured = articles.find((a) => a.is_featured) || articles[0];
+    const side = articles.filter((a) => a !== featured).slice(0, 4);
+    if (!featured) {
+      return `<section class="portal-hero portal-hero-empty"><div class="hero-lead"><p class="kicker">Market News</p><h2 class="hero-title">No news articles published yet</h2><p class="hero-dek">The desk is preparing the first reports. Press releases are already live.</p><a class="btn btn-navy btn-sm" href="/press-releases/">Read the press releases</a></div></section>`;
+    }
+    const img = featured.image_url && S.isSafeAssetOrHttpUrl(featured.image_url);
+    return `<section class="portal-hero" aria-label="Top stories">
+  <article class="hero-lead">
+    ${img ? `<a class="hero-lead-img" href="${articleUrl(featured)}"><img src="${S.escapeHtml(featured.image_url)}" alt="${S.escapeHtml(featured.image_alt || featured.title)}" width="800" height="450" fetchpriority="high"></a>` : ""}
+    <p class="kicker"><a href="${categoryUrl(featured.category)}">${S.escapeHtml(categoryLabel(featured.category))}</a>${featured.is_sample ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Sample</span>' : ""}</p>
+    <h2 class="hero-title"><a href="${articleUrl(featured)}">${S.escapeHtml(featured.title)}</a></h2>
+    <p class="hero-dek">${S.escapeHtml(featured.dek)}</p>
+    <p class="byline-line">${S.escapeHtml((authorBySlug.get(featured.author) || {}).name || "")} &middot; <time datetime="${S.escapeHtml(featured.published_at)}">${S.escapeHtml(S.formatDate(featured.published_at))}</time> &middot; ${readingTime(featured.body, S)} min read</p>
+  </article>
+  <div class="hero-side">
+    ${side
+      .map(
+        (a) => `<article class="hero-side-item">
+      <p class="kicker"><a href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a></p>
+      <h3 class="hero-side-title"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></h3>
+      <p class="hero-side-meta"><time datetime="${S.escapeHtml(a.published_at)}">${S.escapeHtml(S.formatDate(a.published_at))}</time></p>
+    </article>`
+      )
+      .join("\n    ")}
+  </div>
+</section>`;
+  }
+
+  function renderHomePage() {
+    const { articles, releases } = ctx;
+    const bySection = (slug) => articles.filter((a) => a.category === slug);
+    const latest = articles.slice(0, 6);
+    const launches = bySection("project-launches").slice(0, 3);
+    const trending = (articles.filter((a) => a.is_trending).length ? articles.filter((a) => a.is_trending) : articles.slice(0, 5)).slice(0, 5);
+    const latestReleases = releases.slice(0, 5);
+    const todayLabel = new Intl.DateTimeFormat("en-IN", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Kolkata"
+    }).format(new Date());
+
+    const cityColumns = cities
+      .map((c) => {
+        const items = articles.filter((a) => a.category === c.slug).slice(0, 2);
+        return `<div class="city-col">
+      <h3 class="city-col-head"><a href="${categoryUrl(c.slug)}">${S.escapeHtml(c.name)}</a></h3>
+      ${items.length ? items.map((a) => `<p class="city-col-item"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></p>`).join("\n      ") : `<p class="city-col-item muted">No reports filed yet.</p>`}
+    </div>`;
+      })
+      .join("\n    ");
+
+    const body = `<div class="home-topbar-date" hidden>${S.escapeHtml(todayLabel)}</div>
+${heroBlock(articles, releases)}
+
+<div class="two-col-layout">
+  <div>
+    <section class="section-block" aria-label="Latest news">
+      <div class="section-head"><h2>Latest News</h2><a href="/news/">All news &rarr;</a></div>
+      <div class="cards-grid">
+        ${latest.length ? latest.map((a) => articleCard(a, "h3")).join("\n") : '<div class="card prose-card"><p>No news articles yet.</p></div>'}
+      </div>
+    </section>
+
+    <section class="section-block" aria-label="Project launches">
+      <div class="section-head"><h2>Project Launches</h2><a href="${categoryUrl("project-launches")}">All launches &rarr;</a></div>
+      <div class="news-list">
+        ${launches.length ? launches.map((a) => articleRow(a)).join("\n") : '<p class="muted">No launches reported yet.</p>'}
+      </div>
+    </section>
+
+    <section class="section-block" aria-label="City-wise news">
+      <div class="section-head"><h2>City-wise News</h2><a href="${categoryUrl("city-guides")}">All city guides &rarr;</a></div>
+      <div class="city-columns">${cityColumns}</div>
+    </section>
+
+    <section class="section-block" aria-label="Latest press releases">
+      <div class="section-head"><h2>Latest Press Releases</h2><a href="/press-releases/">All ${releases.length} releases &rarr;</a></div>
+      <div class="news-list">
+        ${latestReleases.length ? latestReleases.map((r) => releaseRow(r)).join("\n") : '<p class="muted">No releases published yet.</p>'}
+      </div>
+      <p class="section-foot"><a href="/submit/">Submit your own release, free &rarr;</a></p>
+    </section>
+
+    <section class="section-block" aria-label="Trending">
+      <div class="section-head"><h2>Trending</h2><span class="section-meta">Most read this week</span></div>
+      <div class="news-list trending-list">
+        ${trending.map((a, i) => articleRow(a, i + 1)).join("\n")}
+      </div>
+    </section>
+  </div>
+  ${sidebar()}
+</div>`;
+
+    const crumbs = [{ name: "Home", path: "/" }];
+    const orgJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: cfg.SITE_NAME,
+      alternateName: "NewsPRly",
+      url: cfg.SITE_URL,
+      description: cfg.SITE_TAGLINE,
+      logo: { "@type": "ImageObject", url: `${cfg.SITE_URL}/assets/img/logo-512.png`, width: 512, height: 512 },
+      ...(cfg.CONTACT_EMAIL ? { email: cfg.CONTACT_EMAIL } : {}),
+      ...(cfg.OFFICE_ADDRESS
+        ? { address: { "@type": "PostalAddress", streetAddress: cfg.OFFICE_ADDRESS } }
+        : {})
+    };
+    const webSiteJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: cfg.SITE_NAME,
+      url: cfg.SITE_URL,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${cfg.SITE_URL}/?q={search_term_string}`,
+        "query-input": "required name=search_term_string"
+      }
+    };
+
+    return ctx.renderLayout({
+      cfg,
+      title: cfg.SITE_NAME,
+      description: cfg.SITE_DESCRIPTION,
+      canonicalPath: "/",
+      pageAttr: "home",
+      navActive: "home",
+      jsonLdBlocks: [orgJsonLd, webSiteJsonLd, ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      exitPromo: ctx.pickPromo(ctx.activePromos, "exit_intent"),
+      popupPromo: ctx.pickPromo(ctx.activePromos, "exit_intent") || ctx.pickPromo(ctx.activePromos, "sidebar_card"),
+      bodyHtml: body
+    });
+  }
+
+  function renderArticlePage(a) {
+    const author = authorBySlug.get(a.author) || authors[0] || { name: "NewsPRly Desk", slug: "newsprly-desk", role: "Editorial Desk", bio: "" };
+    const isPress = false;
+    const catSlug = a.category;
+    const catName = categoryLabel(catSlug);
+    const crumbs = [
+      { name: "Home", path: "/" },
+      { name: catName, path: categoryUrl(catSlug) },
+      { name: a.title, path: articleUrl(a) }
+    ];
+    const img = a.image_url && S.isSafeAssetOrHttpUrl(a.image_url);
+    const published = a.published_at;
+    const modified = a.updated_at || published;
+    const related = ctx.articles
+      .filter((o) => o.slug !== a.slug)
+      .map((o) => ({ o, score: (o.category === a.category ? 2 : 0) + (o.tags || []).filter((t) => (a.tags || []).includes(t)).length }))
+      .filter((x) => x.score > 0)
+      .sort((x, y) => y.score - x.score)
+      .slice(0, 3)
+      .map((x) => x.o);
+    const canonicalUrl = ctx.toAbsoluteUrl(cfg.SITE_URL, articleUrl(a));
+    const encodedUrl = encodeURIComponent(canonicalUrl);
+    const encodedTitle = encodeURIComponent(a.title);
+
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      headline: a.title,
+      description: a.dek,
+      datePublished: published,
+      dateModified: modified,
+      articleSection: catName,
+      keywords: (a.tags || []).join(", "),
+      image: a.image_url ? [ctx.toAbsoluteUrl(cfg.SITE_URL, a.image_url)] : [`${cfg.SITE_URL}/assets/img/og-default.png`],
+      author: {
+        "@type": "Person",
+        name: author.name,
+        url: ctx.toAbsoluteUrl(cfg.SITE_URL, authorUrl(author.slug))
+      },
+      publisher: {
+        "@type": "Organization",
+        name: cfg.SITE_NAME,
+        url: cfg.SITE_URL,
+        logo: { "@type": "ImageObject", url: `${cfg.SITE_URL}/assets/img/logo-512.png`, width: 512, height: 512 }
+      },
+      mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
+      isAccessibleForFree: true
+    };
+
+    const sampleBanner = a.is_sample
+      ? `<div class="sample-banner" role="note"><strong>Sample article.</strong> This is placeholder copy supplied with the redesign, not a report. Replace it before the site is announced.</div>`
+      : "";
+
+    const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
+<div class="release-layout">
+  <div>
+    ${sampleBanner}
+    <article class="card article-card">
+      <header class="article-header">
+        <p class="kicker">
+          <a href="${categoryUrl(catSlug)}">${S.escapeHtml(catName)}</a>
+          ${a.is_sponsored ? '<span class="kicker-sep">&middot;</span><span class="badge badge-sponsored">Sponsored</span>' : ""}
+        </p>
+        <h1 class="page-title article-title">${S.escapeHtml(a.title)}</h1>
+        <p class="article-deck">${S.escapeHtml(a.dek)}</p>
+        <div class="article-byline byline-with-photo">
+          <a class="author-chip" href="${authorUrl(author.slug)}">
+            ${author.photo ? `<img class="author-avatar" src="${S.escapeHtml(author.photo)}" alt="${S.escapeHtml(author.name)}" width="40" height="40" loading="lazy">` : ""}
+            <span><strong>${S.escapeHtml(author.name)}</strong><br><span class="author-role">${S.escapeHtml(author.role || "Reporter")}</span></span>
+          </a>
+          <span class="byline-dot" aria-hidden="true">&middot;</span>
+          <span>Published <time datetime="${S.escapeHtml(published)}">${S.escapeHtml(S.formatDate(published))}</time></span>
+          ${modified !== published ? `<span class="byline-dot" aria-hidden="true">&middot;</span><span>Updated <time datetime="${S.escapeHtml(modified)}">${S.escapeHtml(S.formatDate(modified))}</time></span>` : ""}
+          <span class="byline-dot" aria-hidden="true">&middot;</span>
+          <span>${readingTime(a.body, S)} min read</span>
+        </div>
+      </header>
+      ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high">${a.image_credit ? `<figcaption class="image-credit">${S.escapeHtml(a.image_credit)}</figcaption>` : ""}</figure>` : ""}
+      <div data-promo-slot="in_article" hidden></div>
+      <div id="release-article-body" class="article-body">${S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false })}</div>
+      ${(a.tags || []).length ? `<div class="tag-row" aria-label="Topics">${a.tags.map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`).join("")}</div>` : ""}
+      <div class="share-bar" aria-label="Share this article">
+        <span class="share-label">Share:</span>
+        <button id="share-copy-btn" type="button" class="btn btn-outline btn-sm">Copy link</button>
+        <a class="btn btn-outline btn-sm" href="https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}" target="_blank" rel="noopener noreferrer">X</a>
+        <a class="btn btn-outline btn-sm" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="btn btn-outline btn-sm" href="https://wa.me/?text=${encodedTitle}%20${encodedUrl}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a class="btn btn-outline btn-sm" href="mailto:?subject=${encodedTitle}&body=${encodedUrl}">Email</a>
+      </div>
+      <section class="info-box author-box" aria-label="About the author">
+        <div class="author-box-inner">
+          ${author.photo ? `<img class="author-avatar author-avatar-lg" src="${S.escapeHtml(author.photo)}" alt="${S.escapeHtml(author.name)}" width="64" height="64" loading="lazy">` : ""}
+          <div>
+            <h2>${S.escapeHtml(author.name)}</h2>
+            <p>${S.escapeHtml(author.bio || "")}</p>
+            <p class="author-links">
+              <a href="${authorUrl(author.slug)}">More from ${S.escapeHtml(author.name)}</a>
+              ${author.linkedin ? ` &middot; <a href="${S.escapeHtml(author.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>` : ""}
+              <span> &middot; <a href="/editorial-policy/">Editorial policy</a></span>
+            </p>
+          </div>
+        </div>
+      </section>
+    </article>
+    <div data-promo-slot="footer_strip">
+      ${(() => { const p = ctx.pickPromo(ctx.activePromos, "footer_strip"); return p ? ctx.renderPromoBlock(p, "footer_strip") : ""; })()}
+    </div>
+    ${
+      related.length
+        ? `<section class="section-block" style="margin-top:2rem;">
+      <div class="section-head"><h2>Related</h2><a href="${categoryUrl(catSlug)}">More in ${S.escapeHtml(catName)} &rarr;</a></div>
+      <div class="cards-grid related-feed">${related.map((o) => articleCard(o, "h3")).join("\n")}</div>
+    </section>`
+        : ""
+    }
+  </div>
+  ${sidebar()}
+</div>`;
+
+    return ctx.renderLayout({
+      cfg,
+      title: a.seo_title || a.title,
+      description: a.seo_description || a.dek,
+      canonicalPath: articleUrl(a),
+      ogType: "article",
+      ogImage: a.image_url || "/assets/img/og-default.png",
+      robots: a.is_sample ? "noindex, follow" : "index, follow",
+      categoryAttr: catName,
+      jsonLdBlocks: [jsonLd, ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      exitPromo: ctx.pickPromo(ctx.activePromos, "exit_intent", { category: catName }),
+      bodyHtml: body
+    });
+  }
+
+  function renderAuthorPage(author) {
+    const mine = ctx.articles.filter((a) => a.author === author.slug);
+    const crumbs = [
+      { name: "Home", path: "/" },
+      { name: "Authors", path: "/authors/" },
+      { name: author.name, path: authorUrl(author.slug) }
+    ];
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: author.name,
+      url: ctx.toAbsoluteUrl(cfg.SITE_URL, authorUrl(author.slug)),
+      jobTitle: author.role || "Reporter",
+      description: author.bio || "",
+      ...(author.photo ? { image: ctx.toAbsoluteUrl(cfg.SITE_URL, author.photo) } : {}),
+      ...(author.linkedin ? { sameAs: [author.linkedin] } : {}),
+      worksFor: { "@type": "Organization", name: cfg.SITE_NAME, url: cfg.SITE_URL }
+    };
+    const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
+<div class="two-col-layout">
+  <div>
+    <header class="author-header card">
+      ${author.photo ? `<img class="author-avatar author-avatar-xl" src="${S.escapeHtml(author.photo)}" alt="${S.escapeHtml(author.name)}" width="96" height="96">` : ""}
+      <div>
+        <h1 class="page-title">${S.escapeHtml(author.name)}</h1>
+        <p class="author-role-line">${S.escapeHtml(author.role || "Reporter")}, ${S.escapeHtml(cfg.SITE_NAME)}</p>
+        <p>${S.escapeHtml(author.bio || "")}</p>
+        ${author.linkedin ? `<p><a href="${S.escapeHtml(author.linkedin)}" target="_blank" rel="noopener">LinkedIn profile &rarr;</a></p>` : ""}
+        <p class="muted">${mine.length} article${mine.length === 1 ? "" : "s"} published</p>
+      </div>
+    </header>
+    <section class="section-block" style="margin-top:1.5rem;">
+      <div class="section-head"><h2>Articles</h2></div>
+      <div class="cards-grid">${mine.length ? mine.map((a) => articleCard(a, "h3")).join("\n") : '<div class="card prose-card"><p>No articles from this byline yet.</p></div>'}</div>
+    </section>
+  </div>
+  ${sidebar()}
+</div>`;
+    return ctx.renderLayout({
+      cfg,
+      title: author.name,
+      description: `${author.name} writes for ${cfg.SITE_NAME}. ${author.bio || ""}`.trim(),
+      canonicalPath: authorUrl(author.slug),
+      jsonLdBlocks: [jsonLd, ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      bodyHtml: body
+    });
+  }
+
+  function renderCategoryPage(cat) {
+    const isCity = Boolean(cityBySlug.get(cat.slug));
+    const isHub = cat.type === "hub";
+    const isReleases = cat.type === "releases";
+    const crumbs = [
+      { name: "Home", path: "/" },
+      { name: "Sections", path: "/categories/" },
+      { name: cat.name, path: categoryUrl(cat.slug) }
+    ];
+    const items = isReleases ? [] : ctx.articles.filter((a) => a.category === cat.slug);
+    const rels = isReleases ? ctx.releases : ctx.releases.filter((r) => S.slugify(r.category) === cat.slug);
+
+    let main = "";
+    if (isHub) {
+      main = `<div class="cat-grid">${cities
+        .map((c) => `<a class="cat-tile" href="${categoryUrl(c.slug)}"><strong>${S.escapeHtml(c.name)}</strong><span>${ctx.articles.filter((a) => a.category === c.slug).length || ""}</span></a>`)
+        .join("")}</div>
+      <div class="cards-grid" style="margin-top:1.5rem;">${items.map((a) => articleCard(a, "h3")).join("\n")}</div>`;
+    } else if (isReleases) {
+      main = `<div class="news-list">${rels.slice(0, 40).map((r) => releaseRow(r)).join("\n") || "<p>No releases yet.</p>"}</div>
+      <p class="section-foot"><a class="btn btn-accent btn-sm" href="/submit/">Submit a press release</a></p>`;
+    } else {
+      main = `<div class="cards-grid">${items.length ? items.map((a) => articleCard(a, "h2")).join("\n") : '<div class="card prose-card"><p>No articles filed in this section yet. <a href="/press-releases/">Read the press releases</a>.</p></div>'}</div>
+      ${rels.length ? `<section class="section-block"><div class="section-head"><h2>Press releases</h2><a href="/press-releases/">All releases &rarr;</a></div><div class="news-list">${rels.slice(0, 5).map((r) => releaseRow(r)).join("\n")}</div></section>` : ""}`;
+    }
+
+    const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
+<div class="two-col-layout">
+  <div>
+    <div class="section-head"><h1>${S.escapeHtml(cat.name)}</h1><span>${isReleases ? `${ctx.releases.length} releases` : `${items.length} article${items.length === 1 ? "" : "s"}`}</span></div>
+    <p class="lead">${S.escapeHtml(cat.description || "")}</p>
+    ${main}
+  </div>
+  ${sidebar()}
+</div>`;
+
+    const indexable = isReleases || items.length >= 2;
+    return ctx.renderLayout({
+      cfg,
+      title: cat.name,
+      description: cat.description || `${cat.name} coverage on ${cfg.SITE_NAME}.`,
+      canonicalPath: categoryUrl(cat.slug),
+      robots: indexable ? "index, follow" : "noindex, follow",
+      categoryAttr: cat.name,
+      jsonLdBlocks: [ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      exitPromo: ctx.pickPromo(ctx.activePromos, "exit_intent", { category: cat.name }),
+      bodyHtml: body
+    });
+  }
+
+  function renderNewsIndex() {
+    const crumbs = [{ name: "Home", path: "/" }, { name: "News", path: "/news/" }];
+    const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
+<div class="two-col-layout">
+  <div>
+    <div class="section-head"><h1>All News</h1><span>${ctx.articles.length} article${ctx.articles.length === 1 ? "" : "s"}</span></div>
+    <div class="cards-grid">${ctx.articles.length ? ctx.articles.map((a) => articleCard(a, "h2")).join("\n") : '<div class="card prose-card"><p>No news articles yet.</p></div>'}</div>
+  </div>
+  ${sidebar()}
+</div>`;
+    return ctx.renderLayout({
+      cfg,
+      title: "All News",
+      description: `Every news report on ${cfg.SITE_NAME}: market, launches, policy, city guides and buying advice.`,
+      canonicalPath: "/news/",
+      jsonLdBlocks: [ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      bodyHtml: body
+    });
+  }
+
+  function renderPressReleaseIndex() {
+    const crumbs = [{ name: "Home", path: "/" }, { name: "Press Releases", path: "/press-releases/" }];
+    const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
+<div class="two-col-layout">
+  <div>
+    <div class="section-head"><h1>Press Releases</h1><span>${ctx.releases.length} release${ctx.releases.length === 1 ? "" : "s"}</span></div>
+    <p class="lead">Company announcements, published as filed and labelled. Every release names the organization that issued it. <a href="/submit/">Submit one free.</a></p>
+    <div class="news-list">${ctx.releases.map((r) => releaseRow(r)).join("\n")}</div>
+  </div>
+  ${sidebar()}
+</div>`;
+    return ctx.renderLayout({
+      cfg,
+      title: "Press Releases",
+      description: `Free press release distribution from ${cfg.SITE_NAME}: company announcements across Indian real estate, reviewed by an editor before publication.`,
+      canonicalPath: "/press-releases/",
+      jsonLdBlocks: [ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      bodyHtml: body
+    });
+  }
+
+  function renderAuthorsIndex() {
+    const crumbs = [{ name: "Home", path: "/" }, { name: "Authors", path: "/authors/" }];
+    const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
+<div class="section-head"><h1>Authors</h1><span>${authors.length} byline${authors.length === 1 ? "" : "s"}</span></div>
+<div class="cards-grid">${authors
+      .map(
+        (a) => `<article class="card release-card"><div class="release-card-body">
+  <div class="author-box-inner">
+    ${a.photo ? `<img class="author-avatar author-avatar-lg" src="${S.escapeHtml(a.photo)}" alt="${S.escapeHtml(a.name)}" width="64" height="64" loading="lazy">` : ""}
+    <div><h2 class="release-card-title"><a href="${authorUrl(a.slug)}">${S.escapeHtml(a.name)}</a></h2>
+    <p class="release-summary-clamp">${S.escapeHtml(a.role || "")}</p></div>
+  </div>
+  <p class="release-summary-clamp">${S.escapeHtml(a.bio || "")}</p>
+</div></article>`
+      )
+      .join("\n")}</div>`;
+    return ctx.renderLayout({
+      cfg,
+      title: "Authors",
+      description: `The reporting and editorial team at ${cfg.SITE_NAME}.`,
+      canonicalPath: "/authors/",
+      jsonLdBlocks: [ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      bodyHtml: body
+    });
+  }
+
+  return {
+    sections,
+    cities,
+    authors,
+    authorBySlug,
+    sectionBySlug,
+    cityBySlug,
+    categoryLabel,
+    articleCard,
+    articleRow,
+    releaseRow,
+    sidebar,
+    renderHomePage,
+    renderArticlePage,
+    renderAuthorPage,
+    renderCategoryPage,
+    renderNewsIndex,
+    renderPressReleaseIndex,
+    renderAuthorsIndex
+  };
+}

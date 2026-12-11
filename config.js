@@ -1,4 +1,4 @@
-// Public newsroom settings. Fill these in, then rebuild.
+// NewsPRly site settings. Fill these in, then rebuild.
 // NEVER put your Supabase service_role key or Turnstile secret key in this file.
 //
 // Values left empty are treated as "not configured": the build drops the related
@@ -10,9 +10,13 @@ window.PPR_CONFIG = {
   TURNSTILE_SITE_KEY: "", // Cloudflare Turnstile site key
   SUBMIT_ENDPOINT: "https://pr-submit.aman-hyvikk.workers.dev", // Intake Worker URL (cloudflare/d1-submit). Set and the form posts there.
   SITE_URL: "https://publicprrelease.github.io",
-  SITE_NAME: "Public PR Release", // Newsroom name shown in the masthead
+  SITE_NAME: "NewsPRly", // Masthead, logo, title tags, schema and llms.txt
+  SITE_TAGLINE: "Real Estate News & Free Press Release Distribution",
+  SITE_DESCRIPTION:
+    "Real estate news, city guides and free press release distribution for Indian property markets: Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.",
   SITE_LOGO_URL: "", // Optional: /assets/img/logo.svg or an https URL; the built-in mark is used when empty
-  EDITOR_NAME: "", // Chief editor or desk name. Falls back to "Editorial Desk"
-  CONTACT_EMAIL: "", // Editorial email address, e.g. desk@yournewsroom.com
-  OFFICE_ADDRESS: "" // Postal address, e.g. "12 Example Road, Bhavnagar, Gujarat 364001, India"
+  EDITOR_NAME: "", // Editor for the footer and bylines. Falls back to "Editorial Desk"
+  CONTACT_EMAIL: "", // Editorial email address, e.g. desk@newsprly.com
+  OFFICE_ADDRESS: "", // Postal address, e.g. "12 Example Road, Gurugram, Haryana 122001, India"
+  NEWSLETTER_ENDPOINT: "" // Form action for the newsletter signup; the sidebar shows a contact link until this is set
 };
