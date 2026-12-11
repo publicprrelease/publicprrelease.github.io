@@ -205,5 +205,35 @@
     "crop": "centre 16:9, 1600x900",
     "author": "Mnstwr2418",
     "source": "https://commons.wikimedia.org/wiki/File:Indirapuram.jpg"
+  },
+  "brand-max-bungalows": {
+    "file": "/assets/img/releases/the-bungalows-sector-59.webp",
+    "title": "The Bungalows, Sector 59, Gurugram",
+    "author": "Max Estates",
+    "license": "Company image, published by Max Estates",
+    "license_url": "https://maxestates.in/",
+    "source": "https://maxestates.in/",
+    "crop": "company file used as supplied, 1200x630",
+    "brand": "Max Estates"
+  },
+  "brand-max-estate-361": {
+    "file": "/assets/img/releases/max-estate-361-gurugram.webp",
+    "title": "Estate 361, Sector 36A, Dwarka Expressway, Gurugram",
+    "author": "Max Estates",
+    "license": "Company image, published by Max Estates",
+    "license_url": "https://maxestates.in/",
+    "source": "https://maxestates.in/",
+    "crop": "company file used as supplied, 1200x630",
+    "brand": "Max Estates"
+  },
+  "brand-blubay-lagoon": {
+    "file": "/assets/img/releases/blubay-gallery-karjat.webp",
+    "title": "BluBay, Karjat",
+    "author": "BluBay by ORA Land",
+    "license": "Company image, published by BluBay by ORA Land",
+    "license_url": "https://blubay.in/gallery/",
+    "source": "https://blubay.in/gallery/",
+    "crop": "company file used as supplied, 1200x630",
+    "brand": "BluBay by ORA Land"
   }
 }
