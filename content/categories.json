@@ -4,44 +4,108 @@
       "slug": "market-news",
       "name": "Market News",
       "type": "news",
-      "description": "Prices, absorption, launches and the numbers behind the Indian property market."
+      "description": "Prices, absorption, launches and the numbers behind the Indian property market.",
+      "image": "/assets/img/news/delhi-nehru-place.webp",
+      "image_alt": "Office towers and trees on the Delhi skyline at Nehru Place",
+      "image_credit": "Photo: Deepanshu Madaan / Wikimedia Commons, CC0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Delhi-Nehru-Place-Skyline.jpeg"
     },
     {
       "slug": "project-launches",
       "name": "Project Launches",
       "type": "news",
-      "description": "New residential and commercial launches, what is on offer and the RERA status of each one."
+      "description": "New residential and commercial launches, what is on offer and the RERA status of each one.",
+      "image": "/assets/img/news/gurgaon-financial-district.webp",
+      "image_alt": "High-rise towers under construction, with tower cranes above them",
+      "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Highrises_under_construction_near_Financial_district.jpg"
     },
     {
       "slug": "policy-rera",
       "name": "Policy & RERA",
       "type": "news",
-      "description": "RERA orders, state policy, stamp duty, taxation and the rules that decide what a buyer can do."
+      "description": "RERA orders, state policy, stamp duty, taxation and the rules that decide what a buyer can do.",
+      "image": "/assets/img/news/high-court-telangana.webp",
+      "image_alt": "A heritage court building with red domes, framed by trees",
+      "image_credit": "Photo: Kavali Chandrakanth KCK / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:High_Court_Of_Telangana_State.jpg"
     },
     {
       "slug": "city-guides",
       "name": "City Guides",
       "type": "hub",
-      "description": "Neighbourhood reporting for Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru."
+      "description": "Neighbourhood reporting for Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.",
+      "image": "/assets/img/news/old-delhi-jama.webp",
+      "image_alt": "Rooftops of old Delhi with taller buildings on the horizon",
+      "image_credit": "Photo: Vyacheslav Argenberg / Wikimedia Commons, CC BY 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Old_Delhi_city_skyline_from_Jama_Masjid,_Delhi,_India.jpg"
     },
     {
       "slug": "home-buying-tips",
       "name": "Home Buying Tips",
       "type": "news",
-      "description": "Paperwork, site checks, home loans and the practical side of buying a home in India."
+      "description": "Paperwork, site checks, home loans and the practical side of buying a home in India.",
+      "image": "/assets/img/news/apartment-miyapur.webp",
+      "image_alt": "An apartment complex with a swimming pool and lawn between the blocks",
+      "image_credit": "Photo: Adityamadhav83 / Wikimedia Commons, CC BY-SA 3.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:An_Apartment_park_area_in_Miyapur.jpg"
     },
     {
       "slug": "press-releases",
       "name": "Press Releases",
       "type": "releases",
-      "description": "Company announcements, published as filed and clearly labelled as press releases."
+      "description": "Company announcements, published as filed and clearly labelled as press releases.",
+      "image": "/assets/img/news/newspaper-press.webp",
+      "image_alt": "A newspaper printing press",
+      "image_credit": "Photo: Sue Clark / Wikimedia Commons, public domain",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Double_Octuple_Newspaper_Press.jpg"
     }
   ],
   "cities": [
-    { "slug": "gurgaon", "name": "Gurgaon", "parent": "city-guides" },
-    { "slug": "noida", "name": "Noida", "parent": "city-guides" },
-    { "slug": "delhi-ncr", "name": "Delhi NCR", "parent": "city-guides" },
-    { "slug": "mumbai", "name": "Mumbai", "parent": "city-guides" },
-    { "slug": "bengaluru", "name": "Bengaluru", "parent": "city-guides" }
+    {
+      "slug": "gurgaon",
+      "name": "Gurgaon",
+      "parent": "city-guides",
+      "image": "/assets/img/news/gurgaon-night.webp",
+      "image_alt": "Gurgaon's skyline at night, seen from a distance",
+      "image_credit": "Photo: Unknown23322 / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Gurgaon-night-skyline.jpg"
+    },
+    {
+      "slug": "noida",
+      "name": "Noida",
+      "parent": "city-guides",
+      "image": "/assets/img/news/noida-hilton-view.webp",
+      "image_alt": "An expressway interchange beside a river, seen from above in Noida",
+      "image_credit": "Photo: Edmund Gall / Wikimedia Commons, CC BY-SA 2.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:View_of_Noida_city_from_the_Hilton_Noida.jpg"
+    },
+    {
+      "slug": "delhi-ncr",
+      "name": "Delhi NCR",
+      "parent": "city-guides",
+      "image": "/assets/img/news/delhi-skyline-01.webp",
+      "image_alt": "Jama Masjid silhouetted against the evening sky in Delhi",
+      "image_credit": "Photo: Fredericknoronha / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Delhi_skyline._01.jpg"
+    },
+    {
+      "slug": "mumbai",
+      "name": "Mumbai",
+      "parent": "city-guides",
+      "image": "/assets/img/news/mumbai-skyline-sail.webp",
+      "image_alt": "The Mumbai skyline seen across the water, with yachts moored in front",
+      "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_and_Sail_boats.jpg"
+    },
+    {
+      "slug": "bengaluru",
+      "name": "Bengaluru",
+      "parent": "city-guides",
+      "image": "/assets/img/news/bengaluru-promont.webp",
+      "image_alt": "A high-rise tower with the Bengaluru cityscape beyond it",
+      "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Bengaluru_Skyline_from_Tata_Promont.jpg"
+    }
   ]
 }

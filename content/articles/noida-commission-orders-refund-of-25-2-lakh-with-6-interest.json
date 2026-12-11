@@ -6,9 +6,9 @@
   "author": "newsprly-desk",
   "published_at": "2026-12-11T14:20:00+05:30",
   "updated_at": "2026-12-11T14:20:00+05:30",
-  "image_url": "/assets/img/covers/noida.svg",
-  "image_alt": "Noida commission orders refund of Rs 25.2 lakh with 6% interest in plot case",
-  "image_credit": "",
+  "image_url": "/assets/img/news/noida-sector78.webp",
+  "image_alt": "High-rise towers in Noida at night",
+  "image_credit": "Photo: Divyendu Raj Sharma / Wikimedia Commons, CC BY-SA 4.0",
   "body": "<p>The District Consumer Disputes Redressal Commission of Gautam Buddha Nagar has ordered Mohali-based Bajwa Developers Ltd, through its managing director Jarnail Singh Bajwa, to refund Rs 25.2 lakh with 6% interest from 9 April 2025, the date the complaint was filed, within 30 days, according to a Times of India report published on 19 November.</p>\n<p>The commission, headed by Anil Kumar Pundir, also ordered Rs 10,000 in compensation, the report says.</p>\n<h2>What the buyer said</h2>\n<p>The complainant booked a 150-square-yard plot in KT Block, Sunny Enclave, Sector 124, under an earnest money agreement dated 21 September 2021, at Rs 16,800 per square yard, and paid Rs 25.2 lakh in instalments. The plot allotted was number 526 T.</p>\n<p>The complaint was that possession was never handed over and that the land was sold to another buyer at a higher price.</p>\n<h2>Why this case is worth reading</h2>\n<p>It is a plot case rather than an apartment case, and the agreement was an earnest money agreement rather than a registered sale deed. The commission still treated the payment and the allotment as a consumer contract and ordered a refund with interest.</p>\n<p>For anyone buying a plot, the lesson is documentary: keep the allotment letter, every payment receipt and the written correspondence, because those are the record a commission works from when possession never arrives.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://timesofindia.indiatimes.com/city/noida/noida-couple-pays-rs-25-2-lakh-for-a-150-sq-yard-plot-to-build-dream-house-in-2021-builder-delays-possession-and-sells-land-to-another-buyer-for-higher-price-consumer-commission-orders-refund-with-6-interest/articleshow/135984645.cms\" target=\"_blank\" rel=\"noopener\">The Times of India</a>, 19 November 2026.</p>",
   "sources": [
     {
@@ -28,5 +28,6 @@
   "is_sample": false,
   "seo_title": "",
   "seo_description": "",
-  "status": "published"
+  "status": "published",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Noida_Sector_78-76_Skyline_night_view.jpg"
 }

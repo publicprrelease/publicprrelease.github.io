@@ -608,6 +608,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <li><a href="/authors/">Authors</a></li>
             <li><a href="/contact/">Contact &amp; corrections</a></li>
             <li><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; <a href="/disclaimer/">Disclaimer</a></li>
+            <li><a href="/photo-credits/">Photo credits</a></li>
           </ul>
         </div>
       </div>
@@ -1977,6 +1978,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     { path: "/news/", lastmod: buildDate },
     { path: "/press-releases/", lastmod: buildDate },
     { path: "/authors/", lastmod: buildDate },
+    { path: "/photo-credits/", lastmod: buildDate },
     { path: "/categories/", lastmod: buildDate },
     ...(cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? [{ path: "/submit/", lastmod: buildDate }] : []),
     { path: "/about/", lastmod: buildDate },
@@ -2037,6 +2039,7 @@ window.PPR_CONFIG = ${JSON.stringify(
   writeOut("news/index.html", portal.renderNewsIndex());
   writeOut("press-releases/index.html", portal.renderPressReleaseIndex());
   writeOut("authors/index.html", portal.renderAuthorsIndex());
+  writeOut("photo-credits/index.html", portal.renderPhotoCreditsPage());
 
   // Site search: one page, filtering the static search index in the browser.
   const searchCrumbs = [{ name: "Home", path: "/" }, { name: "Search", path: "/search/" }];
