@@ -43,7 +43,12 @@ const CLIENT_BRANDS = (() => {
     return [];
   }
 })();
-const isClientIssuer = (company) => CLIENT_BRANDS.includes(String(company || "").trim().toLowerCase());
+// The Client label is built but switched off: it would tell readers the issuer
+// is a client of the publisher, and that statement waits on the owner's
+// confirmed wording. Flip CLIENT_LABELS_ON once he has approved it.
+const CLIENT_LABELS_ON = false;
+const isClientIssuer = (company) =>
+  CLIENT_LABELS_ON && CLIENT_BRANDS.includes(String(company || "").trim().toLowerCase());
 
 // The newest date anything on the site actually changed. Used for the lastmod
 // of pages that are not a single article or release, so the sitemap stops
