@@ -178,7 +178,7 @@ export function createPortal(ctx) {
   <article class="hero-lead">
     ${img ? `<a class="hero-lead-img" href="${articleUrl(featured)}"><img src="${S.escapeHtml(featured.image_url)}" alt="${S.escapeHtml(featured.image_alt || featured.title)}" width="800" height="450" fetchpriority="high"></a>` : ""}
     <p class="kicker"><a href="${categoryUrl(featured.category)}">${S.escapeHtml(categoryLabel(featured.category))}</a>${featured.is_sample ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Sample</span>' : ""}</p>
-    <h2 class="hero-title"><a href="${articleUrl(featured)}">${S.escapeHtml(featured.title)}</a></h2>
+    <h1 class="hero-title"><a href="${articleUrl(featured)}">${S.escapeHtml(featured.title)}</a></h1>
     <p class="hero-dek">${S.escapeHtml(featured.dek)}</p>
     <p class="byline-line">${S.escapeHtml((authorBySlug.get(featured.author) || {}).name || "")} &middot; <time datetime="${S.escapeHtml(featured.published_at)}">${S.escapeHtml(S.formatDate(featured.published_at))}</time> &middot; ${readingTime(featured.body, S)} min read</p>
   </article>
@@ -199,12 +199,20 @@ export function createPortal(ctx) {
 </section>`;
   }
 
+  function headlineRow(a) {
+    return `<article class="headline-row">
+      <a class="headline-cat" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
+      <h3 class="headline-row-title"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></h3>
+      <time class="headline-row-date" datetime="${S.escapeHtml(a.published_at)}">${S.escapeHtml(S.formatDate(a.published_at))}</time>
+    </article>`;
+  }
+
   function renderHomePage() {
     const { articles, releases } = ctx;
     const bySection = (slug) => articles.filter((a) => a.category === slug);
     const heroSlugs = new Set([(articles.find((a) => a.is_featured) || articles[0] || {}).slug]);
     articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 4).forEach((a) => heroSlugs.add(a.slug));
-    const latest = articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 6);
+    const latest = articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 8);
     const launches = bySection("project-launches").slice(0, 3);
     const trending = (articles.filter((a) => a.is_trending).length ? articles.filter((a) => a.is_trending) : articles.slice(0, 5)).slice(0, 5);
     const latestReleases = releases.slice(0, 5);
@@ -226,16 +234,22 @@ export function createPortal(ctx) {
       })
       .join("\n    ");
 
+    const brief = articles.slice(0, 3);
     const body = `<div class="home-topbar-date" hidden>${S.escapeHtml(todayLabel)}</div>
 ${heroBlock(articles, releases)}
+<div class="brief-strip">
+  <span class="brief-label">Latest</span>
+  ${brief.map((a) => `<a class="brief-item" href="${articleUrl(a)}"><span class="brief-cat">${S.escapeHtml(categoryLabel(a.category))}</span>${S.escapeHtml(a.title)}</a>`).join("\n  ")}
+</div>
 
 <div class="two-col-layout">
   <div>
     <section class="section-block" aria-label="Latest news">
       <div class="section-head"><h2>Latest News</h2><a href="/news/">All news ${ARROW}</a></div>
       <div class="cards-grid">
-        ${latest.length ? latest.map((a) => articleCard(a, "h3")).join("\n") : '<div class="card prose-card"><p>No news articles yet.</p></div>'}
+        ${latest.length ? latest.slice(0, 3).map((a) => articleCard(a, "h3")).join("\n") : '<div class="card prose-card"><p>No news articles yet.</p></div>'}
       </div>
+      ${latest.length > 3 ? `<div class="headline-run">${latest.slice(3).map((a) => headlineRow(a)).join("\n")}</div>` : ""}
     </section>
 
     <section class="section-block" aria-label="Project launches">
@@ -552,7 +566,7 @@ ${heroBlock(articles, releases)}
   ${sidebar()}
 </div>`;
 
-    const indexable = isReleases || items.length >= 2;
+    const indexable = isReleases || items.length >= 5;
     return ctx.renderLayout({
       cfg,
       title: cat.name,
@@ -665,12 +679,12 @@ ${heroBlock(articles, releases)}
     const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
 <article class="card prose-card">
   <h1 class="page-title">Photo credits</h1>
-  <p class="lead">Every photograph used on ${S.escapeHtml(cfg.SITE_NAME)} is listed here with its author and licence, as those licences require. The same credit appears under the picture itself. Files are cropped to 16:9 and converted to WebP; no other edit is made.</p>
+  <p class="lead">Every image used on ${S.escapeHtml(cfg.SITE_NAME)} is listed here with its author and terms, as those terms require. The same credit appears under the picture itself. Photographs from Wikimedia Commons are reused under the licence shown and are cropped to 16:9 and converted to WebP. Project images are published by the developer named in the credit and are used as supplied.</p>
   <table class="credit-table">
     <thead><tr><th>Photograph</th><th>Author</th><th>Licence</th><th>File</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>
-  <p style="font-size:0.9rem;color:var(--ink-muted);">Photographs are hosted from Wikimedia Commons and reused under the licence shown. If you hold rights to a picture used here and want it credited differently, contact the desk and we will correct or remove it.</p>
+  <p style="font-size:0.9rem;color:var(--ink-muted);">Developer images are the company's own published project images, several of which are artist's impressions rather than photographs. If you hold rights to an image used here and want it credited differently, contact the desk and we will correct or remove it.</p>
 </article>`;
     return ctx.renderLayout({
       cfg,
@@ -689,7 +703,9 @@ ${heroBlock(articles, releases)}
             "@type": "ImageObject",
             contentUrl: cfg.SITE_URL + c.file,
             name: (c.title || slug).replace(/^File:/, ""),
-            creator: { "@type": "Person", name: c.author || "Unknown" },
+            creator: /^Company image/i.test(c.license || "")
+              ? { "@type": "Organization", name: c.author || "Unknown" }
+              : { "@type": "Person", name: c.author || "Unknown" },
             creditText: c.author ? `${c.author} / Wikimedia Commons` : "Wikimedia Commons",
             license: c.license_url || c.license || ""
           }))

@@ -1333,3 +1333,33 @@ a:hover { color: var(--accent); }
 
 .hero-lead-img { margin-bottom: 0.9rem; }
 .hero-lead .kicker { margin-bottom: 0.45rem; }
+
+/* Brief strip: the newest headlines, one line each, under the hero */
+.brief-strip { display: flex; align-items: baseline; gap: 1.4rem; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--border); padding: 0.6rem 0; margin: 0 0 1.9rem; overflow-x: auto; scrollbar-width: none; }
+.brief-strip::-webkit-scrollbar { display: none; }
+.brief-label { flex: none; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.brief-item { flex: 1 1 0; min-width: 0; font-size: 0.88rem; line-height: 1.35; color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 1px solid var(--border); padding-left: 1.4rem; }
+.brief-item:hover { color: var(--accent); }
+.brief-cat { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-right: 0.45rem; }
+
+/* Second tier of the latest block: category, headline, date, in one tight row */
+.headline-run { margin-top: 1.1rem; border-top: 1px solid var(--border); }
+.headline-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 0.9rem; align-items: baseline; padding: 0.62rem 0; border-bottom: 1px solid var(--border); }
+.headline-cat { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); text-decoration: none; }
+.headline-row-title { font-family: var(--font-serif); font-size: 1.02rem; line-height: 1.3; font-weight: 600; margin: 0; }
+.headline-row-title a { color: var(--ink); text-decoration: none; }
+.headline-row-title a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.headline-row-date { font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; }
+@media (max-width: 640px) {
+  .headline-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .headline-cat { grid-column: 1 / -1; }
+  .brief-strip { gap: 1rem; }
+  .brief-item { max-width: 18rem; }
+}
+
+/* Side-rail thumbnails sit on the 4:3 crop the trade papers use */
+.hero-side-thumb img { width: 104px; height: 78px; }
+@media (max-width: 520px) { .hero-side-thumb img { width: 84px; height: 63px; } }
+
+/* Client release label: a release from a publisher client, shown on the card and the page */
+.badge-client { background: #fdf1e7; color: #8a4b1f; border: 1px solid #efc7a6; }
