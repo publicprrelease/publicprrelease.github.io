@@ -229,5 +229,29 @@
     "author": "BluBay by ORA Land",
     "license": "Courtesy of BluBay by ORA Land",
     "crop": "centre 16:9, 1600x900"
+  },
+  "maxestates-estate-361": {
+    "file": "/assets/img/news/maxestates-estate-361.webp",
+    "title": "Estate 361, Gurugram, project image",
+    "source": "https://maxestates.in/residential-projects/gurgaon/estate-361",
+    "author": "Max Estates",
+    "license": "Courtesy of Max Estates",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "maxestates-estate-128": {
+    "file": "/assets/img/news/maxestates-estate-128.webp",
+    "title": "Estate 128, Noida, pool courtyard image",
+    "source": "https://maxestates.in/residential-projects/noida-residential-projects/estate-128",
+    "author": "Max Estates",
+    "license": "Courtesy of Max Estates",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "blubay-clubhouse": {
+    "file": "/assets/img/news/blubay-clubhouse.webp",
+    "title": "BluBay by ORA Land, clubhouse render",
+    "source": "https://blubay.in/",
+    "author": "BluBay by ORA Land",
+    "license": "Courtesy of BluBay by ORA Land",
+    "crop": "centre 16:9, 1600x900"
   }
 }
