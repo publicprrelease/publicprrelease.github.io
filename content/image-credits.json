@@ -206,13 +206,28 @@
     "author": "Mnstwr2418",
     "source": "https://commons.wikimedia.org/wiki/File:Indirapuram.jpg"
   },
-  "karjat-kondana-hills": {
-    "file": "/assets/img/news/karjat-kondana-hills.webp",
-    "title": "File:Kondana Hills 11.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Kondana_Hills_11.webp",
-    "author": "Shishirdasika",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "maxestates-the-bungalows": {
+    "file": "/assets/img/news/maxestates-the-bungalows.webp",
+    "title": "The Bungalows, Gurugram, project image",
+    "source": "https://maxestates.in/residential-projects/gurgaon/the-bungalows",
+    "author": "Max Estates",
+    "license": "Courtesy of Max Estates",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "blubay-entry-gate": {
+    "file": "/assets/img/news/blubay-entry-gate.webp",
+    "title": "BluBay by ORA Land, entry gate render",
+    "source": "https://blubay.in/",
+    "author": "BluBay by ORA Land",
+    "license": "Courtesy of BluBay by ORA Land",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "blubay-lagoon-clubhouse": {
+    "file": "/assets/img/news/blubay-lagoon-clubhouse.webp",
+    "title": "BluBay by ORA Land, lagoon and clubhouse render",
+    "source": "https://blubay.in/",
+    "author": "BluBay by ORA Land",
+    "license": "Courtesy of BluBay by ORA Land",
     "crop": "centre 16:9, 1600x900"
   }
 }

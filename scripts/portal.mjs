@@ -665,12 +665,12 @@ ${heroBlock(articles, releases)}
     const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
 <article class="card prose-card">
   <h1 class="page-title">Photo credits</h1>
-  <p class="lead">Every photograph used on ${S.escapeHtml(cfg.SITE_NAME)} is listed here with its author and licence, as those licences require. The same credit appears under the picture itself. Files are cropped to 16:9 and converted to WebP; no other edit is made.</p>
+  <p class="lead">Every photograph used on ${S.escapeHtml(cfg.SITE_NAME)} is listed here with its source, and with its author and licence where a licence applies. The same credit appears under the picture itself. Files are cropped to 16:9 and converted to WebP; no other edit is made.</p>
   <table class="credit-table">
     <thead><tr><th>Photograph</th><th>Author</th><th>Licence</th><th>File</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>
-  <p style="font-size:0.9rem;color:var(--ink-muted);">Photographs are hosted from Wikimedia Commons and reused under the licence shown. If you hold rights to a picture used here and want it credited differently, contact the desk and we will correct or remove it.</p>
+  <p style="font-size:0.9rem;color:var(--ink-muted);">Photographs are either hosted from Wikimedia Commons under the licence shown, or supplied by the brand whose project they show and credited to it. If you hold rights to a picture used here and want it credited differently, contact the desk and we will correct or remove it.</p>
 </article>`;
     return ctx.renderLayout({
       cfg,
@@ -690,7 +690,7 @@ ${heroBlock(articles, releases)}
             contentUrl: cfg.SITE_URL + c.file,
             name: (c.title || slug).replace(/^File:/, ""),
             creator: { "@type": "Person", name: c.author || "Unknown" },
-            creditText: c.author ? `${c.author} / Wikimedia Commons` : "Wikimedia Commons",
+            creditText: c.author ? (c.license_url ? `${c.author} / Wikimedia Commons` : c.author) : "Wikimedia Commons",
             license: c.license_url || c.license || ""
           }))
         },
