@@ -253,5 +253,29 @@
     "author": "BluBay by ORA Land",
     "license": "Courtesy of BluBay by ORA Land",
     "crop": "centre 16:9, 1600x900"
+  },
+  "maxestates-estate-105": {
+    "file": "/assets/img/news/maxestates-estate-105.webp",
+    "title": "Estate 105, Noida, dusk view of the residences and courtyard",
+    "source": "https://maxestates.in/residential-projects/noida-residential-projects/estate-105",
+    "author": "Max Estates",
+    "license": "Courtesy of Max Estates",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "maxestates-bungalows-gate": {
+    "file": "/assets/img/news/maxestates-bungalows-gate.webp",
+    "title": "The Bungalows, Gurugram, entrance and signage",
+    "source": "https://maxestates.in/residential-projects/gurgaon/the-bungalows",
+    "author": "Max Estates",
+    "license": "Courtesy of Max Estates",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "maxestates-max-square-two": {
+    "file": "/assets/img/news/maxestates-max-square-two.webp",
+    "title": "Max Square Two, Noida, office towers",
+    "source": "https://maxestates.in/commercial-projects/noida/max-square-two",
+    "author": "Max Estates",
+    "license": "Courtesy of Max Estates",
+    "crop": "centre 16:9, 1600x900"
   }
 }
