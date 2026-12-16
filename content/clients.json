@@ -1,0 +1,10 @@
+{
+  "note": "Issuers that are clients of the publisher. Releases from these names carry a Client release label. The list is maintained by the publisher and can be changed at any time.",
+  "brands": [
+    "Max Estates",
+    "ORA Group",
+    "ORA Land",
+    "BluBay by ORA Land",
+    "Meetanshi"
+  ]
+}

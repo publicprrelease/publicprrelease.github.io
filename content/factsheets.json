@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "estate-361-gurugram",
+    "project": "Estate 361",
+    "developer": "Max Estates",
+    "rera_authority": "Haryana Real Estate Regulatory Authority",
+    "rera_number": "RC/REP/HARERA/GGM/1012/744/2025/115",
+    "location": "Sector 36A, Dwarka Expressway, Gurugram",
+    "sizes": "Not stated in the issuer's release",
+    "status": "Registered with HARERA; two of the four residences are managed by Antara for senior living",
+    "source_url": "/press-release/max-estate-361-gurugram/",
+    "source_note": "Max Estates release on this wire, 10 December 2026"
+  },
+  {
+    "slug": "estate-360-gurugram",
+    "project": "Estate 360",
+    "developer": "Max Estates",
+    "rera_authority": "Haryana Real Estate Regulatory Authority",
+    "rera_number": "RC/REP/HARERA/GGM/860/592/2024/87",
+    "location": "Gurugram",
+    "sizes": "Not stated in the issuer's release",
+    "status": "Registered with HARERA; senior living residences managed by Antara",
+    "source_url": "/press-release/max-estate-360/",
+    "source_note": "Max Estates release on this wire, 2 December 2026"
+  },
+  {
+    "slug": "estate-128-noida",
+    "project": "Estate 128",
+    "developer": "Max Estates",
+    "rera_authority": "Uttar Pradesh RERA",
+    "rera_number": "UPRERAPRJ294911/12/2024",
+    "location": "Noida",
+    "sizes": "Not stated in the issuer's release",
+    "status": "Registered with UP-RERA",
+    "source_url": "/press-release/estate-128-noida/",
+    "source_note": "Max Estates release on this wire, 10 December 2026"
+  },
+  {
+    "slug": "estate-105-noida",
+    "project": "Estate 105",
+    "developer": "Max Estates",
+    "rera_authority": "Uttar Pradesh RERA",
+    "rera_number": "UPRERAPRJ529777/03/2026",
+    "location": "Noida",
+    "sizes": "Not stated in the issuer's release",
+    "status": "Registered with UP-RERA",
+    "source_url": "/press-release/max-estate-105-noida/",
+    "source_note": "Max Estates release on this wire, 10 December 2026"
+  },
+  {
+    "slug": "max-one-noida",
+    "project": "Max One",
+    "developer": "Max Estates",
+    "rera_authority": "Uttar Pradesh RERA",
+    "rera_number": "UPRERAPRJ9759",
+    "location": "Noida",
+    "sizes": "Not stated in the issuer's release",
+    "status": "Registered with UP-RERA",
+    "source_url": "/press-release/max-one-noida/",
+    "source_note": "Max Estates release on this wire, 10 December 2026"
+  },
+  {
+    "slug": "blubay-phase-1-karjat",
+    "project": "BluBay, Phase 1",
+    "developer": "ORA Land (ORA Group)",
+    "rera_authority": "MahaRERA",
+    "rera_number": "PP1271012600752",
+    "location": "Halivali, Karjat-Murbad Road, Karjat 410201",
+    "sizes": "Plots of 1,500 to 4,500 sq ft within a 60-acre community of 325 plots",
+    "status": "Registered 12 June 2026, revised completion 30 April 2029",
+    "source_url": "/press-release/blubay-about-karjat/",
+    "source_note": "ORA Group release on this wire, 10 December 2026"
+  },
+  {
+    "slug": "blubay-phase-2-karjat",
+    "project": "BluBay, Phase 2",
+    "developer": "ORA Land (ORA Group)",
+    "rera_authority": "MahaRERA",
+    "rera_number": "PP1271012602743",
+    "location": "Halivali, Karjat-Murbad Road, Karjat 410201",
+    "sizes": "Not stated in the issuer's release",
+    "status": "Registered 12 November 2026, completion 31 December 2029",
+    "source_url": "/press-release/blubay-maharera-two-phases/",
+    "source_note": "ORA Group release on this wire, 10 December 2026"
+  }
+]
