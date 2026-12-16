@@ -734,7 +734,8 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
 
   let sanitizedBody = S.sanitizeRichHtml(r.body, {
     allowDofollow,
-    primaryLinkAlreadyGranted: false
+    primaryLinkAlreadyGranted: false,
+    siteUrl: cfg.SITE_URL
   });
   if (inArticlePromo) {
     sanitizedBody = S.injectInArticlePromo(sanitizedBody, renderPromoBlock(inArticlePromo, "in_article"));
@@ -1609,11 +1610,11 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       title: `About ${cfg.SITE_NAME}`,
       desc: `Learn how ${cfg.SITE_NAME} provides free, editor-reviewed press release distribution.`,
       body: `<h1 class="page-title">About ${S.escapeHtml(cfg.SITE_NAME)}</h1>
-<p class="lead">${S.escapeHtml(cfg.SITE_NAME)} is an independent wire for company announcements. Organizations anywhere file their own releases, and an editor reads each one before it publishes. Reading is free, and so is filing.</p>
-<h2>What the wire carries</h2>
-<p>Funding rounds, results, product launches, appointments, partnerships, expansions and positions on policy: the announcements an organization needs on the record, in a form a journalist, a reader or a search engine can follow. Every release is written and supplied by the organization that issued it. Our staff do not write or rewrite releases.</p>
-<h2>Who can file</h2>
-<p>Any organization, agency or communications team, in any country, filing in English. No account, no subscription, no fee, and no restriction on where the news comes from. One release per organization every 30 days.</p>
+<p class="lead">${S.escapeHtml(cfg.SITE_NAME)} is a news wire covering Indian real estate. It publishes market news, policy reporting, city guides and property-sector announcements for readers and journalists.</p>
+<h2>Coverage</h2>
+<ul>${S.CATEGORIES.map((category) => `<li>${S.escapeHtml(category)}</li>`).join("")}</ul>
+<h2>How the wire works</h2>
+<p>Editors review submissions before publication. Company announcements remain attributed to their issuer; editorial news is reported separately. Reading and filing are free. One release per organization every 30 days.</p>
 <h2>Review</h2>
 <p>Submissions are read by <strong>${S.escapeHtml(cfg.EDITOR_NAME)}</strong> before publication. Editors check that a release is legible, attributed to a named organization, carries a media contact who can answer the same day, and stays inside what we publish. Review normally takes one business day. Approval means the release meets those standards. It is not an endorsement of what it claims: figures, quotes and statements remain the issuer's responsibility.</p>
 <h2>Corrections and updates</h2>

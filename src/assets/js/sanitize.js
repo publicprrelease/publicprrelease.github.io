@@ -87,6 +87,13 @@
     var opts = options || {};
     var allowDofollow = Boolean(opts.allowDofollow);
     var dofollowUsed = Boolean(opts.primaryLinkAlreadyGranted);
+    var siteUrl = opts.siteUrl || (root.PPR_CONFIG && root.PPR_CONFIG.SITE_URL) || "https://publicprrelease.github.io";
+    var siteHost = "";
+    try {
+      siteHost = new URL(siteUrl).hostname.toLowerCase();
+    } catch (e) {
+      siteHost = "";
+    }
 
     var html = String(rawHtml || "");
     // Remove dangerous blocks completely
@@ -140,9 +147,16 @@
         if (!isSafeHttpUrl(href)) {
           return "<span>";
         }
+        var linkHost = "";
+        try {
+          linkHost = new URL(href).hostname.toLowerCase();
+        } catch (e) {
+          linkHost = "";
+        }
+        var isSameSite = Boolean(siteHost && linkHost === siteHost);
         var rel = "nofollow noopener";
         if (allowDofollow && !dofollowUsed) {
-          rel = "noopener";
+          if (isSameSite) rel = "noopener";
           dofollowUsed = true;
         }
         return '<a href="' + escapeHtml(href) + '" target="_blank" rel="' + rel + '">';
