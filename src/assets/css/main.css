@@ -1453,3 +1453,7 @@ a:hover { color: var(--accent); }
 
 /* 10. The top strip is the city strip; section links live in the main nav. */
 .topbar-nav a[href^="/category/home-buying-tips/"] { display: none; }
+
+/* Twelve-section nav: let the row wrap rather than clip on narrower desktops */
+.desktop-nav { flex-wrap: wrap; row-gap: 0.1rem; }
+.desktop-nav a { font-size: 0.7rem; letter-spacing: 0.06em; padding: 0 0.42rem; }
