@@ -2425,11 +2425,15 @@ window.PPR_CONFIG = ${JSON.stringify(
 
   buildExtraPages({ cfg, releases, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, escapeXml, S });
 
-  // Sitemap contents: only the URLs worth spending crawl budget on. The release and
-  // news pages, plus the six pages a reader or crawler actually needs. Category, tag,
-  // company, author, legal and utility pages stay live and linked; they are just not
-  // submitted here, so a new site's crawl budget goes to the pages that matter.
-  const SITEMAP_PAGES = new Set(["/", "/news/", "/press-releases/", "/submit/", "/about/", "/guidelines/"]);
+  // Keep the sitemap focused on news, core pages, trust information and evergreen guides.
+  // Category/tag archives, search, and other utility pages remain live and linked but
+  // are not submitted, so crawl budget goes to the pages readers need.
+  const SITEMAP_PAGES = new Set([
+    "/", "/news/", "/press-releases/", "/submit/", "/about/", "/guidelines/",
+    "/photo-credits/", "/contact/", "/editorial-policy/", "/disclaimer/", "/privacy/", "/terms/",
+    "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/",
+    "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/"
+  ]);
   const SITEMAP_SECTIONS = ["/press-release/", "/news/"];
   const sitemapEntries = sitemapUrls
     .filter((item) => SITEMAP_PAGES.has(item.path) || SITEMAP_SECTIONS.some((prefix) => item.path.startsWith(prefix)))
