@@ -518,7 +518,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <header class="site-header">
     <div class="topbar">
       <div class="container topbar-inner">
-        <span class="topbar-date"><time datetime="${new Date().toISOString().slice(0, 10)}">${S.escapeHtml(todayTopbar)}</time></span>
+        <span class="topbar-date"><time id="today-date" datetime="${new Date().toISOString().slice(0, 10)}">${S.escapeHtml(todayTopbar)}</time></span>
         <nav class="topbar-nav" aria-label="Sections">
           ${sectionNav.map((n) => `<a href="${n.href}">${S.escapeHtml(n.label)}</a>`).join("\n          ")}
         </nav>
@@ -633,7 +633,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             ].filter(Boolean).join(" &middot; ")}</p>`
           : ""}
         <div class="footer-bottom">
-          <span>&copy; ${new Date().getUTCFullYear()} ${S.escapeHtml(cfg.SITE_NAME)}. All rights reserved.</span>
+          <span>&copy; <span id="footer-year">${new Date().getUTCFullYear()}</span> ${S.escapeHtml(cfg.SITE_NAME)}. All rights reserved.</span>
           <span>Editor: ${S.escapeHtml(cfg.EDITOR_NAME)}</span>
         </div>
       </div>
