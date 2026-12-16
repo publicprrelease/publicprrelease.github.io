@@ -1,0 +1,31 @@
+{
+  "slug": "sebi-market-infrastructure-governance-overhaul",
+  "title": "SEBI lines up a governance overhaul for exchanges and depositories",
+  "dek": "Two consultation papers propose changing how stock exchanges, clearing corporations and depositories are governed and how independent they are from their owners.",
+  "category": "corporate",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-16T11:00:00+05:30",
+  "updated_at": "2026-12-16T11:00:00+05:30",
+  "image_url": "/assets/img/news/noida-hilton-view.webp",
+  "image_alt": "The Noida skyline seen from the Hilton Noida, with towers and open ground",
+  "image_credit": "Photo: Edmund Gall / Wikimedia Commons, CC BY-SA 2.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:View_of_Noida_city_from_the_Hilton_Noida.jpg",
+  "body": "<p>SEBI is taking a governance overhaul of market infrastructure institutions to its board on 22 December, after two consultation papers published in September and November.</p>\n<h2>What is in scope\nStock exchanges, clearing corporations and depositories - the three institutions that sit between an investor and a trade. The proposals deal with board composition, the independence of directors from the promoter, and how conflicts are managed when an exchange is owned by a group that also runs a broking or data business.</h2>\n<h2>Why the ownership question matters\nIndia's exchanges and depositories are run as businesses. When the same group owns the trading venue, the clearing house and a data or broking arm, the governance question is who represents the investor when those interests diverge.</h2>\n<p>The September paper also proposed relaxing a requirement on the composition of these boards, which is the part that drew the most comment.</p>\n<h2>What changes for a user\nNothing directly, and that is the point: this is plumbing. It matters when something breaks - a clearing default, a data outage, a listing decision that favours an owner - and the governance structure decides how fast and how independently the response happens.</h2>\n<h2>Next step\nThe board either accepts, modifies or rejects each proposal, and SEBI then issues circulars with compliance dates. Until then, the existing rules apply.</h2>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://www.businesstoday.in/markets/trending-stocks/story/sebi-board-to-meet-on-december-22-fpi-disclosures-sme-ipo-rules-among-key-proposals-573268-2026-12-15\" target=\"_blank\" rel=\"nofollow sponsored noopener\">BusinessToday</a>, 15 Dec 2026.</p>",
+  "sources": [
+    {
+      "name": "BusinessToday",
+      "url": "https://www.businesstoday.in/markets/trending-stocks/story/sebi-board-to-meet-on-december-22-fpi-disclosures-sme-ipo-rules-among-key-proposals-573268-2026-12-15",
+      "date": "15 Dec 2026"
+    }
+  ],
+  "tags": [
+    "Corporate"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "SEBI lines up a governance overhaul for exchanges and depositories",
+  "seo_description": "Two consultation papers propose changing how stock exchanges, clearing corporations and depositories are governed and how independent they are from their owners.",
+  "status": "published"
+}

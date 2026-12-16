@@ -59,6 +59,66 @@
       "image_alt": "A newspaper printing press",
       "image_credit": "Photo: Sue Clark / Wikimedia Commons, public domain",
       "image_credit_url": "https://commons.wikimedia.org/wiki/File:Double_Octuple_Newspaper_Press.jpg"
+    },
+    {
+      "slug": "technology",
+      "name": "Technology",
+      "type": "news",
+      "description": "AI, chips, telecom, consumer tech and cyber security, reported from filings and official data.",
+      "image": "/assets/img/news/delhi-nehru-place.webp",
+      "image_alt": "Office towers and trees on the Delhi skyline at Nehru Place",
+      "image_credit": "Photo: Deepanshu Madaan / Wikimedia Commons, CC0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Delhi-Nehru-Place-Skyline.jpeg"
+    },
+    {
+      "slug": "crypto",
+      "name": "Crypto",
+      "type": "news",
+      "description": "Digital assets, the Indian tax and FIU rules, exchanges, and what tokenisation changes.",
+      "image": "/assets/img/news/delhi-skyline-01.webp",
+      "image_alt": "The Delhi skyline seen across the city's rooftops",
+      "image_credit": "Photo: Fredericknoronha / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Delhi_skyline._01.jpg"
+    },
+    {
+      "slug": "business",
+      "name": "Business",
+      "type": "news",
+      "description": "Earnings, economy data, consumption and the sectors that move them.",
+      "image": "/assets/img/news/mumbai-skyline-sail.webp",
+      "image_alt": "Mumbai's skyline with sail boats in the foreground",
+      "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_and_Sail_boats.jpg"
+    },
+    {
+      "slug": "corporate",
+      "name": "Corporate",
+      "type": "news",
+      "description": "Boards, deals, IPOs, governance and the disclosures shareholders should read.",
+      "image": "/assets/img/news/gurgaon-financial-district.webp",
+      "image_alt": "High-rise towers under construction near the Financial District in Gurgaon",
+      "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Highrises_under_construction_near_Financial_district.jpg"
+    },
+    {
+      "slug": "banking",
+      "name": "Banking",
+      "type": "news",
+      "description": "RBI policy, credit and deposits, NPAs, fintech and insurance.",
+      "image": "/assets/img/news/gurgaon-sector47.webp",
+      "image_alt": "Apartment towers in Sector 47, Gurgaon, lit at night",
+      "image_credit": "Photo: Slyronit / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Sector-47,_Gurgaon_at_night.jpg"
+    },
+    {
+      "slug": "markets",
+      "name": "Markets",
+      "type": "news",
+      "description": "Nifty and flows, listings, derivatives, bonds and gold.",
+      "image": "/assets/img/news/gurgaon-night.webp",
+      "image_alt": "Gurgaon's skyline at night, seen from a distance",
+      "image_credit": "Photo: Unknown23322 / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Gurgaon-night-skyline.jpg"
     }
   ],
   "cities": [

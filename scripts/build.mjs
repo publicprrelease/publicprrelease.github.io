@@ -427,10 +427,15 @@ function renderLayout({
 
   const navItems = [
     { key: "home", label: "Home", href: "/" },
+    { key: "technology", label: "Technology", href: "/category/technology/" },
+    { key: "crypto", label: "Crypto", href: "/category/crypto/" },
+    { key: "business", label: "Business", href: "/category/business/" },
+    { key: "corporate", label: "Corporate", href: "/category/corporate/" },
+    { key: "banking", label: "Banking", href: "/category/banking/" },
+    { key: "markets", label: "Markets", href: "/category/markets/" },
     { key: "market-news", label: "Market News", href: "/category/market-news/" },
     { key: "project-launches", label: "Project Launches", href: "/category/project-launches/" },
     { key: "policy-rera", label: "Policy & RERA", href: "/category/policy-rera/" },
-    { key: "city-guides", label: "City Guides", href: "/category/city-guides/" },
     { key: "home-buying-tips", label: "Buying Tips", href: "/category/home-buying-tips/" },
     { key: "press", label: "Press Releases", href: "/press-releases/" }
   ];
