@@ -154,7 +154,9 @@
           linkHost = "";
         }
         var isSameSite = Boolean(siteHost && linkHost === siteHost);
-        var rel = "nofollow noopener";
+        // Outbound issuer and client links are sponsored placements, so they carry
+        // nofollow sponsored. A link back to the site itself is not a placement.
+        var rel = isSameSite ? "nofollow noopener" : "nofollow sponsored noopener";
         if (allowDofollow && !dofollowUsed) {
           if (isSameSite) rel = "noopener";
           dofollowUsed = true;
