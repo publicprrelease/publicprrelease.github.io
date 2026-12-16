@@ -3,6 +3,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { buildExtraPages } from "./extra-pages.mjs";
+import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
@@ -2284,27 +2285,9 @@ window.PPR_CONFIG = ${JSON.stringify(
     if (!r.is_demo) entry.hasReal = true;
   }
   const companiesList = Array.from(companyMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-  // The company directory page was removed. /companies/ still resolves, and sends
-  // readers and crawlers to the home page, because the URL may be in a sitemap that
-  // has already been submitted.
-  writeOut(
-    "companies/index.html",
-    `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=/">
-<meta name="robots" content="noindex, follow">
-<link rel="canonical" href="${cfg.SITE_URL}/">
-<title>Page moved | ${S.escapeHtml(cfg.SITE_NAME)}</title>
-</head>
-<body>
-<p>This page has moved. <a href="/">Go to the latest releases</a>.</p>
-</body>
-</html>
-`
-  );
+  // The company directory page was removed and /companies/ is not generated. GitHub
+  // Pages cannot send a 301, and a 200 page that only says "moved" is a soft 404, so
+  // the path now returns the site's real 404 instead.
 
   for (const c of companiesList) {
     const crumbs = [{ name: "Home", path: "/" }, { name: c.name, path: `/company/${c.slug}/` }];
@@ -2438,9 +2421,20 @@ window.PPR_CONFIG = ${JSON.stringify(
 
   buildExtraPages({ cfg, releases, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, escapeXml, S });
 
+  // Sitemap contents: only the URLs worth spending crawl budget on. The release and
+  // news pages, plus the six pages a reader or crawler actually needs. Category, tag,
+  // company, author, legal and utility pages stay live and linked; they are just not
+  // submitted here, so a new site's crawl budget goes to the pages that matter.
+  const SITEMAP_PAGES = new Set(["/", "/news/", "/press-releases/", "/submit/", "/about/", "/guidelines/"]);
+  const SITEMAP_SECTIONS = ["/press-release/", "/news/"];
   const sitemapEntries = sitemapUrls
+    .filter((item) => SITEMAP_PAGES.has(item.path) || SITEMAP_SECTIONS.some((prefix) => item.path.startsWith(prefix)))
     .map((item) => `  <url><loc>${escapeXml(toAbsoluteUrl(cfg.SITE_URL, item.path))}</loc><lastmod>${escapeXml(item.lastmod)}</lastmod></url>`)
     .join("\n");
+
+  // IndexNow key file: proves domain ownership to Bing and Yandex, which are pinged
+  // with the sitemap after each deploy (scripts/indexnow.mjs).
+  writeOut(`${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   writeOut(
     "sitemap.xml",
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`
