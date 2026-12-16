@@ -814,9 +814,13 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
 
   const crumbs = [
     { name: "Home", path: "/" },
-    { name: r.category, path: `/category/${catSlug}/` },
+    { name: "Press Releases", path: "/press-releases/" },
     { name: r.title, path: `/press-release/${r.slug}/` }
   ];
+  // The visible trail keeps the headline short: the full title is on the next line
+  // anyway, and an untruncated 100-character trail runs off the column.
+  const shortTitle = r.title.length > 46 ? `${r.title.slice(0, 46).replace(/\s+\S*$/, "")}\u2026` : r.title;
+  const trailCrumbs = [...crumbs.slice(0, 2), { name: shortTitle, path: crumbs[2].path }];
 
   // Attribution: only what the issuer supplied. Nothing is invented here.
   const hostOf = (url) => {
@@ -888,7 +892,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
       : {})
   };
 
-  const bodyHtml = `${renderBreadcrumbsHtml(crumbs)}
+  const bodyHtml = `${renderBreadcrumbsHtml(trailCrumbs)}
 <div class="release-layout">
   <div>
     <article class="card article-card" data-release-context="1" data-release-id="${S.escapeHtml(r.id || "")}" data-release-category="${S.escapeHtml(r.category)}" data-attached-promo-id="${S.escapeHtml(r.promo_id || "")}">
