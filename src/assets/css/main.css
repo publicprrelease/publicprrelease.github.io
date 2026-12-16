@@ -1333,3 +1333,123 @@ a:hover { color: var(--accent); }
 
 .hero-lead-img { margin-bottom: 0.9rem; }
 .hero-lead .kicker { margin-bottom: 0.45rem; }
+
+/* ------------------------------------------------------------------
+   Layout refinements, 16 Dec 2026
+   One navigation instead of two, calmer breadcrumbs, a real avatar for
+   the issuer, one primary button per screen, a lighter in-article promo
+   and a firmer grid for the news and release lists.
+   ------------------------------------------------------------------ */
+
+/* 1. The top strip keeps the date, the cities and search. The section links
+      live in the main navigation only, so the same words are not printed twice. */
+.topbar-nav a[href^="/category/market-news/"],
+.topbar-nav a[href^="/category/project-launches/"],
+.topbar-nav a[href^="/category/policy-rera/"] { display: none; }
+
+/* 2. Breadcrumbs stay on one line; the headline in the trail truncates
+      instead of running off the column. */
+.breadcrumbs ol { flex-wrap: nowrap; overflow: hidden; }
+.breadcrumbs li { flex: 0 0 auto; }
+.breadcrumbs li:last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3. The issuer initials read as an avatar rather than a broken image. */
+.issuer-monogram {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+  font-size: 0.66rem;
+  letter-spacing: 0.03em;
+}
+
+/* 4. Release headline: smaller, tighter, balanced over its lines. */
+.article-title {
+  font-size: clamp(1.68rem, 2.7vw, 2.3rem);
+  line-height: 1.15;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+/* 5. A readable measure for the body of a release or article. */
+.article-body > p,
+.article-body > ul,
+.article-body > ol { max-width: 68ch; }
+.article-body > h2,
+.article-body > h3 { max-width: 60ch; }
+
+/* 6. The in-article promo stops shouting: a rule top and bottom, a quiet
+      label, no box, no shadow. The block itself stays where he wants it. */
+.promo-block-in-article {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1.1rem 0;
+  margin: 1.9rem 0;
+}
+.promo-block-in-article .promo-title { font-size: 1rem; margin: 0.35rem 0 0.25rem; }
+.promo-block-in-article .promo-text { font-size: 0.86rem; margin-bottom: 0.6rem; }
+.promo-block-in-article .promo-img { max-width: 155px; }
+.promo-block-in-article .badge-sponsored {
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid var(--border-strong);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+}
+
+/* 7. One primary button per screen: the sidebar call to action is secondary. */
+.sidebar .submit-cta .btn-accent {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+}
+.sidebar .submit-cta .btn-accent:hover {
+  background: var(--surface);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* 8. A firmer grid for the news and release lists: larger thumbnails, tops
+      aligned, less dead space between rows. */
+.cards-grid .release-card { padding: 1.15rem 0; }
+.cards-grid .release-card:has(.release-card-img) {
+  grid-template-columns: minmax(0, 1fr) 176px;
+  gap: 1.25rem;
+  align-items: start;
+}
+.cards-grid .release-card-img img { aspect-ratio: 3 / 2; }
+.release-summary-clamp { -webkit-line-clamp: 2; }
+@media (max-width: 899px) {
+  .cards-grid .release-card:has(.release-card-img) {
+    grid-template-columns: minmax(0, 1fr) 108px;
+    gap: 0.9rem;
+  }
+}
+
+/* 9. Any accent button inside the sidebar is secondary: the header keeps the
+      only primary call to action. */
+.sidebar .btn-accent {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+}
+.sidebar .btn-accent:hover {
+  background: var(--surface);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* 10. The top strip is the city strip; section links live in the main nav. */
+.topbar-nav a[href^="/category/home-buying-tips/"] { display: none; }

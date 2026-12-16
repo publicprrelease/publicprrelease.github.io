@@ -133,7 +133,7 @@ export function createPortal(ctx) {
       <input id="newsletter-email" name="email" type="email" required placeholder="you@example.com">
       <button class="btn btn-navy btn-sm" type="submit">Subscribe</button>
     </form>`
-        : `<p class="sidebar-note" style="margin-bottom:0;"><a href="/contact/">Email the desk</a> to be added to the list while the signup form is being connected.</p>`
+        : `<p class="sidebar-note" style="margin-bottom:0;"><a href="/contact/">Email the desk</a> to be added to the list.</p>`
     }
   </div>`;
   }

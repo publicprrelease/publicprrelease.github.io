@@ -505,7 +505,25 @@
     }
   }
 
+  // The date strip and the copyright year come from the visitor's clock, never from
+  // the build. A static page cannot know which day it is being read on, and a build
+  // stamp leaves yesterday's date on the page until the next deploy.
+  function initTodayDate() {
+    var now = new Date();
+    var timeEl = document.getElementById("today-date");
+    if (timeEl) {
+      var days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      timeEl.textContent = days[now.getDay()] + ", " + now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
+      timeEl.setAttribute("datetime", now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()));
+    }
+    var yearEl = document.getElementById("footer-year");
+    if (yearEl) yearEl.textContent = String(now.getFullYear());
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    initTodayDate();
     initMobileMenu();
     initShareButtons();
     initSearch();

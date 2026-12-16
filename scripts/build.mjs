@@ -519,7 +519,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <header class="site-header">
     <div class="topbar">
       <div class="container topbar-inner">
-        <span class="topbar-date"><time datetime="${new Date().toISOString().slice(0, 10)}">${S.escapeHtml(todayTopbar)}</time></span>
+        <span class="topbar-date"><time id="today-date" datetime="${new Date().toISOString().slice(0, 10)}">${S.escapeHtml(todayTopbar)}</time></span>
         <nav class="topbar-nav" aria-label="Sections">
           ${sectionNav.map((n) => `<a href="${n.href}">${S.escapeHtml(n.label)}</a>`).join("\n          ")}
         </nav>
@@ -634,7 +634,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             ].filter(Boolean).join(" &middot; ")}</p>`
           : ""}
         <div class="footer-bottom">
-          <span>&copy; ${new Date().getUTCFullYear()} ${S.escapeHtml(cfg.SITE_NAME)}. All rights reserved.</span>
+          <span>&copy; <span id="footer-year">${new Date().getUTCFullYear()}</span> ${S.escapeHtml(cfg.SITE_NAME)}. All rights reserved.</span>
           <span>Editor: ${S.escapeHtml(cfg.EDITOR_NAME)}</span>
         </div>
       </div>
@@ -815,9 +815,13 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
 
   const crumbs = [
     { name: "Home", path: "/" },
-    { name: r.category, path: `/category/${catSlug}/` },
+    { name: "Press Releases", path: "/press-releases/" },
     { name: r.title, path: `/press-release/${r.slug}/` }
   ];
+  // The visible trail keeps the headline short: the full title is on the next line
+  // anyway, and an untruncated 100-character trail runs off the column.
+  const shortTitle = r.title.length > 46 ? `${r.title.slice(0, 46).replace(/\s+\S*$/, "")}\u2026` : r.title;
+  const trailCrumbs = [...crumbs.slice(0, 2), { name: shortTitle, path: crumbs[2].path }];
 
   // Attribution: only what the issuer supplied. Nothing is invented here.
   const hostOf = (url) => {
@@ -889,7 +893,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
       : {})
   };
 
-  const bodyHtml = `${renderBreadcrumbsHtml(crumbs)}
+  const bodyHtml = `${renderBreadcrumbsHtml(trailCrumbs)}
 <div class="release-layout">
   <div>
     <article class="card article-card" data-release-context="1" data-release-id="${S.escapeHtml(r.id || "")}" data-release-category="${S.escapeHtml(r.category)}" data-attached-promo-id="${S.escapeHtml(r.promo_id || "")}">
