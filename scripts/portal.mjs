@@ -206,7 +206,7 @@ export function createPortal(ctx) {
     articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 4).forEach((a) => heroSlugs.add(a.slug));
     const latest = articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 6);
     const launches = bySection("project-launches").slice(0, 3);
-    const trending = (articles.filter((a) => a.is_trending).length ? articles.filter((a) => a.is_trending) : articles.slice(0, 5)).slice(0, 5);
+    const editorsPicks = (articles.filter((a) => a.is_trending).length ? articles.filter((a) => a.is_trending) : articles.slice(0, 5)).slice(0, 5);
     const latestReleases = releases.slice(0, 5);
     const todayLabel = new Intl.DateTimeFormat("en-IN", {
       weekday: "long",
@@ -258,10 +258,10 @@ ${heroBlock(articles, releases)}
       <p class="section-foot"><a href="/submit/">Submit your own release, free ${ARROW}</a></p>
     </section>
 
-    <section class="section-block" aria-label="Trending">
-      <div class="section-head"><h2>Trending</h2><span class="section-meta">Most read this week</span></div>
+    <section class="section-block" aria-label="Editor's picks">
+      <div class="section-head"><h2>Editor's picks</h2></div>
       <div class="news-list trending-list">
-        ${trending.map((a, i) => articleRow(a, i + 1)).join("\n")}
+        ${editorsPicks.map((a, i) => articleRow(a, i + 1)).join("\n")}
       </div>
     </section>
   </div>
@@ -387,7 +387,7 @@ ${heroBlock(articles, releases)}
       </header>
       ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high">${a.image_credit ? `<figcaption class="image-credit">${creditHtml(a.image_credit, a.image_credit_url)}</figcaption>` : ""}</figure>` : ""}
       <div data-promo-slot="in_article" hidden></div>
-      <div id="release-article-body" class="article-body">${S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false })}</div>
+      <div id="release-article-body" class="article-body">${S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false, siteUrl: cfg.SITE_URL })}</div>
       ${(a.tags || []).length ? `<div class="tag-row" aria-label="Topics">${a.tags.map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`).join("")}</div>` : ""}
       <div class="share-bar" aria-label="Share this article">
         <span class="share-label">Share:</span>
