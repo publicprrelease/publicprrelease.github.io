@@ -66,6 +66,62 @@ export function createPortal(ctx) {
   const cityBySlug = new Map(cities.map((c) => [c.slug, c]));
   const authorBySlug = new Map(authors.map((a) => [a.slug, a]));
 
+  // The publisher's own clients and projects. Editorial weight on the home page
+  // follows this list: the lead story, the side column and Editor's picks open
+  // with these, then fall back to the newest work. It changes nothing about how
+  // a story is written or labelled.
+  const priorityBrands = (() => {
+    const raw = (ctx.priorityBrands || []).map((b) => String(b || "").trim().toLowerCase()).filter(Boolean);
+    const terms = new Set();
+    for (const brand of raw) {
+      terms.add(brand);
+      // "BluBay by ORA Land" is also written as plain "BluBay" in a headline.
+      const short = brand.split(" by ")[0].trim();
+      if (short.length > 3) terms.add(short);
+    }
+    return [...terms];
+  })();
+
+  const brandScore = (a) => {
+    if (!priorityBrands.length) return 0;
+    const title = String(a.title || "").toLowerCase();
+    const dek = String(a.dek || "").toLowerCase();
+    const body = String(a.body || "").toLowerCase();
+    let score = 0;
+    for (const brand of priorityBrands) {
+      if (title.includes(brand)) score += 6;
+      if (dek.includes(brand)) score += 3;
+      score += Math.min(body.split(brand).length - 1, 5);
+    }
+    return score;
+  };
+
+  const isBrandStory = (a) => {
+    const head = `${String(a.title || "")} ${String(a.dek || "")}`.toLowerCase();
+    return priorityBrands.some((brand) => head.includes(brand));
+  };
+
+  const rankBrandFirst = (list) =>
+    [...list].sort((x, y) => {
+      const byBrand = brandScore(y) - brandScore(x);
+      if (byBrand !== 0) return byBrand;
+      return new Date(y.published_at || 0) - new Date(x.published_at || 0);
+    });
+
+  // Lead, side column and picks, weighted towards the publisher's own projects.
+  function homeFeatureSet() {
+    const usable = ctx.articles.filter((a) => !a.is_sample);
+    const brandStories = rankBrandFirst(usable.filter((a) => isBrandStory(a)));
+    const brandSlugs = new Set(brandStories.map((a) => a.slug));
+    const rest = usable.filter((a) => !brandSlugs.has(a.slug));
+    const lead = brandStories[0] || usable.find((a) => a.is_featured) || usable[0] || null;
+    const side = [...brandStories.slice(1, 4), ...rest.slice(0, 1)]
+      .filter(Boolean)
+      .filter((a) => !lead || a.slug !== lead.slug)
+      .slice(0, 4);
+    return { lead, side, brandStories, rest };
+  }
+
   function creditHtml(text, url) {
     if (!text) return "";
     return url
@@ -167,9 +223,8 @@ export function createPortal(ctx) {
 </aside>`;
   }
 
-  function heroBlock(articles, releases) {
-    const featured = articles.find((a) => a.is_featured) || articles[0];
-    const side = articles.filter((a) => a !== featured).slice(0, 4);
+  function heroBlock() {
+    const { lead: featured, side } = homeFeatureSet();
     if (!featured) {
       return `<section class="portal-hero portal-hero-empty"><div class="hero-lead"><p class="kicker">Market News</p><h2 class="hero-title">No news articles published yet</h2><p class="hero-dek">The desk is preparing the first reports. Press releases are already live.</p><a class="btn btn-navy btn-sm" href="/press-releases/">Read the press releases</a></div></section>`;
     }
@@ -210,11 +265,18 @@ export function createPortal(ctx) {
   function renderHomePage() {
     const { articles, releases } = ctx;
     const bySection = (slug) => articles.filter((a) => a.category === slug);
-    const heroSlugs = new Set([(articles.find((a) => a.is_featured) || articles[0] || {}).slug]);
-    articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 4).forEach((a) => heroSlugs.add(a.slug));
+    const { lead, side, brandStories, rest } = homeFeatureSet();
+    const heroSlugs = new Set([lead, ...side].filter(Boolean).map((a) => a.slug));
     const latest = articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 8);
     const launches = bySection("project-launches").slice(0, 3);
-    const editorsPicks = (articles.filter((a) => a.is_trending).length ? articles.filter((a) => a.is_trending) : articles.slice(0, 5)).slice(0, 5);
+    // Editor's picks open with the publisher's own projects, then the rest of
+    // the desk's choices, so the page still reads as a newsroom.
+    const pickBrand = brandStories.filter((a) => !heroSlugs.has(a.slug)).slice(0, 3);
+    const pickRest = (articles.filter((a) => a.is_trending && !heroSlugs.has(a.slug)).length
+      ? articles.filter((a) => a.is_trending && !heroSlugs.has(a.slug))
+      : rest.filter((a) => !heroSlugs.has(a.slug))
+    ).filter((a) => !pickBrand.some((b) => b.slug === a.slug));
+    const editorsPicks = [...pickBrand, ...pickRest].slice(0, 5);
     const latestReleases = releases.slice(0, 5);
     const todayLabel = new Intl.DateTimeFormat("en-IN", {
       weekday: "long",
@@ -234,9 +296,9 @@ export function createPortal(ctx) {
       })
       .join("\n    ");
 
-    const brief = articles.slice(0, 3);
+    const brief = articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 3);
     const body = `<div class="home-topbar-date" hidden>${S.escapeHtml(todayLabel)}</div>
-${heroBlock(articles, releases)}
+${heroBlock()}
 <div class="brief-strip">
   <span class="brief-label">Latest</span>
   ${brief.map((a) => `<a class="brief-item" href="${articleUrl(a)}"><span class="brief-cat">${S.escapeHtml(categoryLabel(a.category))}</span>${S.escapeHtml(a.title)}</a>`).join("\n  ")}
@@ -588,6 +650,49 @@ ${heroBlock(articles, releases)}
     });
   }
 
+  // One hub for the business desks, so the main navigation can stay on one row.
+  const BUSINESS_DESKS = ["technology", "crypto", "business", "corporate", "banking", "markets"];
+
+  function renderDesksPage() {
+    const desks = sections.filter((s) => BUSINESS_DESKS.includes(s.slug));
+    const crumbs = [{ name: "Home", path: "/" }, { name: "Business & markets", path: "/desks/" }];
+    const blocks = desks
+      .map((s) => {
+        const items = ctx.articles.filter((a) => a.category === s.slug).slice(0, 4);
+        return `<section class="section-block" aria-label="${S.escapeHtml(s.name)}">
+      <div class="section-head"><h2><a href="${categoryUrl(s.slug)}">${S.escapeHtml(s.name)}</a></h2><a href="${categoryUrl(s.slug)}">All ${S.escapeHtml(s.name)} ${ARROW}</a></div>
+      <div class="news-list">${items.length ? items.map((a) => articleRow(a)).join("\n") : '<p class="muted">No reports filed in this section yet.</p>'}</div>
+    </section>`;
+      })
+      .join("\n");
+    const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
+<div class="two-col-layout">
+  <div>
+    <div class="section-head"><h1>Business &amp; markets</h1><span>${desks.length} desks</span></div>
+    <p class="lead">The business side of Indian property: technology, crypto, corporate action, banking and the markets. Each desk files under its own section, and every report names its source with a link and a date.</p>
+    ${blocks}
+  </div>
+  ${sidebar()}
+</div>`;
+    return ctx.renderLayout({
+      cfg,
+      title: "Business & markets",
+      description: `Business, markets, technology, banking and crypto coverage from ${cfg.SITE_NAME}, with every report sourced and dated.`,
+      canonicalPath: "/desks/",
+      navActive: "desks",
+      jsonLdBlocks: [
+        collectionJsonLd({
+          path: "/desks/",
+          name: `Business & markets on ${cfg.SITE_NAME}`,
+          description: `Business, markets, technology, banking and crypto coverage from ${cfg.SITE_NAME}.`,
+          items: ctx.articles.filter((a) => BUSINESS_DESKS.includes(a.category))
+        }),
+        ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)
+      ],
+      bodyHtml: body
+    });
+  }
+
   function renderNewsIndex() {
     const crumbs = [{ name: "Home", path: "/" }, { name: "News", path: "/news/" }];
     const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
@@ -736,6 +841,7 @@ ${heroBlock(articles, releases)}
     renderAuthorPage,
     renderCategoryPage,
     renderNewsIndex,
+    renderDesksPage,
     renderPressReleaseIndex,
     renderAuthorsIndex
   };
