@@ -1454,9 +1454,18 @@ a:hover { color: var(--accent); }
 /* 10. The top strip is the city strip; section links live in the main nav. */
 .topbar-nav a[href^="/category/home-buying-tips/"] { display: none; }
 
-/* Twelve-section nav: let the row wrap rather than clip on narrower desktops */
-.desktop-nav { flex-wrap: wrap; row-gap: 0.1rem; }
-.desktop-nav a { font-size: 0.7rem; letter-spacing: 0.06em; padding: 0 0.42rem; }
+/* One nav row. Eight items, tight tracking, and a narrower set below 1150px
+   so the bar never wraps between the desktop breakpoint and a wide laptop. */
+.desktop-nav { flex-wrap: nowrap; gap: 1.05rem; }
+.desktop-nav a { font-size: 0.74rem; letter-spacing: 0.06em; padding: 0 0.28rem; }
+@media (max-width: 1150px) {
+  .desktop-nav { gap: 0.62rem; }
+  .desktop-nav a { font-size: 0.68rem; letter-spacing: 0.03em; padding: 0 0.18rem; }
+}
+@media (max-width: 980px) {
+  .desktop-nav { gap: 0.45rem; }
+  .desktop-nav a { font-size: 0.64rem; letter-spacing: 0.02em; padding: 0 0.1rem; }
+}
 
 /* Brief strip: the newest headlines, one line each, under the hero */
 .brief-strip { display: flex; align-items: baseline; gap: 1.4rem; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--border); padding: 0.6rem 0; margin: 0 0 1.9rem; overflow-x: auto; scrollbar-width: none; }

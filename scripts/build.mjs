@@ -499,17 +499,15 @@ function renderLayout({
     .map((src) => `<script defer src="${S.escapeHtml(src)}"></script>`)
     .join("\n  ");
 
+  // Eight items, one row. The six business desks sit behind the single
+  // Business & markets link at /desks/, which lists all of them.
   const navItems = [
     { key: "home", label: "Home", href: "/" },
-    { key: "technology", label: "Technology", href: "/category/technology/" },
-    { key: "crypto", label: "Crypto", href: "/category/crypto/" },
-    { key: "business", label: "Business", href: "/category/business/" },
-    { key: "corporate", label: "Corporate", href: "/category/corporate/" },
-    { key: "banking", label: "Banking", href: "/category/banking/" },
-    { key: "markets", label: "Markets", href: "/category/markets/" },
     { key: "market-news", label: "Market News", href: "/category/market-news/" },
     { key: "project-launches", label: "Project Launches", href: "/category/project-launches/" },
     { key: "policy-rera", label: "Policy & RERA", href: "/category/policy-rera/" },
+    { key: "desks", label: "Business &amp; Markets", href: "/desks/" },
+    { key: "city-guides", label: "City Guides", href: "/category/city-guides/" },
     { key: "home-buying-tips", label: "Buying Tips", href: "/category/home-buying-tips/" },
     { key: "press", label: "Press Releases", href: "/press-releases/" }
   ];
@@ -2112,6 +2110,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     cfg,
     S,
     content: portalContent,
+    priorityBrands: CLIENT_BRANDS,
     articles,
     releases,
     activePromos,
@@ -2130,6 +2129,11 @@ window.PPR_CONFIG = ${JSON.stringify(
 
   writeOut("index.html", portal.renderHomePage());
   writeOut("news/index.html", portal.renderNewsIndex());
+  writeOut("desks/index.html", portal.renderDesksPage());
+  sitemapUrls.push({
+    path: "/desks/",
+    lastmod: (articles[0] && String(articles[0].published_at || "").slice(0, 10)) || new Date().toISOString().slice(0, 10)
+  });
   writeOut("press-releases/index.html", portal.renderPressReleaseIndex());
   writeOut("authors/index.html", portal.renderAuthorsIndex());
   writeOut("photo-credits/index.html", portal.renderPhotoCreditsPage());
@@ -2516,7 +2520,7 @@ window.PPR_CONFIG = ${JSON.stringify(
   const SITEMAP_PAGES = new Set([
     "/", "/news/", "/press-releases/", "/submit/", "/about/", "/guidelines/",
     "/photo-credits/", "/contact/", "/editorial-policy/", "/disclaimer/", "/privacy/", "/terms/",
-    "/rera/", "/fact-sheets/", "/corrections/",
+    "/rera/", "/fact-sheets/", "/corrections/", "/desks/",
     "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/",
     "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/"
   ]);
@@ -2740,6 +2744,9 @@ Cite the article headline, ${cfg.SITE_NAME}, the publication date shown on the p
 
 ## Sections
 ${portal.sections.map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/): ${c.description || ""}`).join("\n")}
+
+## Desks
+- [Business & markets](${cfg.SITE_URL}/desks/): the technology, crypto, business, corporate, banking and markets desks in one place.
 
 ## Cities
 ${llmsCities.join("\n")}
