@@ -307,5 +307,14 @@
     "source": "https://blubay.in/gallery/",
     "crop": "company file used as supplied, 1200x630",
     "brand": "BluBay by ORA Land"
+  },
+  "kolkata-maidan": {
+    "file": "/assets/img/news/kolkata-maidan.webp",
+    "title": "File:Kolkata skyline as seen from the Maidan, Kolkata, India.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kolkata_skyline_as_seen_from_the_Maidan,_Kolkata,_India.jpg",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "crop": "centre 16:9, 1600x900"
   }
 }
