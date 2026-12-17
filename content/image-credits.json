@@ -316,5 +316,14 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "crop": "centre 16:9, 1600x900"
+  },
+  "apartments-under-construction": {
+    "file": "/assets/img/news/apartments-under-construction.webp",
+    "title": "File:Under construction residential Buildings.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Under_construction_residential_Buildings.jpg",
+    "author": "Oviyan2014",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "north 16:9 band, 1600x900"
   }
 }
