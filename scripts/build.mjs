@@ -1997,6 +1997,75 @@ function parseCsv(text) {
   return rows.filter((r) => r.some((c) => String(c).trim() !== ""));
 }
 
+// The intake service holds the same approvals, and its list is the one that is
+// current the second the desk presses Approve. The sheet is the surface the desk
+// works in. A release approved in either place must be live, so the build reads
+// both and merges them by submission id.
+async function fetchIntakeReleases(cfg) {
+  const endpoint = String(cfg.SUBMIT_ENDPOINT || "").trim().replace(/\/+$/, "");
+  if (!endpoint) return null;
+  try {
+    const res = await fetch(`${endpoint}/published.json`, { headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const rows = Array.isArray(data.releases) ? data.releases : [];
+    const releases = rows
+      .filter((r) => r && r.slug && r.title)
+      .map((r) => ({
+        submission_id: String(r.id || "").trim(),
+        slug: r.slug,
+        title: r.title,
+        summary: r.summary || "",
+        body: r.body || "",
+        category: r.category || "Press Releases",
+        tags: Array.isArray(r.tags) ? r.tags : [],
+        company: r.company || "",
+        company_slug: S.slugify(r.company || ""),
+        website: r.website || "",
+        dateline: r.dateline || "",
+        published_at: r.published_at,
+        submitted_at: r.published_at,
+        updated_at: r.published_at,
+        image_url: r.image_url || "",
+        image_alt: (r.image_alt || "").trim() || (r.image_url ? r.title : ""),
+        image_credit: (r.image_credit || "").trim() || (r.image_url ? `Image supplied by ${r.company || "the issuer"}` : ""),
+        source_url: r.source_url || "",
+        status: "approved",
+        is_demo: false,
+        is_featured: false,
+        source_label: "Submitted through the site's form and approved by the desk"
+      }));
+    return { releases };
+  } catch (err) {
+    console.warn("Approved submissions could not be read from the intake service; building without them:", err.message);
+    return null;
+  }
+}
+
+// One release per submission id, with the sheet's copy winning where it has a
+// value and the intake filling anything the sheet left blank.
+function mergeApproved(...sources) {
+  const byId = new Map();
+  for (const src of sources) {
+    for (const r of (src && src.releases) || []) {
+      const key = r.submission_id || r.slug;
+      const existing = byId.get(key);
+      if (!existing) {
+        byId.set(key, { ...r });
+        continue;
+      }
+      const merged = { ...existing };
+      for (const [field, value] of Object.entries(r)) {
+        if (value === undefined || value === null) continue;
+        if (typeof value === "string" && value.trim() === "" && typeof merged[field] === "string" && merged[field].trim() !== "") continue;
+        merged[field] = value;
+      }
+      byId.set(key, merged);
+    }
+  }
+  return { releases: [...byId.values()] };
+}
+
 async function fetchApprovedSubmissions(cfg) {
   const sheetId = String(cfg.APPROVED_SHEET_ID || "").trim();
   if (!sheetId) return null;
@@ -2024,12 +2093,15 @@ async function fetchApprovedSubmissions(cfg) {
       .filter((r) => iId >= 0 && String(r[iId] || "").trim())
       .map((r) => {
         const id = String(r[iId] || "").trim();
+        // kept so the same release arriving from the intake service and from the
+        // sheet is published once, not twice
         const title = String(r[iTitle] || "").trim();
         const slug = `${(S.slugify(title) || "release").slice(0, 80)}-${id.slice(0, 6)}`;
         const approvedOn = String(r[iOn] || "").trim();
         const published = /^\d{4}-\d{2}-\d{2}$/.test(approvedOn) ? `${approvedOn}T09:00:00+05:30` : new Date().toISOString();
         const image = String(r[iImage] || "").trim();
         return {
+          submission_id: id,
           slug,
           title,
           summary: String(r[iSummary] || "").trim(),
@@ -2109,13 +2181,14 @@ async function build() {
     }
   }
 
-  const workerSource = await fetchApprovedSubmissions(cfg);
-  const approvedSource = supabaseSource || workerSource
+  const [sheetSource, intakeSource] = await Promise.all([
+    fetchApprovedSubmissions(cfg),
+    fetchIntakeReleases(cfg)
+  ]);
+  const approvedMerged = mergeApproved(intakeSource, sheetSource);
+  const approvedSource = supabaseSource || approvedMerged.releases.length
     ? {
-        releases: [
-          ...((supabaseSource && supabaseSource.releases) || []),
-          ...((workerSource && workerSource.releases) || [])
-        ],
+        releases: [...((supabaseSource && supabaseSource.releases) || []), ...approvedMerged.releases],
         promotions: (supabaseSource && supabaseSource.promotions) || []
       }
     : null;
@@ -2124,7 +2197,7 @@ async function build() {
   if (source) {
     const contentCount = (contentSource && contentSource.releases.length) || 0;
     const supaCount = (supabaseSource && supabaseSource.releases.length) || 0;
-    const workerCount = (workerSource && workerSource.releases.length) || 0;
+    const workerCount = approvedMerged.releases.length;
     sourceName = approvedSource ? "content/ + approved submissions" : "content/";
     console.log(
       `Loaded ${source.releases.length} releases (${contentCount} from content/, ${supaCount} from Supabase, ` +
