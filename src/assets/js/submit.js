@@ -441,6 +441,13 @@
       var companyAbout = document.getElementById("field-company-about").value.trim();
       var website = document.getElementById("field-website").value.trim();
       var dateline = document.getElementById("field-dateline").value.trim();
+      var imageAlt = document.getElementById("field-image-alt") ? document.getElementById("field-image-alt").value.trim() : "";
+      var imageCredit = document.getElementById("field-image-credit") ? document.getElementById("field-image-credit").value.trim() : "";
+      var sourceUrl = document.getElementById("field-source-url") ? document.getElementById("field-source-url").value.trim() : "";
+      if (sourceUrl && !S.isSafeHttpUrl(sourceUrl)) {
+        showGlobalStatus("err", "The original source URL must start with https:// or http://");
+        return;
+      }
       var contactName = document.getElementById("field-contact-name").value.trim();
       var contactEmail = document.getElementById("field-contact-email").value.trim();
       var fileInput = document.getElementById("field-image");
@@ -500,6 +507,9 @@
             contact_email: contactEmail,
             page_url: root.location ? root.location.href : "",
             fax_number: hpField ? hpField.value : "",
+            image_alt: imageAlt,
+            image_credit: imageCredit,
+            source_url: sourceUrl,
             elapsed_ms: Date.now() - loadedAt,
             turnstile_token: turnstileToken
           };

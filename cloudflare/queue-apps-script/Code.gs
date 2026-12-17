@@ -13,8 +13,10 @@ var QUEUE_TAB = 'Queue';
 var PUBLIC_SHEET_ID = '1Li_Ewch1ScSH2RqGkaz3gGHyhJkCqZMVek5WwqiPQ68';
 var SITE = 'https://publicprrelease.github.io';
 var HEADERS = ['Submission id','Received','Headline','Beat','Summary','Body','Company',
-               'Contact name','Contact email','Image','Status','Live URL'];
-var PUBLIC_HEADERS = ['Submission id','Approved on','Headline','Beat','Summary','Body','Company','Image','Live URL'];
+               'Contact name','Contact email','Image','Status','Live URL',
+               'Image alt','Photo credit','Source URL'];
+var PUBLIC_HEADERS = ['Submission id','Approved on','Headline','Beat','Summary','Body','Company','Image','Live URL',
+                      'Image alt','Photo credit','Source URL'];
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -76,7 +78,10 @@ function doPost(e) {
       data.contact_email || '',
       data.image_url || '',
       'Pending',
-      SITE + '/press-release/' + slugFor(data.title, id) + '/'
+      SITE + '/press-release/' + slugFor(data.title, id) + '/',
+      data.image_alt || '',
+      data.image_credit || '',
+      data.source_url || ''
     ];
     if (rowIndex) {
       // keep whatever decision he has already made, and keep the id
@@ -109,7 +114,7 @@ function syncApproved() {
     var r = rows[i];
     var decision = String(r[10] || '').trim().toLowerCase();
     if (decision !== 'approve' && decision !== 'approved') continue;
-    approved.push([r[0], now, r[2], r[3], r[4], r[5], r[6], r[9], r[11]]);
+    approved.push([r[0], now, r[2], r[3], r[4], r[5], r[6], r[9], r[11], r[12], r[13], r[14]]);
   }
   var pub = SpreadsheetApp.openById(PUBLIC_SHEET_ID);
   var sheet = pub.getSheetByName('Approved') || pub.insertSheet('Approved');
