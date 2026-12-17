@@ -1953,45 +1953,87 @@ function assertNoPlaceholders() {
   }
 }
 
-// The submit form posts to a Cloudflare Worker that holds the queue. The desk
-// approves a submission there, and the next build picks it up from the Worker's
-// public list. Only approved rows are served, so nothing a stranger sends can
-// reach the site on its own.
-async function fetchWorkerReleases(cfg) {
-  const endpoint = String(cfg.SUBMIT_ENDPOINT || "").trim().replace(/\/+$/, "");
-  if (!endpoint) return null;
+// The desk approves submissions in a Google Sheet. The private queue holds the
+// contact details; a second, read-only sheet holds only the approved rows, and
+// this build reads that one. Nothing pending, rejected or private is served.
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+      } else field += ch;
+      continue;
+    }
+    if (ch === '"') { quoted = true; continue; }
+    if (ch === ",") { row.push(field); field = ""; continue; }
+    if (ch === "\n") { row.push(field); rows.push(row); row = []; field = ""; continue; }
+    if (ch === "\r") continue;
+    field += ch;
+  }
+  if (field.length || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => r.some((c) => String(c).trim() !== ""));
+}
+
+async function fetchApprovedSubmissions(cfg) {
+  const sheetId = String(cfg.APPROVED_SHEET_ID || "").trim();
+  if (!sheetId) return null;
+  const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Approved`;
   try {
-    const res = await fetch(`${endpoint}/published.json`, { headers: { accept: "application/json" } });
+    const res = await fetch(url, { headers: { accept: "text/csv" } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const rows = Array.isArray(data.releases) ? data.releases : [];
+    const rows = parseCsv(await res.text());
+    if (!rows.length) return { releases: [] };
+    const header = rows[0].map((h) => String(h).trim().toLowerCase());
+    const col = (name) => header.indexOf(name);
+    const iId = col("submission id");
+    const iOn = col("approved on");
+    const iTitle = col("headline");
+    const iBeat = col("beat");
+    const iSummary = col("summary");
+    const iBody = col("body");
+    const iCompany = col("company");
+    const iImage = col("image");
     const releases = rows
-      .filter((r) => r && r.slug && r.title)
-      .map((r) => ({
-        slug: r.slug,
-        title: r.title,
-        summary: r.summary || "",
-        body: r.body || "",
-        category: r.category || "Press Releases",
-        tags: Array.isArray(r.tags) ? r.tags : [],
-        company: r.company || "",
-        company_slug: S.slugify(r.company || ""),
-        website: r.website || "",
-        dateline: r.dateline || "",
-        published_at: r.published_at,
-        submitted_at: r.published_at,
-        updated_at: r.published_at,
-        image_url: r.image_url || "",
-        image_alt: r.image_url ? r.title : "",
-        image_credit: r.image_url ? `Image supplied by ${r.company || "the issuer"}` : "",
-        status: "approved",
-        is_demo: false,
-        is_featured: false,
-        source_label: "Submitted through the site's form and approved by the desk"
-      }));
+      .slice(1)
+      .filter((r) => iId >= 0 && String(r[iId] || "").trim())
+      .map((r) => {
+        const id = String(r[iId] || "").trim();
+        const title = String(r[iTitle] || "").trim();
+        const slug = `${(S.slugify(title) || "release").slice(0, 80)}-${id.slice(0, 6)}`;
+        const approvedOn = String(r[iOn] || "").trim();
+        const published = /^\d{4}-\d{2}-\d{2}$/.test(approvedOn) ? `${approvedOn}T09:00:00+05:30` : new Date().toISOString();
+        const image = String(r[iImage] || "").trim();
+        return {
+          slug,
+          title,
+          summary: String(r[iSummary] || "").trim(),
+          body: String(r[iBody] || "").trim(),
+          category: String(r[iBeat] || "").trim() || "Press Releases",
+          tags: [],
+          company: String(r[iCompany] || "").trim(),
+          company_slug: S.slugify(String(r[iCompany] || "").trim()),
+          website: "",
+          dateline: "",
+          published_at: published,
+          submitted_at: published,
+          updated_at: published,
+          image_url: image,
+          image_alt: image ? title : "",
+          image_credit: image ? `Image supplied by ${String(r[iCompany] || "the issuer").trim()}` : "",
+          status: "approved",
+          is_demo: false,
+          is_featured: false,
+          source_label: "Submitted through the site's form and approved by the desk"
+        };
+      });
     return { releases };
   } catch (err) {
-    console.warn("Approved submissions could not be fetched; building without them:", err.message);
+    console.warn("Approved submissions could not be read from the sheet; building without them:", err.message);
     return null;
   }
 }
@@ -2043,7 +2085,7 @@ async function build() {
     }
   }
 
-  const workerSource = await fetchWorkerReleases(cfg);
+  const workerSource = await fetchApprovedSubmissions(cfg);
   const approvedSource = supabaseSource || workerSource
     ? {
         releases: [
