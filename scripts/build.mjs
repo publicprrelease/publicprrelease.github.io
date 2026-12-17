@@ -2659,7 +2659,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/",
     "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/"
   ]);
-  const SITEMAP_SECTIONS = ["/press-release/", "/news/", "/rera/"];
+  const SITEMAP_SECTIONS = ["/press-release/", "/news/", "/rera/", "/category/"];
   const sitemapEntries = sitemapUrls
     .filter((item) => SITEMAP_PAGES.has(item.path) || SITEMAP_SECTIONS.some((prefix) => item.path.startsWith(prefix)))
     .map((item) => `  <url><loc>${escapeXml(toAbsoluteUrl(cfg.SITE_URL, item.path))}</loc><lastmod>${escapeXml(item.lastmod)}</lastmod></url>`)
