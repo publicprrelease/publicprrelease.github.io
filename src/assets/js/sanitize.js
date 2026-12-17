@@ -69,6 +69,17 @@
     return /^https?:\/\/[^\s"'<>]+$/i.test(trimmed);
   }
 
+  // A path on this site, such as /rera/maharera/. Same origin only: it may not
+  // start with // and may not carry a scheme, so it cannot leave the site.
+  function isSafeSitePath(url) {
+    if (!url || typeof url !== "string") return false;
+    var trimmed = url.trim();
+    if (!/^\/(?!\/)/.test(trimmed)) return false;
+    if (/[\s"'<>]/.test(trimmed)) return false;
+    if (trimmed.indexOf(":") !== -1) return false;
+    return true;
+  }
+
   function isSafeAssetOrHttpUrl(url) {
     if (!url || typeof url !== "string") return false;
     var trimmed = url.trim();
@@ -128,6 +139,16 @@
       .replace(/<\s*div(\b[^>]*)>/gi, "<p>")
       .replace(/<\/\s*div\s*>/gi, "</p>");
 
+    // An anchor whose target is neither http(s) nor a path on this site is
+    // unwrapped to its text. Stripping only the opening tag left a stray
+    // closing tag behind and broke the markup around it.
+    html = html.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi, function (match, attrs, inner) {
+      var hrefMatch = (attrs || "").match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      var href = hrefMatch ? (hrefMatch[1] || hrefMatch[2] || hrefMatch[3] || "").trim() : "";
+      if (isSafeHttpUrl(href) || isSafeSitePath(href)) return match;
+      return inner;
+    });
+
     // Process tags cleanly
     html = html.replace(/<\/?([a-zA-Z0-9]+)(\s[^>]*)?\/?>/g, function (match, tagName, attrs) {
       var tag = tagName.toLowerCase();
@@ -145,7 +166,8 @@
         var hrefMatch = (attrs || "").match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
         var href = hrefMatch ? (hrefMatch[1] || hrefMatch[2] || hrefMatch[3] || "").trim() : "";
         if (!isSafeHttpUrl(href)) {
-          return "<span>";
+          if (!isSafeSitePath(href)) return "";
+          return '<a href="' + escapeHtml(href) + '" rel="nofollow noopener">';
         }
         var linkHost = "";
         try {
