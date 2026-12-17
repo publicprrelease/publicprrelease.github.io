@@ -7,7 +7,7 @@
 window.PPR_CONFIG = {
   SUPABASE_URL: "", // Supabase Project URL (https://xxxxx.supabase.co)
   SUPABASE_ANON_KEY: "", // Supabase public anon key (NEVER service_role)
-  TURNSTILE_SITE_KEY: "", // Cloudflare Turnstile site key
+  TURNSTILE_SITE_KEY: "0x4AAAAAAGzueqG2EMZ9n7-6", // Cloudflare Turnstile site key (public; the secret lives on the intake Worker)
   SUBMIT_ENDPOINT: "https://pr-submit.aman-hyvikk.workers.dev", // Intake Worker URL (cloudflare/d1-submit). Set and the form posts there.
   SITE_URL: "https://publicprrelease.github.io",
   SITE_NAME: "NewsPRly", // Masthead, logo, title tags, schema and llms.txt

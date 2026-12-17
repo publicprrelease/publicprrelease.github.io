@@ -1,0 +1,12 @@
+# The submission intake Worker. Deploy from this directory:
+#   npx wrangler deploy
+# Secrets (ADMIN_TOKEN, TURNSTILE_SECRET, optional NOTION_TOKEN) are set with
+#   npx wrangler secret put NAME
+name = "pr-submit"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pr-submissions"
+database_id = "1851fb9b-e214-4e58-bf06-8d80ca931689"

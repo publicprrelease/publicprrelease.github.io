@@ -73,6 +73,57 @@ function decodeEntities(text) {
 
 // The form sends sanitized HTML. The queue stores the plain text for reading and
 // keeps the HTML alongside it for publishing later.
+function slugify(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+// Cloudflare Turnstile, verified here rather than in the browser, so a script
+// that posts straight at this Worker without solving the challenge is refused.
+async function verifyTurnstile(request, env, token) {
+  if (!env.TURNSTILE_SECRET) return { ok: true, skipped: "not configured" };
+  const form = new URLSearchParams();
+  form.set("secret", env.TURNSTILE_SECRET);
+  form.set("response", String(token || ""));
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) form.set("remoteip", ip);
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: form
+    });
+    const data = await res.json();
+    return data && data.success ? { ok: true } : { ok: false, codes: (data && data["error-codes"]) || [] };
+  } catch (err) {
+    // If Cloudflare itself is unreachable, fall back to the other checks rather
+    // than throwing away a real submission.
+    return { ok: true, skipped: "siteverify unreachable" };
+  }
+}
+
+// What the public site is allowed to see. Contact details never leave the queue.
+function publicRelease(row, siteUrl) {
+  const slug = `${slugify(row.title) || "release"}-${String(row.id).slice(0, 6)}`;
+  return {
+    id: row.id,
+    slug,
+    title: row.title,
+    summary: row.summary || "",
+    body: row.body_html || `<p>${escapeHtml(row.body || "")}</p>`,
+    category: row.category || "",
+    tags: row.tags ? String(row.tags).split(",").map((t) => t.trim()).filter(Boolean) : [],
+    company: row.company || "",
+    website: row.website || "",
+    dateline: row.dateline || "",
+    published_at: row.published_at || row.created_at,
+    image_url: row.image_id ? `${siteUrl}/release-image/${row.id}` : "",
+    source: "submission"
+  };
+}
+
 function htmlToText(html) {
   const cleaned = String(html || "")
     .replace(/\r/g, "")
@@ -374,6 +425,20 @@ async function handleSubmission(request, env) {
   // Honeypot: real people never fill a field they cannot see.
   if (payload.fax_number) return json({ ok: true, skipped: "spam" });
 
+  // Time trap: a form that was filled and sent in under two seconds was not
+  // filled by a person. Answer as if it worked so a bot learns nothing.
+  const elapsed = Number(payload.elapsed_ms || 0);
+  if (elapsed && elapsed < 2000) return json({ ok: true, skipped: "too fast" });
+
+  // Turnstile, checked against Cloudflare before anything is stored.
+  const captcha = await verifyTurnstile(request, env, payload.turnstile_token);
+  if (!captcha.ok) {
+    return json(
+      { ok: false, error: "The anti-spam check did not pass. Reload the page and try again." },
+      400
+    );
+  }
+
   const title = String(payload.title || "").trim();
   const summary = String(payload.summary || "").trim();
   const bodyHtml = String(payload.body || "");
@@ -443,8 +508,8 @@ async function handleSubmission(request, env) {
     `INSERT INTO submissions
       (id, created_at, status, title, summary, body, body_html, category, tags, dateline,
        company, website, contact_name, contact_email, contact_phone, page_url,
-       image_id, image_name, image_type, image_bytes, logo_name, ip_hash)
-     VALUES (?1, ?2, 'new', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)`
+       image_id, image_name, image_type, image_bytes, logo_name, ip_hash, published_at)
+     VALUES (?1, ?2, 'new', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, NULL)`
   ).bind(
     id, createdAt, title, summary, bodyText, bodyHtml,
     String(payload.category || "").trim(), tags, String(payload.dateline || "").trim(),
@@ -580,6 +645,7 @@ function submissionCard(row) {
     <div class="body">${escapeHtml(row.body || "")}</div>
   </details>
   ${image}
+  ${row.status === "published" ? `<p class="meta"><a href="/release/${escapeHtml(`${slugify(row.title) || "release"}-${String(row.id).slice(0, 6)}`)}" target="_blank" rel="noopener">Open on the site</a> <span>live once the next build finishes</span></p>` : ""}
   <div class="actions">${statusButtons(row)}</div>
 </article>`;
 }
@@ -647,7 +713,13 @@ async function handleAdmin(request, env, url) {
     const id = String(form.get("id") || "");
     const status = String(form.get("status") || "");
     if (id && STATUSES.includes(status)) {
-      await env.DB.prepare("UPDATE submissions SET status = ?1 WHERE id = ?2").bind(status, id).run();
+      if (status === "published") {
+        await env.DB.prepare(
+          "UPDATE submissions SET status = ?1, published_at = COALESCE(published_at, ?2) WHERE id = ?3"
+        ).bind(status, new Date().toISOString(), id).run();
+      } else {
+        await env.DB.prepare("UPDATE submissions SET status = ?1 WHERE id = ?2").bind(status, id).run();
+      }
     }
     return new Response(null, { status: 303, headers: { Location: `/admin#s-${id}`, "Cache-Control": "no-store" } });
   }
@@ -689,7 +761,46 @@ export default {
         ok: true,
         storage: env.DB ? "d1" : "none",
         notion: Boolean(env.NOTION_TOKEN && env.NOTION_DATABASE_ID),
-        admin: Boolean(env.ADMIN_TOKEN)
+        admin: Boolean(env.ADMIN_TOKEN),
+        turnstile: Boolean(env.TURNSTILE_SECRET)
+      });
+    }
+
+    // The site's build reads this: only rows the desk has approved, and never a
+    // contact address or an IP hash.
+    if (url.pathname === "/published.json") {
+      if (!env.DB) return json({ ok: false, releases: [] });
+      const rows = await env.DB.prepare(
+        "SELECT * FROM submissions WHERE status = 'published' ORDER BY COALESCE(published_at, created_at) DESC LIMIT 500"
+      ).all();
+      const site = `${url.protocol}//${url.host}`;
+      const releases = ((rows && rows.results) || []).map((row) => publicRelease(row, site));
+      return new Response(JSON.stringify({ ok: true, count: releases.length, releases }), {
+        headers: {
+          ...CORS,
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex"
+        }
+      });
+    }
+
+    // Lead image for an approved release, so the published page has its picture.
+    if (url.pathname.startsWith("/release-image/")) {
+      if (!env.DB) return new Response("Not found", { status: 404 });
+      const id = url.pathname.split("/").pop();
+      const row = await env.DB.prepare(
+        "SELECT name, type, data FROM images WHERE submission_id = ?1 AND kind = 'lead'"
+      ).bind(id).first();
+      if (!row || !row.data) return new Response("Not found", { status: 404 });
+      const approved = await env.DB.prepare("SELECT status FROM submissions WHERE id = ?1").bind(id).first();
+      if (!approved || approved.status !== "published") return new Response("Not found", { status: 404 });
+      const bytes = Uint8Array.from(atob(row.data), (c) => c.charCodeAt(0));
+      return new Response(bytes, {
+        headers: {
+          "Content-Type": row.type || "application/octet-stream",
+          "Cache-Control": "public, max-age=3600"
+        }
       });
     }
 

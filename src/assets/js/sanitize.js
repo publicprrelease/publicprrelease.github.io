@@ -7,6 +7,11 @@
 })(typeof self !== "undefined" ? self : globalThis, function () {
   "use strict";
 
+  // The browser global, so helpers below can read window.PPR_CONFIG. Without
+  // this, every call that did not pass siteUrl threw "root is not defined" and
+  // the paste cleaner returned nothing.
+  var root = typeof self !== "undefined" ? self : typeof globalThis !== "undefined" ? globalThis : {};
+
   // NewsPRly sections. These drive the submit form, the admin dropdowns and the
   // section pages. Existing releases keep whatever category they were filed
   // under; their old /category/ pages are still generated from that value.

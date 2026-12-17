@@ -6,6 +6,10 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [supabase-rebuild]
+  # Approved submissions live in the intake queue, not in this repository, so the
+  # site rebuilds on a schedule and picks up anything the desk approved.
+  schedule:
+    - cron: "*/15 * * * *"
 
 permissions:
   contents: read

@@ -1953,6 +1953,49 @@ function assertNoPlaceholders() {
   }
 }
 
+// The submit form posts to a Cloudflare Worker that holds the queue. The desk
+// approves a submission there, and the next build picks it up from the Worker's
+// public list. Only approved rows are served, so nothing a stranger sends can
+// reach the site on its own.
+async function fetchWorkerReleases(cfg) {
+  const endpoint = String(cfg.SUBMIT_ENDPOINT || "").trim().replace(/\/+$/, "");
+  if (!endpoint) return null;
+  try {
+    const res = await fetch(`${endpoint}/published.json`, { headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const rows = Array.isArray(data.releases) ? data.releases : [];
+    const releases = rows
+      .filter((r) => r && r.slug && r.title)
+      .map((r) => ({
+        slug: r.slug,
+        title: r.title,
+        summary: r.summary || "",
+        body: r.body || "",
+        category: r.category || "Press Releases",
+        tags: Array.isArray(r.tags) ? r.tags : [],
+        company: r.company || "",
+        company_slug: S.slugify(r.company || ""),
+        website: r.website || "",
+        dateline: r.dateline || "",
+        published_at: r.published_at,
+        submitted_at: r.published_at,
+        updated_at: r.published_at,
+        image_url: r.image_url || "",
+        image_alt: r.image_url ? r.title : "",
+        image_credit: r.image_url ? `Image supplied by ${r.company || "the issuer"}` : "",
+        status: "approved",
+        is_demo: false,
+        is_featured: false,
+        source_label: "Submitted through the site's form and approved by the desk"
+      }));
+    return { releases };
+  } catch (err) {
+    console.warn("Approved submissions could not be fetched; building without them:", err.message);
+    return null;
+  }
+}
+
 // Supabase is the submission inbox: an approved submission becomes a release row.
 // Content edited in Pages CMS stays the source of truth for everything else, so the
 // two are merged by slug instead of one replacing the other. Without this, switching
@@ -2000,14 +2043,26 @@ async function build() {
     }
   }
 
-  source = mergeSources(contentSource, supabaseSource);
+  const workerSource = await fetchWorkerReleases(cfg);
+  const approvedSource = supabaseSource || workerSource
+    ? {
+        releases: [
+          ...((supabaseSource && supabaseSource.releases) || []),
+          ...((workerSource && workerSource.releases) || [])
+        ],
+        promotions: (supabaseSource && supabaseSource.promotions) || []
+      }
+    : null;
+
+  source = mergeSources(contentSource, approvedSource);
   if (source) {
     const contentCount = (contentSource && contentSource.releases.length) || 0;
     const supaCount = (supabaseSource && supabaseSource.releases.length) || 0;
-    sourceName = supabaseSource ? "content/ + Supabase" : "content/";
+    const workerCount = (workerSource && workerSource.releases.length) || 0;
+    sourceName = approvedSource ? "content/ + approved submissions" : "content/";
     console.log(
-      `Loaded ${source.releases.length} releases (${contentCount} from content/, ${supaCount} from Supabase) ` +
-      `and ${source.promotions.length} promotions.`
+      `Loaded ${source.releases.length} releases (${contentCount} from content/, ${supaCount} from Supabase, ` +
+      `${workerCount} approved submissions) and ${source.promotions.length} promotions.`
     );
   }
 
