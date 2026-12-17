@@ -84,6 +84,37 @@ const S = (() => {
   return sandbox.self.PPRSanitize;
 })();
 
+// Controlled tag vocabulary: two groups only, the industry a release is about
+// and the feature it is about. Both are closed lists so a tag page always has a
+// stable name and slug. Free keywords stay separate and never feed these rows.
+const TAXONOMY = (() => {
+  const file = path.join(ROOT_DIR, "content", "tags.json");
+  const empty = { industry: [], feature: [] };
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    return {
+      industry: Array.isArray(raw.industry) ? raw.industry.map(String) : [],
+      feature: Array.isArray(raw.feature) ? raw.feature.map(String) : []
+    };
+  } catch (err) {
+    return empty;
+  }
+})();
+const TAXONOMY_SLUGS = new Set([...TAXONOMY.industry, ...TAXONOMY.feature].map((t) => S.slugify(t)));
+
+// A release that came in before the two lists existed still carries plain tags.
+// Anything in its tags that is in the vocabulary is shown in its group, so an
+// older release reads the same way as a new one.
+function splitTags(release) {
+  const tags = Array.isArray(release.tags) ? release.tags : [];
+  const explicitIndustry = Array.isArray(release.industry) ? release.industry : [];
+  const explicitFeatures = Array.isArray(release.features) ? release.features : [];
+  const industry = explicitIndustry.length ? explicitIndustry : tags.filter((t) => TAXONOMY.industry.includes(t));
+  const features = explicitFeatures.length ? explicitFeatures : tags.filter((t) => TAXONOMY.feature.includes(t));
+  const claimed = new Set([...industry, ...features]);
+  return { industry, features, keywords: tags.filter((t) => !claimed.has(t)) };
+}
+
 // Treat obvious setup placeholders as "not configured yet".
 function cleanPublicText(value) {
   const text = String(value ?? "").trim();
@@ -839,9 +870,19 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
       ? `<figure class="article-hero"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.image_alt || r.title)}" width="800" height="420" fetchpriority="high">${r.image_credit ? `<figcaption class="image-credit">${S.escapeHtml(r.image_credit)}</figcaption>` : ""}</figure>`
       : "";
 
-  const tagsHtml = (r.tags || [])
-    .map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`)
-    .join("");
+  const pill = (t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`;
+  const grouped = splitTags(r);
+  const tagsHtml = [
+    grouped.industry.length
+      ? `<div class="tag-group"><span class="tag-group-label">Industry</span><div class="tag-row">${grouped.industry.map(pill).join("")}</div></div>`
+      : "",
+    grouped.features.length
+      ? `<div class="tag-group"><span class="tag-group-label">Feature</span><div class="tag-row">${grouped.features.map(pill).join("")}</div></div>`
+      : "",
+    grouped.keywords.length
+      ? `<div class="tag-group"><span class="tag-group-label">Keywords</span><div class="tag-row">${grouped.keywords.map(pill).join("")}</div></div>`
+      : ""
+  ].join("");
 
   const publishedIso = r.published_at || r.submitted_at || new Date().toISOString();
   const modifiedIso = r.updated_at || publishedIso;
@@ -956,7 +997,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
     description: r.summary,
     datePublished: publishedIso,
     dateModified: modifiedIso,
-    articleSection: r.category,
+    articleSection: (Array.isArray(r.industry) && r.industry[0]) || r.category,
     keywords: Array.isArray(r.tags) ? r.tags.join(", ") : "",
     image: r.image_url ? [toAbsoluteUrl(cfg.SITE_URL, r.image_url)] : [`${cfg.SITE_URL}/assets/img/logo-512.png`],
     author: {
@@ -1082,6 +1123,17 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
 
   // Submit page (3-step wizard)
   const submitCategories = S.CATEGORIES.map((c) => `<option value="${S.escapeHtml(c)}">${S.escapeHtml(c)}</option>`).join("");
+  const tagChecks = (group, list) =>
+    list.length
+      ? `<div class="tag-check-grid">${list
+          .map(
+            (t) =>
+              `<label class="tag-check"><input type="checkbox" name="${group}" value="${S.escapeHtml(t)}"> <span>${S.escapeHtml(t)}</span></label>`
+          )
+          .join("")}</div>`
+      : `<p class="field-meta-row">No ${group} tags are set up yet.</p>`;
+  const industryChecks = tagChecks("industry", TAXONOMY.industry);
+  const featureChecks = tagChecks("features", TAXONOMY.feature);
   const submitRailHtml = `<div class="rail-section">
     <h2>Before you submit</h2>
     <ul class="checklist">
@@ -1202,9 +1254,20 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
             </div>
           </div>
           <div class="field">
-            <label for="field-tags">Topic tags</label>
-            <input id="field-tags" name="tags" type="text" placeholder="Energy, Solar, Funding">
-            <div class="field-meta-row"><span>Up to 8, comma separated. Tags build the topic hubs and the related release links.</span></div>
+            <span class="label-strong">Industry <span class="req">*</span></span>
+            ${industryChecks}
+            <div class="field-meta-row"><span>Pick the industry this release is about. Choose one or two. These build the industry tag pages.</span></div>
+            <span id="err-industry" class="field-error" hidden></span>
+          </div>
+          <div class="field">
+            <span class="label-strong">Feature</span>
+            ${featureChecks}
+            <div class="field-meta-row"><span>Optional, up to three. Pick the news angle, such as a product launch, funding round or partnership.</span></div>
+          </div>
+          <div class="field">
+            <label for="field-tags">Free keywords</label>
+            <input id="field-tags" name="tags" type="text" placeholder="Solar, Warehouse automation, Tier 2 cities">
+            <div class="field-meta-row"><span>Optional, up to 5, comma separated. Anything the two lists above do not cover.</span></div>
           </div>
           <div class="wizard-nav" style="justify-content:flex-end;">
             <button id="next-step-1" type="button" class="btn btn-accent">Continue to the release ${ARROW}</button>
@@ -2019,6 +2082,8 @@ async function fetchIntakeReleases(cfg) {
         body: r.body || "",
         category: r.category || "Press Releases",
         tags: Array.isArray(r.tags) ? r.tags : [],
+        industry: Array.isArray(r.industry) ? r.industry : [],
+        features: Array.isArray(r.features) ? r.features : [],
         company: r.company || "",
         company_slug: S.slugify(r.company || ""),
         website: r.website || "",
@@ -2058,6 +2123,7 @@ function mergeApproved(...sources) {
       for (const [field, value] of Object.entries(r)) {
         if (value === undefined || value === null) continue;
         if (typeof value === "string" && value.trim() === "" && typeof merged[field] === "string" && merged[field].trim() !== "") continue;
+        if (Array.isArray(value) && value.length === 0 && Array.isArray(merged[field]) && merged[field].length > 0) continue;
         merged[field] = value;
       }
       byId.set(key, merged);
@@ -2088,6 +2154,15 @@ async function fetchApprovedSubmissions(cfg) {
     const iAlt = col("image alt");
     const iCredit = col("photo credit");
     const iSource = col("source url");
+    const iIndustry = col("industry tags");
+    const iFeatures = col("feature tags");
+    const listOf = (idx, row) =>
+      idx >= 0
+        ? String(row[idx] || "")
+            .split(/[,;|]/)
+            .map((t) => t.trim())
+            .filter(Boolean)
+        : [];
     const releases = rows
       .slice(1)
       .filter((r) => iId >= 0 && String(r[iId] || "").trim())
@@ -2107,7 +2182,9 @@ async function fetchApprovedSubmissions(cfg) {
           summary: String(r[iSummary] || "").trim(),
           body: String(r[iBody] || "").trim(),
           category: String(r[iBeat] || "").trim() || "Press Releases",
-          tags: [],
+          industry: listOf(iIndustry, r),
+          features: listOf(iFeatures, r),
+          tags: [...listOf(iIndustry, r), ...listOf(iFeatures, r)],
           company: String(r[iCompany] || "").trim(),
           company_slug: S.slugify(String(r[iCompany] || "").trim()),
           website: "",
@@ -2500,7 +2577,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     for (const tag of r.tags || []) {
       const tSlug = S.slugify(tag);
       if (!tSlug) continue;
-      if (!tagMap.has(tSlug)) tagMap.set(tSlug, { name: tag, slug: tSlug, items: [], nonDemoCount: 0 });
+      if (!tagMap.has(tSlug)) tagMap.set(tSlug, { name: tag, slug: tSlug, items: [], nonDemoCount: 0, controlled: TAXONOMY_SLUGS.has(tSlug) });
       const entry = tagMap.get(tSlug);
       entry.items.push(r);
       if (!r.is_demo) entry.nonDemoCount += 1;
@@ -2511,7 +2588,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     for (const tag of a.tags || []) {
       const tSlug = S.slugify(tag);
       if (!tSlug) continue;
-      if (!tagMap.has(tSlug)) tagMap.set(tSlug, { name: tag, slug: tSlug, items: [], articles: [], nonDemoCount: 0 });
+      if (!tagMap.has(tSlug)) tagMap.set(tSlug, { name: tag, slug: tSlug, items: [], articles: [], nonDemoCount: 0, controlled: TAXONOMY_SLUGS.has(tSlug) });
       const tagEntry = tagMap.get(tSlug);
       if (!tagEntry.articles) tagEntry.articles = [];
       tagEntry.articles.push(a);
@@ -2543,7 +2620,9 @@ window.PPR_CONFIG = ${JSON.stringify(
   );
 
   for (const t of tagsList) {
-    const isThin = t.nonDemoCount < 5;
+    // A tag from the controlled vocabulary always has a real archive page, even
+    // with one release on it; free keywords still wait for five.
+    const isThin = (t.nonDemoCount < 5 && !t.controlled) || t.items.length + t.articles.length === 0;
     const crumbs = [{ name: "Home", path: "/" }, { name: "Tags", path: "/tags/" }, { name: t.name, path: `/tag/${t.slug}/` }];
     writeOut(
       `tag/${t.slug}/index.html`,
@@ -2566,7 +2645,7 @@ window.PPR_CONFIG = ${JSON.stringify(
 </div>`
       })
     );
-    if (t.items.length > 0 && !isThin) {
+    if (t.controlled && t.items.length + t.articles.length > 0) {
       const latestMod = new Date(t.items[0].updated_at || t.items[0].published_at || t.items[0].submitted_at || Date.now())
         .toISOString()
         .split("T")[0];
@@ -2732,7 +2811,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/",
     "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/"
   ]);
-  const SITEMAP_SECTIONS = ["/press-release/", "/news/", "/rera/", "/category/"];
+  const SITEMAP_SECTIONS = ["/press-release/", "/news/", "/rera/", "/category/", "/tag/"];
   const sitemapEntries = sitemapUrls
     .filter((item) => SITEMAP_PAGES.has(item.path) || SITEMAP_SECTIONS.some((prefix) => item.path.startsWith(prefix)))
     .map((item) => `  <url><loc>${escapeXml(toAbsoluteUrl(cfg.SITE_URL, item.path))}</loc><lastmod>${escapeXml(item.lastmod)}</lastmod></url>`)

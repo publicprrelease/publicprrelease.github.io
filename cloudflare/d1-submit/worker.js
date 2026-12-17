@@ -139,6 +139,8 @@ function publicRelease(row, siteUrl) {
     body: row.body_html || `<p>${escapeHtml(row.body || "")}</p>`,
     category: row.category || "",
     tags: row.tags ? String(row.tags).split(",").map((t) => t.trim()).filter(Boolean) : [],
+    industry: row.industry ? String(row.industry).split(",").map((t) => t.trim()).filter(Boolean) : [],
+    features: row.features ? String(row.features).split(",").map((t) => t.trim()).filter(Boolean) : [],
     company: row.company || "",
     website: row.website || "",
     dateline: row.dateline || "",
@@ -527,17 +529,26 @@ async function handleSubmission(request, env) {
   const lead = await storeImage(payload.image, "lead");
   const logo = await storeImage(payload.logo, "logo");
 
-  const tags = Array.isArray(payload.tags)
-    ? payload.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 8).join(", ")
-    : String(payload.tags || "").trim();
+  const asList = (v) =>
+    Array.isArray(v)
+      ? v.map((t) => String(t).trim()).filter(Boolean)
+      : String(v || "")
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean);
+  const industryList = asList(payload.industry).slice(0, 2);
+  const featureList = asList(payload.features).slice(0, 3);
+  const tags = asList(payload.tags).slice(0, 12).join(", ");
+  const industry = industryList.join(", ");
+  const features = featureList.join(", ");
 
   await env.DB.prepare(
     `INSERT INTO submissions
       (id, created_at, status, title, summary, body, body_html, category, tags, dateline,
        company, website, contact_name, contact_email, contact_phone, page_url,
        image_id, image_name, image_type, image_bytes, logo_name, ip_hash, published_at,
-       image_alt, image_credit, source_url)
-     VALUES (?1, ?2, 'new', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, NULL, ?22, ?23, ?24)`
+       image_alt, image_credit, source_url, industry, features)
+     VALUES (?1, ?2, 'new', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, NULL, ?22, ?23, ?24, ?25, ?26)`
   ).bind(
     id, createdAt, title, summary, bodyText, bodyHtml,
     String(payload.category || "").trim(), tags, String(payload.dateline || "").trim(),
@@ -548,8 +559,43 @@ async function handleSubmission(request, env) {
     logo ? logo.name : null, ipHash,
     String(payload.image_alt || "").trim().slice(0, 200),
     String(payload.image_credit || "").trim().slice(0, 200),
-    String(payload.source_url || "").trim().slice(0, 500)
+    String(payload.source_url || "").trim().slice(0, 500),
+    industry,
+    features
   ).run();
+
+  // The Queue sheet is where the desk actually works. The Apps Script web app
+  // URL goes in SHEET_WEBHOOK; when it is set every submission lands there as a
+  // row. Never fails the submission, and never blocks the submitter.
+  if (env.SHEET_WEBHOOK) {
+    try {
+      const sheetRes = await fetch(env.SHEET_WEBHOOK, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          id,
+          received: createdAt,
+          title,
+          category: String(payload.category || "").trim(),
+          summary,
+          body: bodyText,
+          company: String(payload.company || "").trim(),
+          contact_name: String(payload.contact_name || "").trim(),
+          contact_email: email,
+          image_url: lead ? `${new URL(request.url).origin}/release-image/${id}` : "",
+          image_alt: String(payload.image_alt || "").trim(),
+          image_credit: String(payload.image_credit || "").trim(),
+          source_url: String(payload.source_url || "").trim(),
+          industry,
+          features,
+          tags
+        })
+      });
+      if (!sheetRes.ok) warnings.push(`Saved here, but the queue sheet answered HTTP ${sheetRes.status}.`);
+    } catch (err) {
+      warnings.push("Saved here, but the queue sheet could not be reached.");
+    }
+  }
 
   // Dormant until Notion is switched on; never fails the submission.
   if (env.NOTION_TOKEN && env.NOTION_DATABASE_ID) {
