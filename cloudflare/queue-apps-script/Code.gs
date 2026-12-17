@@ -12,11 +12,14 @@
 var QUEUE_TAB = 'Queue';
 var PUBLIC_SHEET_ID = '1Li_Ewch1ScSH2RqGkaz3gGHyhJkCqZMVek5WwqiPQ68';
 var SITE = 'https://publicprrelease.github.io';
+// Status stays in column K and Live URL in L. New columns are appended after
+// them, never inserted before, so his eye and his data validation keep working.
 var HEADERS = ['Submission id','Received','Headline','Beat','Summary','Body','Company',
                'Contact name','Contact email','Image','Status','Live URL',
-               'Image alt','Photo credit','Source URL'];
+               'Image alt','Photo credit','Source URL',
+               'Industry tags','Feature tags','Free keywords'];
 var PUBLIC_HEADERS = ['Submission id','Approved on','Headline','Beat','Summary','Body','Company','Image','Live URL',
-                      'Image alt','Photo credit','Source URL'];
+                      'Image alt','Photo credit','Source URL','Industry tags','Feature tags','Free keywords'];
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -81,7 +84,10 @@ function doPost(e) {
       SITE + '/press-release/' + slugFor(data.title, id) + '/',
       data.image_alt || '',
       data.image_credit || '',
-      data.source_url || ''
+      data.source_url || '',
+      data.industry || '',
+      data.features || '',
+      data.tags || ''
     ];
     if (rowIndex) {
       // keep whatever decision he has already made, and keep the id
@@ -114,7 +120,7 @@ function syncApproved() {
     var r = rows[i];
     var decision = String(r[10] || '').trim().toLowerCase();
     if (decision !== 'approve' && decision !== 'approved') continue;
-    approved.push([r[0], now, r[2], r[3], r[4], r[5], r[6], r[9], r[11], r[12], r[13], r[14]]);
+    approved.push([r[0], now, r[2], r[3], r[4], r[5], r[6], r[9], r[11], r[12], r[13], r[14], r[15], r[16], r[17]]);
   }
   var pub = SpreadsheetApp.openById(PUBLIC_SHEET_ID);
   var sheet = pub.getSheetByName('Approved') || pub.insertSheet('Approved');

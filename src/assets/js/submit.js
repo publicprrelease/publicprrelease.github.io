@@ -67,6 +67,13 @@
     clearGlobalStatus();
   }
 
+  function checkedTags(name) {
+    var boxes = document.querySelectorAll('input[name="' + name + '"]:checked');
+    var out = [];
+    for (var i = 0; i < boxes.length; i += 1) out.push(boxes[i].value);
+    return out;
+  }
+
   function validateStep1() {
     var ok = true;
     var title = document.getElementById("field-title").value.trim();
@@ -92,6 +99,22 @@
       ok = false;
     } else {
       setFieldError("err-category", "");
+    }
+
+    var industry = checkedTags("industry");
+    var features = checkedTags("features");
+    if (!industry.length) {
+      setFieldError("err-industry", "Pick at least one industry.");
+      ok = false;
+    } else if (industry.length > 2) {
+      setFieldError("err-industry", "Pick at most two industries.");
+      ok = false;
+    } else {
+      setFieldError("err-industry", "");
+    }
+    if (features.length > 3) {
+      setFieldError("err-industry", "Pick at most three feature tags.");
+      ok = false;
     }
 
     return ok;
@@ -343,7 +366,9 @@
             ? "Media contact: " + [val("field-contact-name"), val("field-contact-email")].filter(Boolean).join(", ")
             : "",
           "Category: " + val("field-category"),
-          val("field-tags") ? "Tags: " + val("field-tags") : ""
+          checkedTags("industry").length ? "Industry: " + checkedTags("industry").join(", ") : "",
+          checkedTags("features").length ? "Feature: " + checkedTags("features").join(", ") : "",
+          val("field-tags") ? "Keywords: " + val("field-tags") : ""
         ].filter(function (part) { return part && part.length; });
         var text = parts.join("\n\n");
         if (!text) {
@@ -437,6 +462,12 @@
       }
       var category = document.getElementById("field-category").value.trim();
       var tagsRaw = document.getElementById("field-tags").value.trim();
+      var industryTags = checkedTags("industry");
+      var featureTags = checkedTags("features");
+      var keywords = tagsRaw
+        ? tagsRaw.split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 5)
+        : [];
+      var allTags = industryTags.concat(featureTags, keywords).slice(0, 12);
       var company = document.getElementById("field-company").value.trim();
       var companyAbout = document.getElementById("field-company-about").value.trim();
       var website = document.getElementById("field-website").value.trim();
@@ -498,7 +529,9 @@
             summary: summary,
             body: body,
             category: category,
-            tags: tagsRaw ? tagsRaw.split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 8) : [],
+            tags: allTags,
+            industry: industryTags,
+            features: featureTags,
             company: company,
             company_about: companyAbout,
             website: website,
@@ -555,7 +588,7 @@
           );
         }
 
-        var tags = tagsRaw ? tagsRaw.split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 8) : [];
+        var tags = allTags;
         var uniqueSlug = (S.slugify(title).slice(0, 80) || "release") + "-" + Date.now().toString(36).slice(-4);
         var runtimeCfg = root.PPR_CONFIG || {};
 
