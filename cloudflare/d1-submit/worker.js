@@ -81,6 +81,30 @@ function slugify(value) {
     .slice(0, 80);
 }
 
+// The site is static, so approving a row has to ask GitHub to rebuild. This runs
+// only when REBUILD_TOKEN is set as a secret (a token with Actions: write on this
+// repository). Without it, approval still works and the queue says so.
+async function dispatchRebuild(env) {
+  if (!env.REBUILD_TOKEN) return { ok: false, skipped: "no rebuild token" };
+  const repo = env.REBUILD_REPO || "publicprrelease/publicprrelease.github.io";
+  const workflow = env.REBUILD_WORKFLOW || "deploy.yml";
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${workflow}/dispatches`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.REBUILD_TOKEN}`,
+        Accept: "application/vnd.github+json",
+        "User-Agent": "newsprly-intake",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ ref: "main" })
+    });
+    return { ok: res.ok, status: res.status };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
 // Cloudflare Turnstile, verified here rather than in the browser, so a script
 // that posts straight at this Worker without solving the challenge is refused.
 async function verifyTurnstile(request, env, token) {
@@ -666,7 +690,7 @@ function queuePage(rows) {
 <main>${list}</main>`);
 }
 
-async function handleAdmin(request, env, url) {
+async function handleAdmin(request, env, url, ctx) {
   if (!env.ADMIN_TOKEN) {
     return htmlResponse(adminPage("Not configured", `<main><div class="empty">Admin access is not set up on this Worker.</div></main>`), 500);
   }
@@ -717,6 +741,8 @@ async function handleAdmin(request, env, url) {
         await env.DB.prepare(
           "UPDATE submissions SET status = ?1, published_at = COALESCE(published_at, ?2) WHERE id = ?3"
         ).bind(status, new Date().toISOString(), id).run();
+        const rebuild = dispatchRebuild(env);
+        if (ctx && ctx.waitUntil) ctx.waitUntil(rebuild);
       } else {
         await env.DB.prepare("UPDATE submissions SET status = ?1 WHERE id = ?2").bind(status, id).run();
       }
@@ -751,7 +777,7 @@ async function handleAdmin(request, env, url) {
  * ------------------------------------------------------------------ */
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
@@ -762,7 +788,8 @@ export default {
         storage: env.DB ? "d1" : "none",
         notion: Boolean(env.NOTION_TOKEN && env.NOTION_DATABASE_ID),
         admin: Boolean(env.ADMIN_TOKEN),
-        turnstile: Boolean(env.TURNSTILE_SECRET)
+        turnstile: Boolean(env.TURNSTILE_SECRET),
+        rebuild: Boolean(env.REBUILD_TOKEN)
       });
     }
 
@@ -805,7 +832,7 @@ export default {
     }
 
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
-      return handleAdmin(request, env, url);
+      return handleAdmin(request, env, url, ctx);
     }
 
     if (request.method !== "POST") {
