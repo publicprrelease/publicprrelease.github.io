@@ -1248,6 +1248,24 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
               <div id="logo-preview-wrap"></div>
             </div>
           </div>
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="field-image-alt">Image description</label>
+              <input id="field-image-alt" name="image_alt" type="text" maxlength="160" placeholder="Towers at Estate 361 on Dwarka Expressway, Gurugram, at dusk">
+              <div class="field-meta-row"><span>One plain sentence saying what the picture shows. It is the alt text screen readers announce, and what a search engine indexes.</span></div>
+            </div>
+            <div class="field">
+              <label for="field-image-credit">Photo credit</label>
+              <input id="field-image-credit" name="image_credit" type="text" maxlength="160" placeholder="Photo: Name / Wikimedia Commons, CC BY-SA 4.0">
+              <div class="field-meta-row"><span>Fill this in if the picture is not yours. Leave it blank and we credit it to your company.</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="field-source-url">Original source URL</label>
+            <input id="field-source-url" name="source_url" type="url" placeholder="https://www.example.com/the-report-you-are-announcing">
+            <div class="field-meta-row"><span>Optional. If this announcement is already published somewhere else, link it here and the release will cite it.</span></div>
+            <span id="err-source-url" class="field-error" hidden></span>
+          </div>
           <div class="wizard-nav">
             <button id="prev-step-2" type="button" class="btn btn-outline">${ARROW_BACK} Back</button>
             <button id="next-step-2" type="button" class="btn btn-accent">Continue to contact ${ARROW}</button>
@@ -1998,6 +2016,9 @@ async function fetchApprovedSubmissions(cfg) {
     const iBody = col("body");
     const iCompany = col("company");
     const iImage = col("image");
+    const iAlt = col("image alt");
+    const iCredit = col("photo credit");
+    const iSource = col("source url");
     const releases = rows
       .slice(1)
       .filter((r) => iId >= 0 && String(r[iId] || "").trim())
@@ -2023,8 +2044,11 @@ async function fetchApprovedSubmissions(cfg) {
           submitted_at: published,
           updated_at: published,
           image_url: image,
-          image_alt: image ? title : "",
-          image_credit: image ? `Image supplied by ${String(r[iCompany] || "the issuer").trim()}` : "",
+          image_alt: (iAlt >= 0 && String(r[iAlt] || "").trim()) || (image ? title : ""),
+          image_credit:
+            (iCredit >= 0 && String(r[iCredit] || "").trim()) ||
+            (image ? `Image supplied by ${String(r[iCompany] || "the issuer").trim()}` : ""),
+          source_url: iSource >= 0 ? String(r[iSource] || "").trim() : "",
           status: "approved",
           is_demo: false,
           is_featured: false,

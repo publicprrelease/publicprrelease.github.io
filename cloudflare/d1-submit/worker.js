@@ -144,6 +144,9 @@ function publicRelease(row, siteUrl) {
     dateline: row.dateline || "",
     published_at: row.published_at || row.created_at,
     image_url: row.image_id ? `${siteUrl}/release-image/${row.id}` : "",
+    image_alt: row.image_alt || "",
+    image_credit: row.image_credit || "",
+    source_url: row.source_url || "",
     source: "submission"
   };
 }
@@ -532,8 +535,9 @@ async function handleSubmission(request, env) {
     `INSERT INTO submissions
       (id, created_at, status, title, summary, body, body_html, category, tags, dateline,
        company, website, contact_name, contact_email, contact_phone, page_url,
-       image_id, image_name, image_type, image_bytes, logo_name, ip_hash, published_at)
-     VALUES (?1, ?2, 'new', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, NULL)`
+       image_id, image_name, image_type, image_bytes, logo_name, ip_hash, published_at,
+       image_alt, image_credit, source_url)
+     VALUES (?1, ?2, 'new', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, NULL, ?22, ?23, ?24)`
   ).bind(
     id, createdAt, title, summary, bodyText, bodyHtml,
     String(payload.category || "").trim(), tags, String(payload.dateline || "").trim(),
@@ -541,7 +545,10 @@ async function handleSubmission(request, env) {
     String(payload.contact_name || "").trim(), email, String(payload.contact_phone || "").trim(),
     String(payload.page_url || "").trim(),
     lead ? lead.id : null, lead ? lead.name : null, lead ? lead.type : null, lead ? lead.bytes : 0,
-    logo ? logo.name : null, ipHash
+    logo ? logo.name : null, ipHash,
+    String(payload.image_alt || "").trim().slice(0, 200),
+    String(payload.image_credit || "").trim().slice(0, 200),
+    String(payload.source_url || "").trim().slice(0, 500)
   ).run();
 
   // Dormant until Notion is switched on; never fails the submission.
@@ -662,6 +669,8 @@ function submissionCard(row) {
     ${phone}
     ${row.dateline ? `<span>${escapeHtml(row.dateline)}</span>` : ""}
     ${row.tags ? `<span>${escapeHtml(row.tags)}</span>` : ""}
+    ${row.image_credit ? `<span>Photo credit: ${escapeHtml(row.image_credit)}</span>` : ""}
+    ${row.source_url ? `<span>Source: ${escapeHtml(row.source_url)}</span>` : ""}
   </p>
   ${row.summary ? `<p style="margin:0 0 6px">${escapeHtml(row.summary)}</p>` : ""}
   <details>
