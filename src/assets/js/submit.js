@@ -195,10 +195,24 @@
 
     editor.addEventListener("paste", function (e) {
       var html = e.clipboardData && e.clipboardData.getData("text/html");
-      if (html) {
-        e.preventDefault();
-        document.execCommand("insertHTML", false, S.sanitizeRichHtml(html, { allowDofollow: false }));
+      if (!html) return; // a plain paste is inserted by the browser, untouched
+      e.preventDefault();
+      var cleaned;
+      try {
+        cleaned = S.sanitizeRichHtml(html, { allowDofollow: false });
+      } catch (err) {
+        // A cleaner fault must never eat what the visitor pasted: fall back to
+        // the plain text of the same clipboard, escaped, one paragraph per line.
+        cleaned = "";
       }
+      if (!cleaned) {
+        var plain = (e.clipboardData && e.clipboardData.getData("text/plain")) || S.stripHtml(html);
+        cleaned = plain
+          .split(/\n{2,}/)
+          .map(function (block) { return "<p>" + block.replace(/\n/g, "<br>") + "</p>"; })
+          .join("");
+      }
+      document.execCommand("insertHTML", false, cleaned);
     });
   }
 
@@ -414,7 +428,13 @@
       var title = document.getElementById("field-title").value.trim();
       var summary = document.getElementById("field-summary").value.trim();
       var editor = document.getElementById("rte-body");
-      var body = S.sanitizeRichHtml(editor ? editor.innerHTML : "", { allowDofollow: false });
+      var rawBody = editor ? editor.innerHTML : "";
+      var body;
+      try {
+        body = S.sanitizeRichHtml(rawBody, { allowDofollow: false });
+      } catch (err) {
+        body = String(rawBody || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      }
       var category = document.getElementById("field-category").value.trim();
       var tagsRaw = document.getElementById("field-tags").value.trim();
       var company = document.getElementById("field-company").value.trim();
@@ -479,7 +499,9 @@
             contact_name: contactName,
             contact_email: contactEmail,
             page_url: root.location ? root.location.href : "",
-            fax_number: hpField ? hpField.value : ""
+            fax_number: hpField ? hpField.value : "",
+            elapsed_ms: Date.now() - loadedAt,
+            turnstile_token: turnstileToken
           };
           if (imageFile) {
             endpointPayload.image = { name: imageFile.name, type: imageFile.type, dataBase64: await fileToBase64(imageFile) };

@@ -23,11 +23,25 @@ no third-party signup.
 | `POST /admin/login`, `POST /admin/logout` | session in, session out |
 | `POST /admin/status` | moves a submission between new, in review, published, rejected |
 | `GET /admin/image/<submission id>` | the lead image, only with a session |
-| `GET /health` | `{ok, storage, notion, admin}` |
+| `GET /published.json` | the approved releases, for the site build. No contact details, no IP hash |
+| `GET /release-image/<submission id>` | the lead image of an approved release, for the published page |
+| `GET /health` | `{ok, storage, notion, admin, turnstile}` |
+
+## From approved to published
+
+The site is static, so approving a row does not push anything itself. The site's
+GitHub Actions build runs every 15 minutes and on every push; it reads
+`/published.json` and generates a page at `/press-release/<slug>/` for each
+approved row. Anything left as new, in review or rejected is never served, so a
+submission cannot reach the site without the desk approving it.
 
 ## Spam protection, no paid service
 
 - A hidden honeypot field the form already carries; anything in it is dropped.
+- Cloudflare Turnstile, verified server-side with `TURNSTILE_SECRET` before the
+  row is written. A script posting straight at this Worker without a solved
+  challenge is refused, and the browser check alone is not trusted.
+- A time trap: a form filled and sent in under two seconds is dropped.
 - Five submissions per IP per hour, and at least 15 seconds between two from the
   same IP, counted in D1 against a hashed IP.
 - A release body under 120 characters or over 60,000 is refused, and more than
