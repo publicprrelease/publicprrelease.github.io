@@ -644,6 +644,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     ${bodyHtml}
   </main>
 
+  <section class="closing-cta" aria-label="Submit a press release">
+    <div class="container closing-cta-inner">
+      <div class="closing-cta-copy">
+        <p class="closing-kicker">Send a release</p>
+        <h2>Put your announcement in front of readers, journalists and search.</h2>
+        <p>Free to submit, read by an editor before it publishes, and labelled so readers know who issued it.</p>
+      </div>
+      <div class="closing-actions">
+        <a class="btn btn-accent" href="/submit/">Submit free PR</a>
+        <a class="btn btn-outline-light" href="/news/">Read today&rsquo;s news</a>
+      </div>
+    </div>
+  </section>
+
   <footer class="site-footer">
     <div class="container">
       <div class="footer-masthead">

@@ -321,7 +321,7 @@ ${heroBlock()}
       </div>
     </section>
 
-    <section class="section-block" aria-label="City-wise news">
+    <section class="section-block section-block--tint" aria-label="City-wise news">
       <div class="section-head"><h2>City-wise News</h2><a href="${categoryUrl("city-guides")}">All city guides ${ARROW}</a></div>
       <div class="city-columns">${cityColumns}</div>
     </section>

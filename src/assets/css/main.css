@@ -1496,3 +1496,133 @@ a:hover { color: var(--accent); }
 
 /* Client release label: a release from a publisher client, shown on the card and the page */
 .badge-client { background: #fdf1e7; color: #8a4b1f; border: 1px solid #efc7a6; }
+
+/* ==========================================================================
+   Design pass, 17 December 2026
+   Six changes approved against the pangat.online reference: a lead headline
+   that carries the page, labels that read as labels, a slim bar that stays
+   while you read, more air between blocks with one tinted panel, sidebar
+   cards, and a closing band that asks for the one thing.
+   Everything here is additive; the rules above still do the base work.
+   ========================================================================== */
+
+/* 1. The lead headline is the biggest thing on the page -------------------- */
+.hero-title,
+.hero-lead .hero-title {
+  font-size: clamp(2rem, 3.4vw, 3.375rem); /* 54px on a desktop */
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+/* 2. Labels look like labels, not buttons --------------------------------- */
+.pr-label,
+.badge-sponsored,
+.promo-block-in-article .badge-sponsored {
+  background: #f6ebdf;
+  color: #8a4b1e;
+  border: 1px solid #e7d4be;
+  border-radius: 999px;
+  padding: 0.18rem 0.62rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+/* 3. A slim bar that stays while you read ---------------------------------
+   The header sticks, pulled up by the height of the navy date strip, so the
+   date scrolls away and the logo row and section menu stay put. */
+.site-header {
+  position: sticky;
+  top: -2.5rem; /* the 40px date strip */
+  z-index: 200;
+  box-shadow: 0 1px 0 rgba(4, 20, 40, 0.08);
+}
+.topbar { height: 2.5rem; overflow: hidden; }
+.masthead-bar {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  row-gap: 0.4rem;
+}
+.brand-logo { height: 32px; }
+.desktop-nav a { font-size: 0.75rem; }
+
+/* 4. More air between blocks, and one tinted panel ------------------------ */
+.section-block { margin: 0 0 6rem; }
+.section-block--tint {
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 2.25rem 2rem;
+}
+
+/* 5. The right column is cards, not page sections ------------------------- */
+.sidebar-card {
+  background: #fffdf9;
+  border: 1px solid #eadfce;
+  border-radius: 18px;
+  padding: 1.4rem;
+  box-shadow: 0 20px 40px -34px rgba(43, 29, 20, 0.5);
+}
+.sidebar-card h2 { border-top: 0; }
+.cat-list a { color: var(--navy); }
+
+/* 6. A closing band before the footer ------------------------------------- */
+.closing-cta {
+  background: #0b2545; /* a touch lighter than the footer, so the two do not merge */
+  color: #fff;
+  padding: 4.5rem 0;
+}
+.closing-cta-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+.closing-cta-copy { max-width: 40rem; }
+.closing-kicker {
+  margin: 0 0 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e8b4a6;
+}
+.closing-cta h2 {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3vw, 2.375rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.closing-cta p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.75);
+}
+.closing-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.closing-cta .btn { border-radius: 12px; }
+.closing-cta .btn-outline-light {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  background: transparent;
+}
+.closing-cta .btn-outline-light:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+/* Small screens: keep the same order, drop the padding, keep the bar slim. */
+/* The sticky bar is about 93px tall, so the sidebar column has to clear it. */
+@media (min-width: 980px) {
+  .sidebar { top: 6.5rem; }
+}
+
+@media (max-width: 700px) {
+  .section-block { margin-bottom: 3.5rem; }
+  .section-block--tint { padding: 1.5rem 1.1rem; border-radius: 16px; }
+  .closing-cta { padding: 3rem 0; }
+  .closing-cta-inner { gap: 1.75rem; }
+  .closing-actions .btn { width: 100%; text-align: center; }
+  .sidebar-card { padding: 1.15rem; }
+}
