@@ -1,0 +1,38 @@
+{
+  "slug": "brochure-rera-number-check-first",
+  "title": "The brochure has to carry the RERA number. Check that first",
+  "dek": "Section 11(2) puts two things on every advertisement and prospectus: the project's registration number and the address of the regulator's website. It is the fastest check a buyer has.",
+  "category": "policy-rera",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-17T09:58:00+05:30",
+  "updated_at": "2026-12-17T09:58:00+05:30",
+  "image_url": "/assets/img/news/high-court-telangana.webp",
+  "image_alt": "A heritage court building with red domes, framed by trees",
+  "image_credit": "Photo: Kavali Chandrakanth KCK / Wikimedia Commons, CC BY-SA 4.0",
+  "body": "<p>The requirement is one sentence long. Section 11(2) of the Real Estate (Regulation and Development) Act, 2016 says the advertisement or prospectus issued or published by the promoter has to mention prominently the website address of the Authority where the project's details are entered, along with the registration number obtained from it.</p>\n<h2>Why the number comes first</h2>\n<p>A registration number can be checked in the regulator's own search in under a minute, and once it is checked, everything else in the brochure can be compared with the filed record: the unit count, the carpet area, the completion date, the approvals. Without it, there is no way to tell whether the project being sold is registered at all. Section 3 bars advertising, marketing, booking or selling before registration.</p>\n<h2>One project, several numbers</h2>\n<p>The Explanation to Section 3 makes every phase a standalone project for registration. ORA Land's BluBay in Karjat carries two MahaRERA numbers on this wire, PP1271012600752 for Phase 1 and PP1271012602743 for Phase 2, both taken from the issuer's <a href=\"/press-release/blubay-maharera-two-phases/\">release of 10 December</a> and not yet checked against the portal. A buyer quoted a price for BluBay needs the number for the phase being sold.</p>\n<h2>If the number is missing</h2>\n<p>Ask for it in writing, with the phase name, and check three things on the portal: the project name, the promoter's legal name and the location. Where a brochure cannot produce a number, treat the rest of it as unverified. Section 31 allows a complaint to the Authority or its adjudicating officer, and Section 12 applies if a statement in the advertisement turns out to be false.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://www.indiacode.nic.in/indiacode/bitstream/123456789/2158/1/A201616.pdf\" target=\"_blank\" rel=\"noopener\">The Real Estate (Regulation and Development) Act, 2016</a>, sections 3, 11(2), 12 and 31, India Code; <a href=\"/press-release/blubay-maharera-two-phases/\">ORA Group release</a> on this wire, 10 December 2026.</p>",
+  "sources": [
+    {
+      "name": "The Real Estate (Regulation and Development) Act, 2016, India Code",
+      "url": "https://www.indiacode.nic.in/indiacode/bitstream/123456789/2158/1/A201616.pdf",
+      "date": "Text as amended to 15 May 2026"
+    },
+    {
+      "name": "ORA Group release on this wire",
+      "url": "https://publicprrelease.github.io/press-release/blubay-maharera-two-phases/",
+      "date": "10 December 2026"
+    }
+  ],
+  "tags": [
+    "RERA",
+    "Home buying",
+    "MahaRERA"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "The brochure has to carry the RERA number. Check that first",
+  "seo_description": "A registered project's brochure has to print its RERA number and the regulator's web address. If yours does not, ask before you read the price.",
+  "status": "published",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:High_Court_Of_Telangana_State.jpg"
+}
