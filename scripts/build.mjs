@@ -1255,8 +1255,12 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       exitPromo,
       bodyHtml: `${renderBreadcrumbsHtml(submitCrumbs)}
 <header class="page-masthead">
-  <p class="kicker"><span class="kicker-label">Submissions</span></p>
-  <h1 class="page-title">Submit a press release</h1>
+  <div class="np-pagehead">
+    <a class="np-kicker" href="/press-releases/">Client Wire Desk</a>
+    <h1 class="np-page-title">Submit a Press Release</h1>
+    <p class="np-meta">Every accepted release publishes under the PRESS RELEASE label with the issuing organisation named in the header.</p>
+  </div>
+  <hr class="np-rule np-rule--major" style="margin:0 0 16px;">
   <p class="lead">Free distribution on an editor-reviewed wire, open to organizations anywhere. Write the release, attach a lead image, and an editor reads it before it publishes. No account, no fee, no software.</p>
   <ul class="fact-strip">
     <li><span>Cost</span><strong>Free</strong></li>
@@ -1463,6 +1467,15 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
         <button id="submit-another-btn" type="button" class="btn btn-outline">Submit another release</button>
       </div>
     </div>
+
+    <section class="np-standards" aria-label="Wire desk standards">
+      <div class="np-module-head"><h2>Wire Desk Standards</h2></div>
+      <ol class="np-standards-list">
+        <li>Every project launch release must carry a valid state RERA registration number.</li>
+        <li>Headlines state a factual milestone, land acquisition or financial close, without superlatives.</li>
+        <li>Every published release carries the issuer's legal name and the permanent client-release label.</li>
+      </ol>
+    </section>
   </div>
   ${renderSidebar(categoryCounts, activePromos, { topHtml: submitRailHtml, showSubmitCard: false, showCategories: false })}
 </div>

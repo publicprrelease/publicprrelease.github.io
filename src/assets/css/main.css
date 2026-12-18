@@ -1792,3 +1792,21 @@ time, .tabular, table, .np-index td, .np-index th, .mono, code, kbd { font-varia
 
 /* Flat design: the system has no elevation. Nothing carries a shadow. */
 *, *::before, *::after { box-shadow: none !important; }
+
+/* Article page */
+.np-article-title { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.09; letter-spacing: -0.5px; margin: 12px 0 10px; }
+.np-byline { font-size: 13px; font-weight: 600; margin: 0 0 2px; color: var(--ink); }
+.np-byline a { color: var(--ink); text-decoration: none; }
+.np-byline a:hover { text-decoration: underline; }
+
+/* City hub switch row */
+.np-switchcity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 8px 0; margin: 0 0 16px; }
+.np-switchcity-link { font-size: 13px; font-weight: 600; text-decoration: none; }
+.np-switchcity-link:hover { text-decoration: underline; }
+.np-switchcity-link.is-current { color: var(--accent); }
+
+/* Wire desk standards on the submit page */
+.np-standards { margin-top: 32px; }
+.np-standards-list { margin: 8px 0 0; padding-left: 20px; font-size: 14px; line-height: 22px; }
+.np-standards-list li { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.np-standards-list li:last-child { border-bottom: 0; }
