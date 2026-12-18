@@ -514,23 +514,12 @@ export function createPortal(ctx) {
     ${sampleBanner}
     <article class="card article-card">
       <header class="article-header">
-        <p class="kicker">
-          <a href="${categoryUrl(catSlug)}">${S.escapeHtml(catName)}</a>
-          ${a.is_sponsored ? '<span class="kicker-sep">&middot;</span><span class="badge badge-sponsored">Sponsored</span>' : ""}
-        </p>
-        <h1 class="page-title article-title">${S.escapeHtml(a.title)}</h1>
+        <a class="np-kicker" href="${categoryUrl(catSlug)}">${S.escapeHtml(catName)}</a>
+        ${a.is_sponsored ? '<span class="np-meta"> &middot; Sponsored</span>' : ""}
+        <h1 class="page-title article-title np-article-title">${S.escapeHtml(a.title)}</h1>
         <p class="article-deck">${S.escapeHtml(a.dek)}</p>
-        <div class="article-byline byline-with-photo">
-          <a class="author-chip" href="${authorUrl(author.slug)}">
-            ${author.photo ? `<img class="author-avatar" src="${S.escapeHtml(author.photo)}" alt="${S.escapeHtml(author.name)}" width="40" height="40" loading="lazy">` : ""}
-            <span><strong>${S.escapeHtml(author.name)}</strong><br><span class="author-role">${S.escapeHtml(author.role || "Reporter")}</span></span>
-          </a>
-          <span class="byline-dot" aria-hidden="true">&middot;</span>
-          <span>Published <time datetime="${S.escapeHtml(published)}">${S.escapeHtml(S.formatDate(published))}</time></span>
-          ${modified !== published ? `<span class="byline-dot" aria-hidden="true">&middot;</span><span>Updated <time datetime="${S.escapeHtml(modified)}">${S.escapeHtml(S.formatDate(modified))}</time></span>` : ""}
-          <span class="byline-dot" aria-hidden="true">&middot;</span>
-          <span>${readingTime(a.body, S)} min read</span>
-        </div>
+        <p class="np-byline">By <a href="${authorUrl(author.slug)}">${S.escapeHtml(author.name)}</a>${/desk/i.test(author.name) ? "" : ` &middot; ${S.escapeHtml(cfg.SITE_NAME)} Desk`}</p>
+        <p class="np-meta"><time datetime="${S.escapeHtml(published)}">${S.escapeHtml(fmtStamp(published))}</time>${modified !== published ? ` &middot; Updated <time datetime="${S.escapeHtml(modified)}">${S.escapeHtml(fmtStamp(modified))}</time>` : ""} &middot; ${readingTime(a.body, S)} min read</p>
       </header>
       ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high">${a.image_credit ? `<figcaption class="image-credit">${creditHtml(a.image_credit, a.image_credit_url)}</figcaption>` : ""}</figure>` : ""}
       <div data-promo-slot="in_article" hidden></div>
@@ -692,10 +681,25 @@ export function createPortal(ctx) {
       main = `<div class="news-list">${rels.slice(0, 40).map((r) => releaseRow(r)).join("\n") || "<p>No releases yet.</p>"}</div>
       <p class="section-foot"><a class="btn btn-accent btn-sm" href="/submit/">Submit a press release</a></p>`;
     } else {
-      main = `<div class="cards-grid">${items.length ? items.map((a) => articleCard(a, "h2")).join("\n") : '<div class="card prose-card"><p>No articles filed in this section yet. <a href="/press-releases/">Read the press releases</a>.</p></div>'}</div>
+      main = `<ul class="np-dispatches">${items.length ? items.map((a) => `<li class="np-dispatch">
+        <div>
+          <a class="np-kicker" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
+          <p class="np-meta">${S.escapeHtml(fmtStamp(a.published_at))}</p>
+        </div>
+        <div class="np-dispatch-body">
+          <h2 class="np-dispatch-title"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></h2>
+          <p class="np-dispatch-dek">${S.escapeHtml(a.dek || "")}</p>
+        </div>
+      </li>`).join("\n") : '<li class="np-dispatch"><p class="np-meta">No reports filed in this section yet. <a href="/press-releases/">Read the press releases</a>.</p></li>'}</ul>
       ${rels.length ? `<section class="section-block"><div class="section-head"><h2>Press releases</h2><a href="/press-releases/">All releases ${ARROW}</a></div><div class="news-list">${rels.slice(0, 5).map((r) => releaseRow(r)).join("\n")}</div></section>` : ""}`;
     }
 
+    const switchCity = isCity
+      ? `<div class="np-switchcity">
+      <span class="np-meta">Switch city:</span>
+      ${cities.map((c) => `<a class="np-switchcity-link${c.slug === cat.slug ? " is-current" : ""}" href="${categoryUrl(c.slug)}"${c.slug === cat.slug ? ' aria-current="page"' : ""}>${S.escapeHtml(c.name)}</a>`).join("")}
+    </div>`
+      : "";
     const hero = cat.image && S.isSafeAssetOrHttpUrl(cat.image)
       ? `<figure class="section-hero"><img src="${S.escapeHtml(cat.image)}" alt="${S.escapeHtml(cat.image_alt || cat.name)}" width="1600" height="900" fetchpriority="high">${cat.image_credit ? `<figcaption class="image-credit">${creditHtml(cat.image_credit, cat.image_credit_url)}</figcaption>` : ""}</figure>`
       : "";
@@ -704,6 +708,7 @@ export function createPortal(ctx) {
   <div>
     ${hero}
     ${pageHead(isCity ? "City Hub" : "Section", cat.name, isReleases ? `${ctx.releases.length} client releases` : `${items.length} report${items.length === 1 ? "" : "s"}`)}
+    ${switchCity}
     <p class="lead">${S.escapeHtml(cat.description || "")}</p>
     ${main}
   </div>
