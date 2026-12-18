@@ -262,6 +262,33 @@ export function createPortal(ctx) {
     </article>`;
   }
 
+  // "18 Dec 2026, 11:15 IST", the one timestamp format the design system allows.
+  function fmtStamp(iso) {
+    const d = new Date(iso || Date.now());
+    if (Number.isNaN(d.getTime())) return "";
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+      hour12: false, timeZone: "Asia/Kolkata"
+    }).formatToParts(d);
+    const get = (t) => (parts.find((x) => x.type === t) || {}).value || "";
+    return `${get("day")} ${get("month")} ${get("year")}, ${get("hour")}:${get("minute")} IST`;
+  }
+
+  function dispatchRow(a) {
+    const img = a.image_url && S.isSafeAssetOrHttpUrl(a.image_url);
+    return `<li class="np-dispatch">
+      <div>
+        <a class="np-kicker" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
+        <p class="np-meta">${S.escapeHtml(fmtStamp(a.published_at))}</p>
+      </div>
+      <div class="np-dispatch-body">
+        <h3 class="np-dispatch-title"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></h3>
+        <p class="np-dispatch-dek">${S.escapeHtml(a.dek || "")}</p>
+        ${""}
+      </div>
+    </li>`;
+  }
+
   function renderHomePage() {
     const { articles, releases } = ctx;
     const bySection = (slug) => articles.filter((a) => a.category === slug);
@@ -297,51 +324,95 @@ export function createPortal(ctx) {
       .join("\n    ");
 
     const brief = articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 3);
-    const body = `<div class="home-topbar-date" hidden>${S.escapeHtml(todayLabel)}</div>
-${heroBlock()}
-<div class="brief-strip">
-  <span class="brief-label">Latest</span>
-  ${brief.map((a) => `<a class="brief-item" href="${articleUrl(a)}"><span class="brief-cat">${S.escapeHtml(categoryLabel(a.category))}</span>${S.escapeHtml(a.title)}</a>`).join("\n  ")}
-</div>
-
-<div class="two-col-layout">
-  <div>
-    <section class="section-block" aria-label="Latest news">
-      <div class="section-head"><h2>Latest News</h2><a href="/news/">All news ${ARROW}</a></div>
-      <div class="cards-grid">
-        ${latest.length ? latest.slice(0, 3).map((a) => articleCard(a, "h3")).join("\n") : '<div class="card prose-card"><p>No news articles yet.</p></div>'}
+    const stampOf = (a) => fmtStamp(a.published_at);
+    const leadArticle = articles.find((a) => a.slug === lead) || articles[0];
+    const leadImg = leadArticle && leadArticle.image_url && S.isSafeAssetOrHttpUrl(leadArticle.image_url) ? leadArticle.image_url : "";
+    const dispatchItems = articles
+      .filter((a) => a.slug !== leadArticle.slug)
+      .slice(0, 6);
+    const cityRows = cities
+      .map((c) => {
+        const latest = articles.filter((a) => a.category === c.slug)[0];
+        return `<tr>
+        <td><a href="${categoryUrl(c.slug)}"><strong>${S.escapeHtml(c.name)}</strong></a></td>
+        <td>${latest ? `<a href="${articleUrl(latest)}">${S.escapeHtml(latest.title)}</a>` : '<span class="np-meta">No report filed yet</span>'}</td>
+        <td class="num">${latest ? S.escapeHtml(fmtStamp(latest.published_at)) : ""}</td>
+      </tr>`;
+      })
+      .join("\n      ");
+    const watchFor = (re) =>
+      articles
+        .filter((a) => re.test(`${a.title} ${(a.tags || []).join(" ")}`))
+        .slice(0, 3)
+        .map((a) => `<li><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a> <span class="np-meta">${S.escapeHtml(S.formatDate(a.published_at))}</span></li>`)
+        .join("\n        ");
+    const watchMax = watchFor(/max estates|max towers|max square|max one|estate 1\d\d|the bungalows/i);
+    const watchOra = watchFor(/ora land|blubay|karjat/i);
+    const prItems = releases.slice(0, 3)
+      .map((r) => `<li class="np-dispatch">
+      <div>
+        <span class="np-kicker">Press Release</span>
+        <p class="np-meta">${S.escapeHtml(fmtStamp(r.published_at || r.submitted_at))}</p>
       </div>
-      ${latest.length > 3 ? `<div class="headline-run">${latest.slice(3).map((a) => headlineRow(a)).join("\n")}</div>` : ""}
-    </section>
-
-    <section class="section-block" aria-label="Project launches">
-      <div class="section-head"><h2>Project Launches</h2><a href="${categoryUrl("project-launches")}">All launches ${ARROW}</a></div>
-      <div class="news-list">
-        ${launches.length ? launches.map((a) => articleRow(a)).join("\n") : '<p class="muted">No launches reported yet.</p>'}
+      <div class="np-dispatch-body">
+        <h3 class="np-dispatch-title"><a href="${releaseUrl(r)}">${S.escapeHtml(r.title)}</a></h3>
+        <p class="np-dispatch-dek">Issuer: ${S.escapeHtml(r.company || "the issuing organisation")}</p>
       </div>
-    </section>
+    </li>`)
+      .join("\n    ");
 
-    <section class="section-block section-block--tint" aria-label="City-wise news">
-      <div class="section-head"><h2>City-wise News</h2><a href="${categoryUrl("city-guides")}">All city guides ${ARROW}</a></div>
-      <div class="city-columns">${cityColumns}</div>
-    </section>
+    const body = `<div class="np-wrap">
+  <section class="np-lead" aria-label="Lead story">
+    <div>
+      <a class="np-kicker" href="${categoryUrl(leadArticle.category)}">${S.escapeHtml(categoryLabel(leadArticle.category))}</a>
+      <p class="np-meta">${S.escapeHtml(stampOf(leadArticle))}</p>
+      <h1 class="np-lead-title"><a href="${articleUrl(leadArticle)}">${S.escapeHtml(leadArticle.title)}</a></h1>
+      <p class="np-lead-dek">${S.escapeHtml(leadArticle.dek || "")}</p>
+    </div>
+    ${leadImg
+      ? `<figure class="np-lead-figure">
+      <img src="${S.escapeHtml(leadImg)}" alt="${S.escapeHtml(leadArticle.image_alt || leadArticle.title)}" width="760" height="428" fetchpriority="high">
+      ${leadArticle.image_credit ? `<figcaption class="np-credit">${S.escapeHtml(leadArticle.image_credit)}</figcaption>` : ""}
+    </figure>`
+      : ""}
+  </section>
+  <hr class="np-rule np-rule--major" style="margin-top:24px;">
 
-    <section class="section-block" aria-label="Latest press releases">
-      <div class="section-head"><h2>Latest Press Releases</h2><a href="/press-releases/">All ${releases.length} releases ${ARROW}</a></div>
-      <div class="news-list">
-        ${latestReleases.length ? latestReleases.map((r) => releaseRow(r)).join("\n") : '<p class="muted">No releases published yet.</p>'}
-      </div>
-      <p class="section-foot"><a href="/submit/">Submit your own release, free ${ARROW}</a></p>
-    </section>
+  <div class="np-module-head"><h2>Latest Dispatches</h2><span class="np-meta">Updated ${S.escapeHtml(stampOf(articles[0]))}</span></div>
+  <ul class="np-dispatches">
+    ${dispatchItems.map(dispatchRow).join("\n    ")}
+  </ul>
 
-    <section class="section-block" aria-label="Editor's picks">
-      <div class="section-head"><h2>Editor's picks</h2></div>
-      <div class="news-list trending-list">
-        ${editorsPicks.map((a, i) => articleRow(a, i + 1)).join("\n")}
-      </div>
-    </section>
+  <div class="np-module-head"><h2>City Hubs</h2><a class="np-module-link" href="${categoryUrl("city-guides")}">All city hubs ${ARROW}</a></div>
+  <table class="np-index">
+    <thead><tr><th scope="col">City</th><th scope="col">Latest report</th><th scope="col" class="num">Filed</th></tr></thead>
+    <tbody>
+      ${cityRows}
+    </tbody>
+  </table>
+
+  <div class="np-module-head"><h2>Developer Watch</h2><span class="np-meta">Reporting on developers we cover, not advertising</span></div>
+  <div class="np-watch-grid">
+    <div class="np-watch-item">
+      <a class="np-kicker" href="/company/max-estates/">Developer Watch</a>
+      <h3 class="np-watch-name">Max Estates</h3>
+      <ul class="np-watch-list">${watchMax || '<li class="np-meta">No reports filed yet.</li>'}</ul>
+    </div>
+    <div class="np-watch-item">
+      <a class="np-kicker" href="/company/ora-land-ora-group/">Developer Watch</a>
+      <h3 class="np-watch-name">ORA Land</h3>
+      <ul class="np-watch-list">${watchOra || '<li class="np-meta">No reports filed yet.</li>'}</ul>
+    </div>
   </div>
-  ${sidebar()}
+
+  <div class="np-module-head"><h2>Press Releases</h2><a class="np-module-link" href="/press-releases/">All ${releases.length} releases ${ARROW}</a></div>
+  <ul class="np-dispatches">
+    ${prItems}
+  </ul>
+  <p class="np-meta" style="margin:12px 0 0;">Client releases are published as filed and labelled PRESS RELEASE. <a href="/submit/">Submit one free</a>.</p>
+
+  <div class="np-module-head"><h2>Newsletter</h2></div>
+  <p class="np-meta" style="margin:8px 0 24px;">One email each weekday with the market, policy and city stories that moved. No sponsor copy. Email the desk to be added to the list.</p>
 </div>`;
 
     const crumbs = [{ name: "Home", path: "/" }];
@@ -588,6 +659,17 @@ ${heroBlock()}
     };
   }
 
+  // Section and index pages get a real page title at display size, not a 12px
+  // uppercase label. The kicker carries the section name, the H1 is the page.
+  function pageHead(kicker, title, meta) {
+    return `<div class="np-pagehead">
+    ${kicker ? `<a class="np-kicker" href="/categories/">${S.escapeHtml(kicker)}</a>` : ""}
+    <h1 class="np-page-title">${S.escapeHtml(title)}</h1>
+    ${meta ? `<p class="np-meta">${S.escapeHtml(meta)}</p>` : ""}
+  </div>
+  <hr class="np-rule np-rule--major" style="margin:0 0 16px;">`;
+  }
+
   function renderCategoryPage(cat) {
     const isCity = Boolean(cityBySlug.get(cat.slug));
     const isHub = cat.type === "hub";
@@ -621,7 +703,7 @@ ${heroBlock()}
 <div class="two-col-layout">
   <div>
     ${hero}
-    <div class="section-head"><h1>${S.escapeHtml(cat.name)}</h1><span>${isReleases ? `${ctx.releases.length} releases` : `${items.length} article${items.length === 1 ? "" : "s"}`}</span></div>
+    ${pageHead(isCity ? "City Hub" : "Section", cat.name, isReleases ? `${ctx.releases.length} client releases` : `${items.length} report${items.length === 1 ? "" : "s"}`)}
     <p class="lead">${S.escapeHtml(cat.description || "")}</p>
     ${main}
   </div>
@@ -668,7 +750,7 @@ ${heroBlock()}
     const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
 <div class="two-col-layout">
   <div>
-    <div class="section-head"><h1>Business &amp; markets</h1><span>${desks.length} desks</span></div>
+    ${pageHead("Newsroom", "Business and markets", `${desks.length} desks`)}
     <p class="lead">The business side of Indian property: technology, crypto, corporate action, banking and the markets. Each desk files under its own section, and every report names its source with a link and a date.</p>
     ${blocks}
   </div>
@@ -698,7 +780,7 @@ ${heroBlock()}
     const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
 <div class="two-col-layout">
   <div>
-    <div class="section-head"><h1>All News</h1><span>${ctx.articles.length} article${ctx.articles.length === 1 ? "" : "s"}</span></div>
+    ${pageHead("Archive", "All news", `${ctx.articles.length} report${ctx.articles.length === 1 ? "" : "s"}`)}
     <div class="cards-grid">${ctx.articles.length ? ctx.articles.map((a) => articleCard(a, "h2")).join("\n") : '<div class="card prose-card"><p>No news articles yet.</p></div>'}</div>
   </div>
   ${sidebar()}
@@ -726,7 +808,7 @@ ${heroBlock()}
     const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
 <div class="two-col-layout">
   <div>
-    <div class="section-head"><h1>Press Releases</h1><span>${ctx.releases.length} release${ctx.releases.length === 1 ? "" : "s"}</span></div>
+    ${pageHead("Wire", "Press Releases", `${ctx.releases.length} client release${ctx.releases.length === 1 ? "" : "s"}, published as filed and labelled`)}
     <p class="lead">Company announcements, published as filed and labelled. Every release names the organization that issued it. <a href="/submit/">Submit one free.</a></p>
     <div class="news-list">${ctx.releases.map((r) => releaseRow(r)).join("\n")}</div>
   </div>

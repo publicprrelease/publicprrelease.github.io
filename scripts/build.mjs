@@ -102,6 +102,22 @@ const TAXONOMY = (() => {
 })();
 const TAXONOMY_SLUGS = new Set([...TAXONOMY.industry, ...TAXONOMY.feature].map((t) => S.slugify(t)));
 
+// Project filings keyed by the release they came in on, so a release page can
+// show the issuer's own disclosed figures without inventing any.
+const FACTSHEETS = (() => {
+  try {
+    const rows = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, "content", "factsheets.json"), "utf8"));
+    const map = new Map();
+    for (const f of rows) {
+      const m = String(f.source_url || "").match(/\/press-release\/([^/]+)\/?$/);
+      if (m) map.set(m[1], f);
+    }
+    return map;
+  } catch (err) {
+    return new Map();
+  }
+})();
+
 // A release that came in before the two lists existed still carries plain tags.
 // Anything in its tags that is in the vocabulary is shown in its group, so an
 // older release reads the same way as a new one.
@@ -553,13 +569,16 @@ function renderLayout({
     { label: "Bengaluru", href: "/category/bengaluru/" },
     { label: "Buying Tips", href: "/category/home-buying-tips/" }
   ];
-  const todayTopbar = new Intl.DateTimeFormat("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Kolkata"
-  }).format(new Date());
+  // One timestamp format across the site: 18 Dec 2026, 11:15 IST
+  const topbarStamp = (() => {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+      hour12: false, timeZone: "Asia/Kolkata"
+    }).formatToParts(new Date());
+    const get = (t) => (parts.find((x) => x.type === t) || {}).value || "";
+    return `${get("day")} ${get("month")} ${get("year")}, ${get("hour")}:${get("minute")} IST`;
+  })();
+  const todayTopbar = topbarStamp;
 
   const desktopNavHtml = navItems
     .map((n) => `<a href="${n.href}"${navActive === n.key ? ' aria-current="page"' : ""}>${n.label}</a>`)
@@ -567,6 +586,15 @@ function renderLayout({
   const mobileNavHtml = navItems
     .map((n) => `<a href="${n.href}">${n.label}</a>`)
     .join("");
+  // City hubs belong in the drawer at every width, not only in the desktop top bar.
+  const cityNav = [
+    { label: "Gurgaon", href: "/category/gurgaon/" },
+    { label: "Noida", href: "/category/noida/" },
+    { label: "Delhi NCR", href: "/category/delhi-ncr/" },
+    { label: "Mumbai", href: "/category/mumbai/" },
+    { label: "Bengaluru", href: "/category/bengaluru/" }
+  ];
+  const mobileCityNavHtml = cityNav.map((c) => `<a href="${c.href}">${c.label}</a>`).join("");
 
   const logoHtml =
     cfg.SITE_LOGO_URL && S.isSafeAssetOrHttpUrl(cfg.SITE_LOGO_URL)
@@ -597,12 +625,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#041428">
+  <meta name="theme-color" content="#122643">
   <link rel="alternate" type="application/rss+xml" title="${S.escapeHtml(cfg.SITE_NAME)} RSS Feed" href="/rss.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700;900&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700;900&display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap"></noscript>
   <meta property="og:site_name" content="${S.escapeHtml(cfg.SITE_NAME)}">
   <meta property="og:type" content="${S.escapeHtml(ogType)}">
   <meta property="og:title" content="${S.escapeHtml(fullTitle)}">
@@ -663,6 +691,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="container">
         <nav class="mobile-drawer-links" aria-label="Mobile navigation">
           ${mobileNavHtml}
+        </nav>
+        <p class="mobile-drawer-label">City Hubs</p>
+        <nav class="mobile-drawer-links" aria-label="City hubs">
+          ${mobileCityNavHtml}
         </nav>
         <a class="btn btn-accent" style="width:100%;" href="/submit/">Submit Free PR</a>
       </div>
@@ -1028,28 +1060,66 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
       : {})
   };
 
+  const stamp = (iso) => {
+    const d = new Date(iso || Date.now());
+    if (Number.isNaN(d.getTime())) return "";
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+      hour12: false, timeZone: "Asia/Kolkata"
+    }).formatToParts(d);
+    const g = (t) => (parts.find((x) => x.type === t) || {}).value || "";
+    return `${g("day")} ${g("month")} ${g("year")}, ${g("hour")}:${g("minute")} IST`;
+  };
+  const filing = FACTSHEETS.get(r.slug);
+  const summaryRows = [];
+  summaryRows.push(["Issuer", S.escapeHtml(r.company)]);
+  if (filing && filing.project) summaryRows.push(["Project", S.escapeHtml(filing.project)]);
+  if (filing && filing.rera_number) summaryRows.push(["RERA registration", `<span class="mono">${S.escapeHtml(filing.rera_number)}</span>`]);
+  if (filing && filing.location) summaryRows.push(["Location", S.escapeHtml(filing.location)]);
+  if (filing && filing.sizes && !/not stated/i.test(filing.sizes)) summaryRows.push(["Sizes", S.escapeHtml(filing.sizes)]);
+  if (filing && filing.status) summaryRows.push(["Status", S.escapeHtml(filing.status)]);
+  summaryRows.push(["Beat", S.escapeHtml(r.category)]);
+  const issuerSummaryHtml = summaryRows.length > 1
+    ? `<section class="np-summary" aria-label="Issuer project summary">
+      <div class="np-module-head"><h2>Issuer Project Summary</h2><span class="np-meta">As disclosed by the issuer</span></div>
+      <table class="np-index">
+        <thead><tr><th scope="col">Metric</th><th scope="col">Disclosed figure</th></tr></thead>
+        <tbody>${summaryRows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</tbody>
+      </table>
+    </section>`
+    : "";
+
   const bodyHtml = `${renderBreadcrumbsHtml(trailCrumbs)}
 <div class="release-layout">
   <div>
     <article class="card article-card" data-release-context="1" data-release-id="${S.escapeHtml(r.id || "")}" data-release-category="${S.escapeHtml(r.category)}" data-attached-promo-id="${S.escapeHtml(r.promo_id || "")}">
-      <header class="article-header">
-        <p class="kicker"><span class="kicker-label pr-label">Press Release</span><span class="kicker-sep">&middot;</span><a href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(r.category)}</a>${r.is_featured ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Featured</span>' : ""}${r.is_demo ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Demo</span>' : ""}${isClientIssuer(r.company) ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Client release</span>' : ""}</p>
+      <div class="np-pr-band">
+        <span class="np-pr-label">Press Release &middot; Client-Submitted Wire</span>
+        <span class="np-pr-time">${S.escapeHtml(stamp(publishedIso))}</span>
+      </div>
+      <div class="np-issuer">
+        <span class="np-issuer-label">Issued By</span>
+        <a class="np-issuer-name" href="/company/${encodeURIComponent(compSlug)}/">${S.escapeHtml(r.company)}</a>
+        <span class="np-issuer-codes">Beat: <a href="/category/${encodeURIComponent(catSlug)}/">${S.escapeHtml(r.category)}</a></span>
+        ${isClientIssuer(r.company) ? '<span class="np-issuer-codes">Client release</span>' : ""}
+        ${r.is_demo ? '<span class="np-issuer-codes">Demo</span>' : ""}
+      </div>
+      <header class="article-header" style="padding:16px 0 0;">
         <h1 class="page-title article-title">${S.escapeHtml(r.title)}</h1>
         <p class="article-deck">${S.escapeHtml(r.summary)}</p>
         <div class="article-byline">
-          <span class="issuer-row">${renderIssuerBadge(r)}Issued by <a href="/company/${encodeURIComponent(compSlug)}/"><strong>${S.escapeHtml(r.company)}</strong></a></span>
-          <span class="byline-dot" aria-hidden="true">&middot;</span>
           <time datetime="${S.escapeHtml(publishedIso)}">${S.escapeHtml(datelineText)}</time>
           <span class="byline-dot" aria-hidden="true">&middot;</span>
           <span>Reviewed by ${S.escapeHtml(editorName)}</span>
         </div>
       </header>
       ${heroImg}
-      <p class="pr-disclaimer" role="note">This content is provided by the submitter. ${S.escapeHtml(cfg.SITE_NAME)} is not responsible for its accuracy.</p>
+      <p class="np-notice" role="note"><strong>Notice:</strong> This is a corporate press release distributed through the ${S.escapeHtml(cfg.SITE_NAME)} client wire. The newsroom did not author or independently verify the claims below. Statements, figures and images remain the responsibility of ${S.escapeHtml(r.company)}.</p>
       <div data-promo-slot="in_article" hidden></div>
       <div id="release-article-body" class="article-body">
         ${sanitizedBody}
       </div>
+      ${issuerSummaryHtml}
       ${tagsHtml ? `<div class="tag-row" aria-label="Topics">${tagsHtml}</div>` : ""}
       <p class="policy-note">Reviewed under our <a href="/editorial-policy/">Editorial Policy</a>${formattedUpdated !== formattedPublished ? `. Last updated <time datetime="${S.escapeHtml(modifiedIso)}">${S.escapeHtml(formattedUpdated)}</time>` : ""}. Statements remain the responsibility of the issuing organization.</p>
       <div class="share-bar" aria-label="Share this release">
@@ -2419,7 +2489,19 @@ window.PPR_CONFIG = ${JSON.stringify(
     path: "/desks/",
     lastmod: (articles[0] && String(articles[0].published_at || "").slice(0, 10)) || new Date().toISOString().slice(0, 10)
   });
-  writeOut("press-releases/index.html", portal.renderPressReleaseIndex());
+  const prIndexHtml = portal.renderPressReleaseIndex();
+  writeOut("press-releases/index.html", prIndexHtml);
+  // /press-release/ is the path every release slug hangs off and it used to 404.
+  // It serves the same listing, with the canonical on /press-releases/ so the two
+  // addresses do not compete in search.
+  const withCanonical = (html, url) => html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
+  writeOut("press-release/index.html", withCanonical(prIndexHtml, `${cfg.SITE_URL}/press-releases/`));
+  // /market-news/ also 404s. Serve the Market News section there, canonical on
+  // the category address.
+  const marketCat = [...portal.sections, ...portal.cities].find((c) => c.slug === "market-news");
+  if (marketCat) {
+    writeOut("market-news/index.html", withCanonical(portal.renderCategoryPage(marketCat), `${cfg.SITE_URL}/category/market-news/`));
+  }
   writeOut("authors/index.html", portal.renderAuthorsIndex());
   writeOut("photo-credits/index.html", portal.renderPhotoCreditsPage());
 
