@@ -512,10 +512,10 @@
     var now = new Date();
     var timeEl = document.getElementById("today-date");
     if (timeEl) {
-      var days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      // One timestamp format across the site: 18 Dec 2026, 11:15 IST
+      var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-      timeEl.textContent = days[now.getDay()] + ", " + now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
+      timeEl.textContent = pad(now.getDate()) + " " + months[now.getMonth()] + " " + now.getFullYear() + ", " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + " IST";
       timeEl.setAttribute("datetime", now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()));
     }
     var yearEl = document.getElementById("footer-year");
