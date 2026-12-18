@@ -77,6 +77,9 @@ const newestArticleDate = contentStamp;
 const newestReleaseDate = contentStamp;
 const CONFIG_PATH = path.join(ROOT_DIR, "config.js");
 
+// The single newest report, used by the LATEST line under the nav on every page.
+let LATEST_LINE = null;
+
 const S = (() => {
   const code = fs.readFileSync(path.join(SRC_DIR, "assets", "js", "sanitize.js"), "utf8");
   const sandbox = { self: {} };
@@ -580,6 +583,15 @@ function renderLayout({
   })();
   const todayTopbar = topbarStamp;
 
+  const latestLineHtml = LATEST_LINE
+    ? `<div class="np-latest">
+      <div class="np-wrap np-latest-inner">
+        <span class="np-latest-mark">Latest</span>
+        <a class="np-latest-headline" href="${LATEST_LINE.href}">${S.escapeHtml(LATEST_LINE.title)}</a>
+        <span class="np-latest-time">${S.escapeHtml(LATEST_LINE.stamp)}</span>
+      </div>
+    </div>`
+    : "";
   const desktopNavHtml = navItems
     .map((n) => `<a href="${n.href}"${navActive === n.key ? ' aria-current="page"' : ""}>${n.label}</a>`)
     .join("");
@@ -652,43 +664,56 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-583VBCKZ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
   <a class="skip-link" href="#main-content">Skip to main content</a>
-  <header class="site-header">
-    <div class="topbar">
-      <div class="container topbar-inner">
-        <span class="topbar-date"><time id="today-date" datetime="${new Date().toISOString().slice(0, 10)}">${S.escapeHtml(todayTopbar)}</time></span>
-        <nav class="topbar-nav" aria-label="Sections">
-          ${sectionNav.map((n) => `<a href="${n.href}">${S.escapeHtml(n.label)}</a>`).join("\n          ")}
+  <header class="site-header" id="site-header">
+    <div class="np-topbar">
+      <div class="np-wrap np-topbar-inner">
+        <time class="np-topbar-date" id="today-date" datetime="${new Date().toISOString().slice(0, 10)}">${S.escapeHtml(todayTopbar)}</time>
+        <nav class="np-topbar-cities" aria-label="City hubs">
+          <span class="np-topbar-cities-label">City Hubs</span>
+          ${cityNav.map((c) => `<a href="${c.href}">${c.label}</a>`).join("")}
         </nav>
-        <form class="topbar-search" role="search" action="/search/" method="get">
+        <button id="np-search-toggle" class="np-search-toggle" type="button" aria-expanded="false" aria-controls="np-search-field" aria-label="Open search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+        </button>
+        <form id="np-search-field" class="np-search-field" role="search" action="/search/" method="get" hidden>
           <label class="sr-only" for="site-search-input">Search ${S.escapeHtml(cfg.SITE_NAME)}</label>
-          <input id="site-search-input" type="search" name="q" placeholder="Search news &amp; releases" autocomplete="off">
+          <input id="site-search-input" type="search" name="q" placeholder="Search news and releases" autocomplete="off">
           <button type="submit" aria-label="Search">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
           </button>
         </form>
       </div>
     </div>
-    <div class="container masthead-bar">
-      <a class="brand" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">
-        ${logoHtml}
-      </a>
-      <p class="brand-tagline">${S.escapeHtml(cfg.SITE_TAGLINE)}</p>
-      <nav class="desktop-nav" aria-label="Primary navigation">
-        ${desktopNavHtml}
-      </nav>
-      <div class="header-cta">
-        <a class="btn btn-accent btn-sm" href="/submit/">Submit Free PR</a>
+
+    <div class="np-masthead">
+      <div class="np-wrap np-masthead-inner">
+        <div class="np-nameplate">
+          <a class="np-wordmark" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">${logoHtml}</a>
+          <p class="np-strapline">Real Estate News and Press Release Distribution</p>
+        </div>
+        <a class="btn btn-accent np-submit" href="/submit/">Submit Free PR</a>
+        <button id="nav-toggle-btn" type="button" class="hamburger-btn" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle navigation menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
       </div>
-      <button id="nav-toggle-btn" type="button" class="hamburger-btn" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle navigation menu">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
     </div>
+
+    <div class="np-rulepair" aria-hidden="true"><span class="np-rule-thick"></span><span class="np-rule-thin"></span></div>
+
+    <nav class="np-nav" aria-label="Primary navigation">
+      <div class="np-wrap np-nav-inner">
+        ${desktopNavHtml}
+      </div>
+    </nav>
+
+    ${latestLineHtml}
+
     <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
-      <div class="container">
+      <div class="np-wrap">
         <nav class="mobile-drawer-links" aria-label="Mobile navigation">
           ${mobileNavHtml}
         </nav>
@@ -700,6 +725,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </div>
     </div>
   </header>
+
+  <div id="np-condensed" class="np-condensed" aria-hidden="true">
+    <div class="np-wrap np-condensed-inner">
+      <a class="np-condensed-mark" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">${logoHtml}</a>
+      <nav class="np-condensed-nav" aria-label="Sections">
+        ${navItems.map((n) => `<a href="${n.href}">${n.label}</a>`).join("")}
+      </nav>
+      <a class="np-condensed-search" href="/search/" aria-label="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      </a>
+    </div>
+  </div>
 
   ${heroHtml}
 
@@ -722,24 +759,26 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <footer class="site-footer">
-    <div class="container">
+    <div class="np-wrap">
       <div class="footer-masthead">
         <a class="footer-brand" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">${footerMarkHtml}</a>
         <p class="footer-tagline">${S.escapeHtml(cfg.SITE_TAGLINE)}. News, city guides and company announcements for Indian property markets. Every press release names the organization that issued it.</p>
         <p class="footer-standing"><span>Editor-reviewed releases</span><span>Free to submit</span><span>Free to read</span></p>
       </div>
+
       <div class="footer-grid">
-        <div>
+        <div class="footer-col">
           <h3>Sections</h3>
           <ul>
             <li><a href="/category/market-news/">Market News</a></li>
             <li><a href="/category/project-launches/">Project Launches</a></li>
             <li><a href="/category/policy-rera/">Policy &amp; RERA</a></li>
+            <li><a href="/desks/">Business &amp; Markets</a></li>
             <li><a href="/category/home-buying-tips/">Home Buying Tips</a></li>
             <li><a href="/news/">All news</a></li>
           </ul>
         </div>
-        <div>
+        <div class="footer-col">
           <h3>City guides</h3>
           <ul>
             <li><a href="/category/gurgaon/">Gurgaon</a></li>
@@ -747,50 +786,48 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <li><a href="/category/delhi-ncr/">Delhi NCR</a></li>
             <li><a href="/category/mumbai/">Mumbai</a></li>
             <li><a href="/category/bengaluru/">Bengaluru</a></li>
+            <li><a href="/category/city-guides/">All city hubs</a></li>
           </ul>
         </div>
-        <div>
+        <div class="footer-col">
           <h3>Press releases</h3>
           <ul>
             <li><a href="/press-releases/">Latest releases</a></li>
             <li><a href="/submit/">Submit a press release</a></li>
             <li><a href="/guidelines/">Submission guidelines</a></li>
-            <li><a href="/advertise/">Advertise with us</a></li>
-            <li><a href="/rss.xml">RSS 2.0</a></li>
+            <li><a href="/rera/">RERA registrations</a></li>
+            <li><a href="/fact-sheets/">Project fact sheets</a></li>
+            <li><a href="/rss.xml">RSS 2.0 feed</a></li>
           </ul>
         </div>
-        <div>
+        <div class="footer-col">
           <h3>The desk</h3>
           <ul>
             <li><a href="/about/">About us</a></li>
             <li><a href="/editorial-policy/">Editorial policy</a></li>
             <li><a href="/authors/">Authors</a></li>
             <li><a href="/contact/">Contact &amp; corrections</a></li>
-            <li><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; <a href="/disclaimer/">Disclaimer</a></li>
-            <li><a href="/rera/">RERA registrations</a> &middot; <a href="/fact-sheets/">Fact sheets</a></li>
-            <li><a href="/corrections/">Corrections</a> &middot; <a href="/photo-credits/">Photo credits</a></li>
+            <li><a href="/corrections/">Corrections log</a></li>
+            <li><a href="/advertise/">Advertise with us</a></li>
           </ul>
         </div>
       </div>
-      <div class="footer-feeds">
-        <span class="footer-kicker">Feeds and data</span>
-        <a href="/rss.xml">RSS 2.0</a>
+
+      <nav class="footer-utility" aria-label="Legal and data">
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="/disclaimer/">Disclaimer</a>
+        <a href="/photo-credits/">Photo credits</a>
         <a href="/sitemap.xml">Sitemap XML</a>
         <a href="/news-sitemap.xml">News sitemap</a>
         <a href="/llms.txt">llms.txt</a>
-      </div>
-      <div class="footer-legal">
-        <p>News reporting is written and edited by ${S.escapeHtml(cfg.SITE_NAME)}. Press releases are supplied by the organization that issued them and are labelled as such. Figures, quotes and claims in a release remain that organization's responsibility. Publication is not an endorsement.</p>
-        <p>Sponsored placements are labeled <strong>Sponsored</strong> and carry <code>rel="sponsored noopener"</code>.</p>
-        ${cfg.CONTACT_EMAIL || cfg.OFFICE_ADDRESS
-          ? `<p>${[
-              cfg.CONTACT_EMAIL ? `<a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a>` : "",
-              cfg.OFFICE_ADDRESS ? S.escapeHtml(cfg.OFFICE_ADDRESS) : ""
-            ].filter(Boolean).join(" &middot; ")}</p>`
-          : ""}
-        <div class="footer-bottom">
-          <span>&copy; <span id="footer-year">${new Date().getUTCFullYear()}</span> ${S.escapeHtml(cfg.SITE_NAME)}. All rights reserved.</span>
-          <span>Editor: ${S.escapeHtml(cfg.EDITOR_NAME)}</span>
+      </nav>
+
+      <div class="footer-bottom">
+        <p class="footer-disclosure">${S.escapeHtml(cfg.SITE_NAME)} (publicprrelease.github.io) publishes client-submitted corporate and developer press releases alongside independent journalism. All client releases are clearly labelled PRESS RELEASE, with the issuing organisation named in the header.</p>
+        <div class="footer-bottom-row">
+          <p class="footer-publisher">Published by ${S.escapeHtml(cfg.SITE_NAME)}, an independent Indian real estate newsroom. Editor: ${S.escapeHtml(cfg.EDITOR_NAME)}.${cfg.CONTACT_EMAIL ? ` <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a>` : ""}${cfg.OFFICE_ADDRESS ? ` &middot; ${S.escapeHtml(cfg.OFFICE_ADDRESS)}` : ""}</p>
+          <p class="footer-copyright">&copy; <span id="footer-year">${new Date().getUTCFullYear()}</span> ${S.escapeHtml(cfg.SITE_NAME)}. All rights reserved.</p>
         </div>
       </div>
     </div>
@@ -2495,6 +2532,16 @@ window.PPR_CONFIG = ${JSON.stringify(
     renderReleaseCard
   });
 
+  const newestReport = [...articles].sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")))[0];
+  if (newestReport) {
+    const p2 = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }).formatToParts(new Date(newestReport.published_at));
+    const g2 = (t) => (p2.find((x) => x.type === t) || {}).value || "";
+    LATEST_LINE = {
+      href: `/news/${encodeURIComponent(newestReport.slug)}/`,
+      title: newestReport.title,
+      stamp: `${g2("day")} ${g2("month")} ${g2("year")}, ${g2("hour")}:${g2("minute")} IST`
+    };
+  }
   writeOut("index.html", portal.renderHomePage());
   writeOut("news/index.html", portal.renderNewsIndex());
   writeOut("desks/index.html", portal.renderDesksPage());

@@ -522,9 +522,53 @@
     if (yearEl) yearEl.textContent = String(now.getFullYear());
   }
 
+  // Search is an icon that opens a field, not a box that eats a third of the bar.
+  function initMastheadSearch() {
+    var toggle = document.getElementById("np-search-toggle");
+    var field = document.getElementById("np-search-field");
+    if (!toggle || !field) return;
+    var input = field.querySelector("input");
+    toggle.addEventListener("click", function () {
+      var open = field.hasAttribute("hidden");
+      if (open) {
+        field.removeAttribute("hidden");
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.setAttribute("aria-label", "Close search");
+        if (input) input.focus();
+      } else {
+        field.setAttribute("hidden", "");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open search");
+      }
+    });
+  }
+
+  // The condensed bar is fixed and overlaid, so it never shifts the page.
+  function initCondensedHeader() {
+    var header = document.getElementById("site-header");
+    var bar = document.getElementById("np-condensed");
+    if (!header || !bar) return;
+    var ticking = false;
+    var update = function () {
+      var threshold = header.offsetHeight;
+      var past = window.scrollY > threshold + 8;
+      bar.classList.toggle("is-visible", past);
+      bar.setAttribute("aria-hidden", past ? "false" : "true");
+      ticking = false;
+    };
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }, { passive: true });
+    update();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initTodayDate();
     initMobileMenu();
+    initMastheadSearch();
+    initCondensedHeader();
     initShareButtons();
     initSearch();
     initLiveReleaseViewer();

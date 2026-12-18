@@ -394,12 +394,10 @@ export function createPortal(ctx) {
   <div class="np-module-head"><h2>Developer Watch</h2><span class="np-meta">Reporting on developers we cover, not advertising</span></div>
   <div class="np-watch-grid">
     <div class="np-watch-item">
-      <a class="np-kicker" href="/company/max-estates/">Developer Watch</a>
       <h3 class="np-watch-name">Max Estates</h3>
       <ul class="np-watch-list">${watchMax || '<li class="np-meta">No reports filed yet.</li>'}</ul>
     </div>
     <div class="np-watch-item">
-      <a class="np-kicker" href="/company/ora-land-ora-group/">Developer Watch</a>
       <h3 class="np-watch-name">ORA Land</h3>
       <ul class="np-watch-list">${watchOra || '<li class="np-meta">No reports filed yet.</li>'}</ul>
     </div>
