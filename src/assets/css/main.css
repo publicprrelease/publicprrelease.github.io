@@ -1893,19 +1893,23 @@ time, .tabular, table, .np-index td, .np-index th, .mono, code, kbd { font-varia
 .np-search-field input { border: 0; font-size: 13px; padding: 4px 6px; min-width: 220px; background: #fff; color: var(--ink); }
 .np-search-field button { background: transparent; border: 0; color: var(--navy); padding: 4px; cursor: pointer; line-height: 0; }
 
-.np-masthead { background: var(--bg); }
-.np-masthead-inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 20px 24px 12px; }
+.np-topbar { border-bottom: 1px solid rgba(247,242,230,0.18); }
+.np-masthead { background: var(--navy); color: #F7F2E6; }
+.np-masthead-inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 22px 24px 14px; }
 .np-nameplate { min-width: 0; }
 .np-wordmark { display: inline-block; line-height: 0; }
 .np-wordmark img, .np-wordmark .brand-logo { height: 56px; width: auto; }
 .np-strapline {
   font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
-  text-transform: uppercase; color: var(--ink-muted); margin: 8px 0 0;
+  text-transform: uppercase; color: rgba(247,242,230,0.72); margin: 8px 0 0;
 }
 .np-submit { white-space: nowrap; }
 
-.np-rulepair { display: block; padding: 0 24px; }
+.np-rulepair { display: block; padding: 0 24px 14px; }
 .np-rule-thick { display: block; border-top: 3px solid var(--ink); }
+.np-masthead .np-rule-thick { border-top-color: #F7F2E6; }
+.np-masthead .np-rule-thin { border-top-color: rgba(247,242,230,0.5); }
+.np-masthead .hamburger-btn { border-color: rgba(247,242,230,0.4); background: transparent; color: #F7F2E6; }
 .np-rule-thin { display: block; border-top: 1px solid var(--ink); margin-top: 3px; }
 
 .np-nav { background: var(--bg); }
