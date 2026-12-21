@@ -612,6 +612,10 @@ function renderLayout({
     cfg.SITE_LOGO_URL && S.isSafeAssetOrHttpUrl(cfg.SITE_LOGO_URL)
       ? `<img class="brand-logo" src="${S.escapeHtml(cfg.SITE_LOGO_URL)}" alt="${S.escapeHtml(cfg.SITE_NAME)}" width="202" height="34" decoding="async">`
       : `<img class="brand-logo" src="/assets/img/newsprly-logo.svg" alt="${S.escapeHtml(cfg.SITE_NAME)}" width="196" height="40" decoding="async">`;
+  // The masthead sits on the navy band, so it gets a cream lockup of the same mark.
+  const logoHtmlCream = cfg.SITE_LOGO_URL
+    ? logoHtml
+    : `<img class="brand-logo" src="/assets/img/newsprly-logo-cream.svg" alt="${S.escapeHtml(cfg.SITE_NAME)}" width="196" height="40" decoding="async">`;
   const footerMarkHtml = `<img class="footer-logo" src="/assets/img/newsprly-logo-light.svg" alt="${S.escapeHtml(cfg.SITE_NAME)}, real estate news and press release distribution" width="196" height="40" loading="lazy" decoding="async">`;
 
   return `<!DOCTYPE html>
@@ -688,7 +692,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="np-masthead">
       <div class="np-wrap np-masthead-inner">
         <div class="np-nameplate">
-          <a class="np-wordmark" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">${logoHtml}</a>
+          <a class="np-wordmark" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">${logoHtmlCream}</a>
           <p class="np-strapline">Real Estate News and Press Release Distribution</p>
         </div>
         <a class="btn btn-accent np-submit" href="/submit/">Submit Free PR</a>
@@ -700,9 +704,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           </svg>
         </button>
       </div>
+      <div class="np-rulepair" aria-hidden="true"><span class="np-rule-thick"></span><span class="np-rule-thin"></span></div>
     </div>
-
-    <div class="np-rulepair" aria-hidden="true"><span class="np-rule-thick"></span><span class="np-rule-thin"></span></div>
 
     <nav class="np-nav" aria-label="Primary navigation">
       <div class="np-wrap np-nav-inner">
