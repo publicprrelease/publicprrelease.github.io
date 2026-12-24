@@ -71,18 +71,19 @@ export const SEASON = {
       licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
     }
   },
-  // The home page band. Paper star lanterns hung for sale in Kochi: the way
-  // Christmas actually looks on an Indian street, credited under the picture.
+  // The home page band. A tall Christmas tree hung with red and gold baubles in
+  // the marble lobby of a Kolkata hotel, shot in India and credited under the
+  // picture. Any free-licence photograph can replace it: drop the two files in
+  // src/assets/img/seasonal/ and point src, srcSmall and the credit here.
   bandPhoto: {
-    src: "/assets/img/seasonal/star-lanterns.webp",
-    srcSmall: "/assets/img/seasonal/star-lanterns-800.webp",
+    src: "/assets/img/seasonal/christmas-tree-lobby.webp",
+    srcSmall: "/assets/img/seasonal/christmas-tree-lobby-600.webp",
     width: 1200,
-    height: 800,
-    alt: "Paper star lanterns in pink, orange and green hung on strings for sale on a street in Kochi in the Christmas season",
-    credit: "McKay Savage / Wikimedia Commons",
-    creditUrl:
-      "https://commons.wikimedia.org/wiki/File:India_-_Colours_of_India_-_018_-_Xmas_stars_for_sale_in_Cochin_(2068026095).jpg",
-    licence: "CC BY 2.0"
+    height: 900,
+    alt: "A tall Christmas tree hung with red and gold baubles, topped with a lit star and lit by a ribbon of golden lights, standing on a bed of baubles in a hotel lobby",
+    credit: "Rangan Datta Wiki / Wikimedia Commons",
+    creditUrl: "https://commons.wikimedia.org/wiki/File:Christmas_decorations_at_the_lobby_of_ITC_Sonar_3.jpg",
+    licence: "CC BY-SA 4.0"
   }
 };
 
