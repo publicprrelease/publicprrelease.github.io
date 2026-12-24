@@ -6,6 +6,7 @@ import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
+import { seasonActive, seasonRibbon, seasonHeadTags, seasonScriptTags } from "./seasonal.mjs";
 
 // Release bodies arrive from submitters. Strip the SEO furniture they paste in
 // (keyword lines, hashtag lines), point legacy /releases/ links at the live
@@ -661,6 +662,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:description" content="${S.escapeHtml(metaDescription)}">
   <meta name="twitter:image" content="${S.escapeHtml(absImage)}">
   <link rel="stylesheet" href="/assets/css/main.css">
+  ${seasonActive() ? seasonHeadTags() : ""}
   ${ldScripts}
 </head>
 <body data-page="${S.escapeHtml(pageAttr)}"${categoryAttr ? ` data-category="${S.escapeHtml(categoryAttr)}"` : ""}>
@@ -714,6 +716,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </nav>
 
     ${latestLineHtml}
+    ${seasonActive() ? seasonRibbon(S) : ""}
 
     <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
       <div class="np-wrap">
@@ -842,6 +845,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <script defer src="/assets/js/sanitize.js"></script>
   <script defer src="/assets/js/supabase-lite.js"></script>
   <script defer src="/assets/js/main.js"></script>
+  ${seasonActive() ? seasonScriptTags() : ""}
   ${extraScriptsHtml}
 </body>
 </html>`;

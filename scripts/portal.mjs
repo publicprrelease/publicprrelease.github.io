@@ -7,6 +7,7 @@
 // admin desk can write news without touching the repository.
 import fs from "node:fs";
 import path from "node:path";
+import { seasonActive, seasonPanel, SEASON_YEAR } from "./seasonal.mjs";
 
 // Small inline arrow used after links. Drawn as SVG rather than the → glyph,
 // which collapses into a dash at the small sizes the site uses.
@@ -361,6 +362,14 @@ export function createPortal(ctx) {
     </li>`)
       .join("\n    ");
 
+    // The season band is a module of its own and disappears with the layer.
+    const seasonBlock = seasonActive()
+      ? seasonPanel(S, {
+          reports: articles.filter((a) => String(a.published_at || "").startsWith(String(SEASON_YEAR))).length,
+          releases: releases.filter((r) => String(r.published_at || r.submitted_at || "").startsWith(String(SEASON_YEAR))).length
+        })
+      : "";
+
     const body = `<div class="np-wrap">
   <section class="np-lead" aria-label="Lead story">
     <div>
@@ -382,6 +391,7 @@ export function createPortal(ctx) {
   <ul class="np-dispatches">
     ${dispatchItems.map(dispatchRow).join("\n    ")}
   </ul>
+  ${seasonBlock}
 
   <div class="np-module-head"><h2>City Hubs</h2><a class="np-module-link" href="${categoryUrl("city-guides")}">All city hubs ${ARROW}</a></div>
   <table class="np-index">
