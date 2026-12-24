@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { execFileSync } from "node:child_process";
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
@@ -249,14 +250,125 @@ function loadRepoContent() {
   return { releases, promotions: loadContentCollection("promotions") || [] };
 }
 
-// A date field in the CMS saves "2026-12-02T09:30:00" with no zone. Read that as
-// UTC so the published time does not shift with the build machine's timezone.
+// The site keeps one clock: Asia/Kolkata. A date field saved without a zone
+// ("2026-12-02T09:30:00") is wall-clock time in IST, which is what the desk
+// writes, so it is pinned to +05:30 rather than read as UTC. Reading it as UTC
+// pushed every such time 5h30m into the future on the page.
+const IST_ZONE = "Asia/Kolkata";
+const IST_OFFSET = "+05:30";
+
 function normalizeTimestamp(value) {
   const text = String(value ?? "").trim();
   if (!text) return null;
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text)) return `${text}:00Z`;
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(text)) return `${text}Z`;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text)) return `${text}:00${IST_OFFSET}`;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(text)) return `${text}${IST_OFFSET}`;
   return text;
+}
+
+function parseStamp(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  const d = new Date(normalizeTimestamp(text));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+// When a story actually went out is the moment its file entered the repository.
+// git is the only record that cannot be set ahead, so it repairs any published_at
+// that is missing or dated after the clock. A file with no history at all keeps
+// its date and loses the time.
+function gitAddedTimes(dirs) {
+  const map = new Map();
+  try {
+    const out = execFileSync(
+      "git",
+      ["log", "--diff-filter=A", "--name-only", "--format=@@%cI", "--", ...dirs],
+      { cwd: ROOT_DIR, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
+    );
+    let stamp = null;
+    for (const line of out.split("\n")) {
+      const text = line.trim();
+      if (!text) continue;
+      if (text.startsWith("@@")) { stamp = text.slice(2); continue; }
+      if (stamp && !map.has(text)) map.set(text, stamp);
+    }
+  } catch (err) {
+    console.warn("git history unavailable, keeping recorded publish times:", err.message);
+  }
+  return map;
+}
+
+const GIT_ADDED = gitAddedTimes([path.join("content", "articles"), path.join("content", "releases")]);
+const FUTURE_TOLERANCE_MS = 0;
+
+// Returns a full ISO timestamp, or a bare "YYYY-MM-DD" when only the date is real.
+function resolvePublishedStamp(record, label) {
+  const recordedRaw = record.published_at || record.submitted_at || record.updated_at || "";
+  const recorded = parseStamp(recordedRaw);
+  const gitIso = label ? GIT_ADDED.get(label) : null;
+  const gitTime = gitIso ? parseStamp(gitIso) : null;
+  const now = Date.now();
+  const past = (d) => d && d.getTime() <= now + FUTURE_TOLERANCE_MS;
+  if (past(recorded)) return recorded.toISOString();
+  if (past(gitTime)) {
+    console.log(`Publish time repaired from git: ${label || "record"} was ${recordedRaw || "(none)"}, now ${gitTime.toISOString()}`);
+    return gitTime.toISOString();
+  }
+  const day = recordedRaw.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    console.log(`Publish time dropped, date kept: ${label || "record"} carried ${recordedRaw}`);
+    return day;
+  }
+  return "";
+}
+
+// A modified time has the same rule as a published one: it may not be ahead of
+// the clock. When it is, the story's own publish time stands in for it.
+function clampStamp(value, fallback) {
+  const normalized = normalizeTimestamp(value);
+  const parsed = parseStamp(normalized);
+  if (parsed && parsed.getTime() <= Date.now() + FUTURE_TOLERANCE_MS) return normalized;
+  const fb = parseStamp(fallback);
+  if (fb && fb.getTime() <= Date.now() + FUTURE_TOLERANCE_MS) return normalizeTimestamp(fallback);
+  const day = String(normalized || "").slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : "";
+}
+
+// content/ entries carry a repo-relative path; portal entries carry only the
+// file name, so both resolve to the key git reports.
+function contentLabel(file, collection) {
+  if (!file) return null;
+  return file.includes("/") ? file : path.join("content", collection, file);
+}
+
+// Belt and braces: no page may ship a timestamp, or a datePublished, that is
+// still in the future when the build finishes.
+function assertNoFutureStamps(dir) {
+  const stampPattern = /\b(\d{2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}), (\d{2}):(\d{2}) IST\b/g;
+  const isoPattern = /"datePublished":"([^"]+)"/g;
+  const months = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  const limit = Date.now() + FUTURE_TOLERANCE_MS;
+  const offenders = [];
+  const walk = (d) => {
+    for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) { walk(full); continue; }
+      if (!entry.name.endsWith(".html")) continue;
+      const html = fs.readFileSync(full, "utf8");
+      for (const m of html.matchAll(stampPattern)) {
+        const t = Date.UTC(+m[3], months[m[2]], +m[1], +m[4] - 5, +m[5] - 30);
+        if (t > limit) offenders.push(`${path.relative(dir, full)}: ${m[0]}`);
+      }
+      for (const m of html.matchAll(isoPattern)) {
+        const d2 = parseStamp(m[1]);
+        if (d2 && d2.getTime() > limit) offenders.push(`${path.relative(dir, full)}: datePublished ${m[1]}`);
+      }
+    }
+  };
+  walk(dir);
+  if (offenders.length) {
+    throw new Error(`Future timestamps reached the output:\n  ${[...new Set(offenders)].slice(0, 12).join("\n  ")}`);
+  }
 }
 
 function validateReleases(releases) {
@@ -1106,6 +1218,11 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
   };
 
   const stamp = (iso) => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) {
+      const parts = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: IST_ZONE }).formatToParts(new Date(`${iso}T00:00:00${IST_OFFSET}`));
+      const g = (t) => (parts.find((x) => x.type === t) || {}).value || "";
+      return `${g("day")} ${g("month")} ${g("year")}`;
+    }
     const d = new Date(iso || Date.now());
     if (Number.isNaN(d.getTime())) return "";
     const parts = new Intl.DateTimeFormat("en-GB", {
@@ -2416,12 +2533,17 @@ async function build() {
   }
 
   const nowMs = Date.now();
-  const allReleases = (source.releases || []).map((r) => ({
-    ...r,
-    submitted_at: normalizeTimestamp(r.submitted_at),
-    published_at: normalizeTimestamp(r.published_at),
-    updated_at: normalizeTimestamp(r.updated_at)
-  }));
+  const allReleases = (source.releases || []).map((r) => {
+    const normalized = {
+      ...r,
+      submitted_at: normalizeTimestamp(r.submitted_at),
+      published_at: normalizeTimestamp(r.published_at),
+      updated_at: normalizeTimestamp(r.updated_at)
+    };
+    normalized.published_at = resolvePublishedStamp(normalized, contentLabel(r.__file, "releases"));
+    normalized.updated_at = clampStamp(normalized.updated_at, normalized.published_at);
+    return normalized;
+  });
   // Content edited in the CMS is checked before publishing, so a half-filled
   // release fails the build with the file name instead of shipping broken HTML.
   if (sourceName === "content/") {
@@ -2507,13 +2629,18 @@ window.PPR_CONFIG = ${JSON.stringify(
     }
     return [...merged.values()]
       .filter((a) => !a.status || a.status === "published")
-      .map((a) => ({
-        ...a,
-        published_at: normalizeTimestamp(a.published_at),
-        updated_at: normalizeTimestamp(a.updated_at || a.published_at),
-        tags: Array.isArray(a.tags) ? a.tags : String(a.tags || "").split(",").map((t) => t.trim()).filter(Boolean)
-      }))
-      .sort((x, y) => new Date(y.published_at || 0) - new Date(x.published_at || 0));
+      .map((a) => {
+        const normalized = {
+          ...a,
+          published_at: normalizeTimestamp(a.published_at),
+          updated_at: normalizeTimestamp(a.updated_at || a.published_at),
+          tags: Array.isArray(a.tags) ? a.tags : String(a.tags || "").split(",").map((t) => t.trim()).filter(Boolean)
+        };
+        normalized.published_at = resolvePublishedStamp(normalized, contentLabel(a.__file, "articles"));
+        normalized.updated_at = clampStamp(normalized.updated_at, normalized.published_at);
+        return normalized;
+      })
+      .sort((x, y) => (new Date(y.published_at || 0) - new Date(x.published_at || 0)) || String(y.slug).localeCompare(String(x.slug)));
   })();
 
   const articleCounts = {};
@@ -2852,10 +2979,12 @@ window.PPR_CONFIG = ${JSON.stringify(
   const monthMap = new Map();
   for (const r of releases) {
     const d = new Date(r.published_at || r.submitted_at || Date.now());
-    const yyyy = String(d.getUTCFullYear());
-    const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const istParts = new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "2-digit", timeZone: IST_ZONE }).formatToParts(d);
+    const istGet = (t) => (istParts.find((x) => x.type === t) || {}).value || "";
+    const yyyy = istGet("year");
+    const mm = istGet("month");
     const key = `${yyyy}/${mm}`;
-    const label = d.toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: "UTC" });
+    const label = d.toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: IST_ZONE });
     if (!monthMap.has(key)) monthMap.set(key, { key, label, items: [], hasReal: false });
     const entry = monthMap.get(key);
     entry.items.push(r);
@@ -3309,6 +3438,7 @@ Generated: ${buildDate}. Contents: ${articles.length} news articles, then ${full
 
   assertNoPlaceholders();
   writeOut(".nojekyll", "");
+  assertNoFutureStamps(DIST_DIR);
   console.log(`Built ${releases.length} release page(s) and static assets into ${DIST_DIR}`);
 }
 

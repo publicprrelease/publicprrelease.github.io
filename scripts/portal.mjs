@@ -265,6 +265,12 @@ export function createPortal(ctx) {
 
   // "18 Dec 2026, 11:15 IST", the one timestamp format the design system allows.
   function fmtStamp(iso) {
+    // A bare date means only the day is established: print no time rather than invent one.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) {
+      const dp = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).formatToParts(new Date(`${iso}T00:00:00+05:30`));
+      const gp = (t) => (dp.find((x) => x.type === t) || {}).value || "";
+      return `${gp("day")} ${gp("month")} ${gp("year")}`;
+    }
     const d = new Date(iso || Date.now());
     if (Number.isNaN(d.getTime())) return "";
     const parts = new Intl.DateTimeFormat("en-GB", {
@@ -528,7 +534,7 @@ export function createPortal(ctx) {
         <h1 class="page-title article-title np-article-title">${S.escapeHtml(a.title)}</h1>
         <p class="article-deck">${S.escapeHtml(a.dek)}</p>
         <p class="np-byline">By <a href="${authorUrl(author.slug)}">${S.escapeHtml(author.name)}</a>${/desk/i.test(author.name) ? "" : ` &middot; ${S.escapeHtml(cfg.SITE_NAME)} Desk`}</p>
-        <p class="np-meta"><time datetime="${S.escapeHtml(published)}">${S.escapeHtml(fmtStamp(published))}</time>${modified !== published ? ` &middot; Updated <time datetime="${S.escapeHtml(modified)}">${S.escapeHtml(fmtStamp(modified))}</time>` : ""} &middot; ${readingTime(a.body, S)} min read</p>
+        <p class="np-meta"><time datetime="${S.escapeHtml(published)}">${S.escapeHtml(fmtStamp(published))}</time>${fmtStamp(modified) !== fmtStamp(published) ? ` &middot; Updated <time datetime="${S.escapeHtml(modified)}">${S.escapeHtml(fmtStamp(modified))}</time>` : ""} &middot; ${readingTime(a.body, S)} min read</p>
       </header>
       ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high">${a.image_credit ? `<figcaption class="image-credit">${creditHtml(a.image_credit, a.image_credit_url)}</figcaption>` : ""}</figure>` : ""}
       <div data-promo-slot="in_article" hidden></div>
