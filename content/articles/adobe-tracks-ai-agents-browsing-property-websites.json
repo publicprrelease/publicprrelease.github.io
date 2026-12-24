@@ -1,0 +1,35 @@
+{
+  "slug": "adobe-tracks-ai-agents-browsing-property-websites",
+  "title": "Adobe starts tracking the AI agents browsing property websites",
+  "dek": "Adobe's new Personal Agent Optimisation tools follow what agents do on a brand's site and where they get stuck. Its retail data says one in ten pages an agent visits throws an error.",
+  "category": "technology",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-24T15:10:00+05:30",
+  "updated_at": "2026-12-24T15:10:00+05:30",
+  "image_url": "/assets/img/news/apartments-under-construction.webp",
+  "image_alt": "Residential buildings under construction",
+  "image_credit": "Photo: Oviyan2014 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Under_construction_residential_Buildings.jpg",
+  "body": "<p>Adobe has added Personal Agent Optimisation to its CX Enterprise platform, a set of tools that identify AI agents visiting a brand's website, show what those agents are trying to do, and flag where they fail. The capability works with Adobe Experience Manager and Adobe Brand Visibility, and an addition to Sites Optimizer recommends changes where agents cannot reach information or complete a task.</p>\n<p>Adobe is also supporting the Personal Agent Protocol, which lets an agent identify itself and act for a user; Meta's assistant Muse uses it to interact with participating businesses.</p>\n<h2>The numbers Adobe is working from</h2>\n<p>The case rests on Adobe's Cyber Week data from more than a trillion visits to US retail websites. Traffic from large-language-model tools rose 91 per cent year on year on Cyber Monday and converted at a rate 72 per cent higher than non-AI traffic. Agent traffic ran 30 per cent above normal evening levels just before peak spending.</p>\n<p>The same data shows the plumbing is bad: one in ten retail pages an agent visited, and one in eight searches an agent ran, hit an error. Adobe expects agent traffic in e-commerce to double every two to three weeks.</p>\n<h2>What that means for a property website</h2>\n<p>Property sites are harder for an agent than a shop. The price is often \"on request\", the floor plan is a JPEG, the brochure is a PDF behind a form, and the RERA number sits in the footer of a different page. An agent trying to answer \"what does a 3 BHK cost in this project\" has nothing to read, so it either skips the project or repeats a number from a listing portal.</p>\n<p>The fix is unglamorous and mostly editorial: a price range in text on the page, carpet and built-up areas as numbers, the RERA registration number and its expiry, the possession date, the location in plain text, and availability by unit type. Keep the brochure link alive; a dead PDF is exactly the error Adobe is counting.</p>\n<p>Two cautions. The 91 per cent and 72 per cent figures are US retail, not Indian property, and a home is not a Cyber Monday purchase. And an agent that cannot read your page is not necessarily an agent that leaves; it may simply answer from someone else's page about you.</p>\n<h2>What to check this week</h2>\n<p>Ask an assistant with browsing to compare two projects you know well. See which pages it cites, what price it quotes, and whether it names the RERA registration. What it could not find is your list.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://www.socialsamosa.com/news-2/adobe-personal-agent-optimisation-tools-brands-amid-growth-ai-led-shopping-12917649\" target=\"_blank\" rel=\"noopener\">Social Samosa</a>, 17 December 2026, on Adobe's Personal Agent Optimisation tools.</p>",
+  "sources": [
+    {
+      "name": "Social Samosa",
+      "url": "https://www.socialsamosa.com/news-2/adobe-personal-agent-optimisation-tools-brands-amid-growth-ai-led-shopping-12917649",
+      "date": "17 December 2026"
+    }
+  ],
+  "tags": [
+    "Adobe",
+    "AI agents",
+    "Property websites",
+    "Personal Agent Protocol",
+    "AEO"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "Adobe starts tracking the AI agents browsing property websites",
+  "seo_description": "Adobe's Personal Agent Optimisation tools track agent traffic and errors on brand sites. Property pages are the hardest test: price on request, PDFs and missing RERA numbers.",
+  "status": "published"
+}
