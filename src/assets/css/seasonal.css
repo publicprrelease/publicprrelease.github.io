@@ -440,3 +440,145 @@ body.season-active .np-season-bar-link:hover { color: var(--accent); border-bott
   .np-season-band-greet { font-size: 1.32rem; }
   .np-season-band-foot { margin-top: 12px; gap: 10px; }
 }
+
+/* Motion and the New Year ------------------------------------------------- */
+/* Everything below is decoration. Each animation is switched off completely
+   under prefers-reduced-motion, and nothing here changes the size or the
+   position of a single element, so the page never shifts as it moves. */
+
+/* Snow sits over the band photograph only, never over the copy. */
+.np-season-band-figure { position: relative; }
+.np-season-shot { position: relative; display: flex; flex: 1 1 auto; min-height: 0; }
+/* Light travelling over the glass baubles and the foil: one unhurried pass
+   every twenty seconds, soft enough that it reads as a specular highlight and
+   never as a colour change. Absolutely placed over the picture only, so the
+   band cannot shift while it runs. */
+.np-season-sheen {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background-image: linear-gradient(102deg,
+    rgba(255, 232, 176, 0) 40%,
+    rgba(255, 232, 178, 0.015) 42%,
+    rgba(255, 233, 182, 0.04) 44%,
+    rgba(255, 235, 188, 0.08) 46%,
+    rgba(255, 238, 196, 0.13) 47.6%,
+    rgba(255, 241, 204, 0.18) 48.8%,
+    rgba(255, 244, 212, 0.23) 49.6%,
+    rgba(255, 247, 220, 0.26) 50%,
+    rgba(255, 244, 212, 0.23) 50.4%,
+    rgba(255, 241, 204, 0.18) 51.2%,
+    rgba(255, 238, 196, 0.13) 52.4%,
+    rgba(255, 235, 188, 0.08) 54%,
+    rgba(255, 233, 182, 0.04) 56%,
+    rgba(255, 232, 178, 0.015) 58%,
+    rgba(255, 232, 176, 0) 60%);
+  background-repeat: no-repeat; background-size: 230% 100%; background-position: 100% 0;
+  mix-blend-mode: screen; opacity: 0;
+  animation: np-season-bauble 21s cubic-bezier(0.4, 0, 0.35, 1) infinite;
+}
+@keyframes np-season-bauble {
+  0%   { background-position: 100% 0; opacity: 0; }
+  4%   { opacity: 1; }
+  22%  { background-position: 0% 0; opacity: 1; }
+  26%  { opacity: 0; }
+  100% { background-position: 0% 0; opacity: 0; }
+}
+
+/* A slow sheen travelling along the gold rule above the band. */
+.np-season-band { position: relative; }
+.np-season-band::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,246,224,0) 0%, rgba(255,246,224,0.9) 50%, rgba(255,246,224,0) 100%);
+  background-size: 34% 100%; background-repeat: no-repeat;
+  animation: np-season-sheen 11s ease-in-out infinite;
+}
+@keyframes np-season-sheen {
+  0%, 12% { background-position: -40% 0; opacity: 0; }
+  18% { opacity: 1; }
+  50% { background-position: 140% 0; opacity: 1; }
+  56%, 100% { background-position: 140% 0; opacity: 0; }
+}
+
+/* The star beside the eyebrow breathes, slowly, once every six seconds. */
+.np-season-band-eyebrow .np-season-spark { animation: np-season-twinkle 6s ease-in-out infinite; }
+@keyframes np-season-twinkle { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+/* One drawn underline under the greeting when the band first appears. */
+.np-season-band-greet { position: relative; }
+.np-season-band-greet::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 1px;
+  background: linear-gradient(90deg, rgba(155,28,28,0.55), rgba(176,141,87,0.35) 70%, rgba(176,141,87,0));
+  transform-origin: left center; animation: np-season-draw 1.5s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+}
+@keyframes np-season-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* The countdown ticks: the seconds change colour for a fifth of a second. */
+.np-season-band-clock, .np-season-bar-clock, .np-season-foot-clock, .np-season-year-clockrow, .np-season-page-clock { position: relative; }
+.np-season-tile-num.is-ticking, .np-season-num.is-ticking { animation: np-season-tick 260ms ease-out; }
+@keyframes np-season-tick {
+  0% { color: #B08D57; }
+  100% { color: inherit; }
+}
+
+/* One burst, once, where the countdown was when it reaches zero. */
+.np-season-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.np-season-burst i {
+  position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%;
+  background: #B08D57; opacity: 0;
+  animation: np-season-burst 1.1s cubic-bezier(0.15, 0.6, 0.25, 1) forwards;
+}
+@keyframes np-season-burst {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--bx), var(--by)) scale(0.4); opacity: 0; }
+}
+
+/* The mark at the end of an article and on the 404. */
+.np-season-end { margin: 30px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.np-season-end-rule {
+  position: relative; display: flex; justify-content: center; width: 100%; height: 1px;
+  background: linear-gradient(90deg, rgba(176,141,87,0), rgba(176,141,87,0.6), rgba(176,141,87,0));
+}
+.np-season-end-rule::after {
+  content: ""; position: absolute; left: 50%; top: -5px; width: 11px; height: 11px; margin-left: -5.5px;
+  background: #B08D57;
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+}
+.np-season-end-text {
+  margin: 0; font-family: var(--font-serif); font-size: 15px; line-height: 1.5;
+  color: var(--ink-muted); text-align: center;
+}
+.np-season-end-text--404 { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; text-align: left; }
+.np-season-end-text--404 .np-season-spark { color: #B08D57; }
+
+/* The New Year band: no photograph, no tree, type and one drawn firework. */
+.np-season-band--ny { background: #122643; border-top-color: #B08D57; border-bottom: 1px solid rgba(247,242,230,0.16); }
+.np-season-band--ny .np-season-band-inner { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); align-items: center; }
+.np-season-band--ny .np-season-band-eyebrow { color: #D9C39B; }
+.np-season-band--ny .np-season-spark--crimson { color: #D9C39B; }
+.np-season-band--ny .np-season-band-greet { color: #F7F2E6; }
+.np-season-band--ny .np-season-band-greet::before { background: linear-gradient(90deg, rgba(217,195,155,0.7), rgba(217,195,155,0)); }
+.np-season-band-line { margin: 14px 0 0; max-width: 52ch; font-family: var(--font-sans); font-size: 0.95rem; line-height: 1.6; color: rgba(247,242,230,0.74); }
+.np-season-band--ny .np-season-band-link { background: #B08D57; border-color: #B08D57; color: #122643; }
+.np-season-band--ny .np-season-band-link:hover { background: #C6A374; border-color: #C6A374; color: #122643; }
+.np-season-ny-figure { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.np-season-firework { width: min(230px, 42vw); height: auto; color: #B08D57; }
+.np-season-ny-label { color: var(--navy); letter-spacing: 0.16em; }
+.np-season-band--ny + .np-season-bar, body.season-newyear .np-season-bar { border-top-color: #B08D57; }
+
+@media (max-width: 900px) {
+  .np-season-band--ny .np-season-band-inner { grid-template-columns: 1fr; }
+  .np-season-ny-figure { justify-content: flex-start; margin-top: 6px; }
+  .np-season-firework { width: 132px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .np-season-sheen { display: none !important; }
+  .np-season-band::after,
+  .np-season-band-eyebrow .np-season-spark,
+  .np-season-band-greet::before,
+  .np-season-tile-num.is-ticking,
+  .np-season-num.is-ticking,
+  .np-season-burst i { animation: none !important; }
+  .np-season-band-greet::before { transform: scaleX(1); }
+  .np-season-burst { display: none !important; }
+}

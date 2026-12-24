@@ -18,7 +18,11 @@ export const SEASON = {
   enabled: true,
   // Build-time window. Before startsAt and after endsAt nothing is rendered.
   startsAt: "2026-12-18T00:00:00+05:30",
-  endsAt: "2027-01-02T00:00:00+05:30",
+  // Christmas comes down at midnight on 1 January; the New Year treatment runs
+  // on its own until 8 January, and then the layer goes entirely. Two dates
+  // rather than one, so the tree cannot still be up in the second week.
+  christmasEndsAt: "2027-01-01T00:00:00+05:30",
+  endsAt: "2027-01-08T00:00:00+05:30",
   // What the countdown counts to: midnight at the end of 31 December, IST.
   newYearAt: "2027-01-01T00:00:00+05:30",
   // One line, three lengths: the bar has to stay on one row from 320px up.
@@ -72,6 +76,24 @@ export const SEASON = {
       licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
     }
   },
+  // The New Year band, from 1 January: no photograph, no tree, a line-art
+  // firework and the year. It has to stand on its own once Christmas is down.
+  newYearBand: {
+    eyebrow: "New year 2027",
+    greeting: "Happy new year from the NewsPRly desk",
+    line: "The desk is back on the wire. Reports, launches and city notes resume today.",
+    linkLabel: "The year in Indian real estate"
+  },
+  // One quiet mark at the end of an article and on the 404, so the season is
+  // not only a strip at the top of the page.
+  articleMark: {
+    christmas: "From the NewsPRly desk, a quiet Christmas and a good new year.",
+    newyear: "From the NewsPRly desk, a happy new year."
+  },
+  notFoundMark: {
+    christmas: "This page has gone quiet for the holidays.",
+    newyear: "This page is still away. It will be back shortly."
+  },
   // The home page band. A tall Christmas tree hung with red and gold baubles in
   // the marble lobby of a Kolkata hotel, shot in India and credited under the
   // picture. Any free-licence photograph can replace it: drop the two files in
@@ -90,10 +112,16 @@ export const SEASON = {
 
 export const SEASON_YEAR = SEASON.year;
 
-export function seasonActive(now = new Date()) {
-  if (!SEASON.enabled) return false;
+// "christmas" until midnight on 1 January, "newyear" to 8 January, then "off".
+export function seasonPhase(now = new Date()) {
+  if (!SEASON.enabled) return "off";
   const t = now.getTime();
-  return t >= Date.parse(SEASON.startsAt) && t < Date.parse(SEASON.endsAt);
+  if (t < Date.parse(SEASON.startsAt) || t >= Date.parse(SEASON.endsAt)) return "off";
+  return t < Date.parse(SEASON.christmasEndsAt) ? "christmas" : "newyear";
+}
+
+export function seasonActive(now = new Date()) {
+  return seasonPhase(now) !== "off";
 }
 
 // Digits are worked out at build time so the page is right before any script
@@ -114,6 +142,24 @@ export function seasonParts(now = new Date()) {
 const UNITS = ["days", "hours", "minutes", "seconds"];
 const TILE_LABELS = ["Days", "Hours", "Mins", "Secs"];
 const SPARK_PATH = "M8 0l1.45 6.55L16 8l-6.55 1.45L8 16l-1.45-6.55L0 8l6.55-1.45z";
+
+// A line-art firework for the New Year band: eight spokes, a ring of small
+// dots. Drawn in currentColor so it takes the band's own palette.
+function firework(cls) {
+  const spokes = Array.from({ length: 8 }, (_, i) => {
+    const a = (Math.PI * 2 * i) / 8 - Math.PI / 2;
+    const x1 = (40 + Math.cos(a) * 12).toFixed(1);
+    const y1 = (40 + Math.sin(a) * 12).toFixed(1);
+    const x2 = (40 + Math.cos(a) * 34).toFixed(1);
+    const y2 = (40 + Math.sin(a) * 34).toFixed(1);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }).join("");
+  const dots = Array.from({ length: 12 }, (_, i) => {
+    const a = (Math.PI * 2 * i) / 12;
+    return `<circle cx="${(40 + Math.cos(a) * 22).toFixed(1)}" cy="${(40 + Math.sin(a) * 22).toFixed(1)}" r="1.1"/>`;
+  }).join("");
+  return `<svg class="${cls}" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">${spokes}</g><g fill="currentColor">${dots}</g></svg>`;
+}
 
 function spark(size, cls) {
   return `<svg class="${cls}" viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path fill="currentColor" d="${SPARK_PATH}"/></svg>`;
@@ -143,12 +189,13 @@ function tiles(S, parts, cls) {
 // the logo, the strapline and Submit Free PR keep their places and the news
 // still leads the page.
 export function seasonBand(S, now = new Date()) {
+  if (seasonPhase(now) === "newyear") return seasonNewYearBand(S, now);
   const parts = seasonParts(now);
   const photo = SEASON.bandPhoto;
   return `<section class="np-season-band" data-season aria-labelledby="np-season-band-greet">
       <div class="np-wrap np-season-band-inner">
         <figure class="np-season-band-figure">
-          <img class="np-season-band-img" src="${S.escapeHtml(photo.srcSmall)}" srcset="${S.escapeHtml(photo.srcSmall)} 800w, ${S.escapeHtml(photo.src)} 1200w" sizes="(max-width: 900px) 92vw, 44vw" width="${photo.width}" height="${photo.height}" alt="${S.escapeHtml(photo.alt)}" loading="lazy" decoding="async">
+          <span class="np-season-shot"><img class="np-season-band-img" src="${S.escapeHtml(photo.srcSmall)}" srcset="${S.escapeHtml(photo.srcSmall)} 800w, ${S.escapeHtml(photo.src)} 1200w" sizes="(max-width: 900px) 92vw, 44vw" width="${photo.width}" height="${photo.height}" alt="${S.escapeHtml(photo.alt)}" loading="lazy" decoding="async"><span class="np-season-sheen" aria-hidden="true"></span></span>
           <figcaption class="image-credit">Photo: <a href="${S.escapeHtml(photo.creditUrl)}" rel="noopener">${S.escapeHtml(photo.credit)}</a>, ${S.escapeHtml(photo.licence)}</figcaption>
         </figure>
         <div class="np-season-band-copy">
@@ -171,7 +218,29 @@ export function seasonBand(S, now = new Date()) {
     </section>`;
 }
 
+// From 1 January: the tree is gone, the photograph is gone, and what is left is
+// type and one drawn firework. It has to read as the new year on its own.
+export function seasonNewYearBand(S, now = new Date()) {
+  const ny = SEASON.newYearBand;
+  return `<section class="np-season-band np-season-band--ny" data-season aria-labelledby="np-season-band-greet">
+      <div class="np-wrap np-season-band-inner">
+        <div class="np-season-band-copy">
+          <p class="np-season-band-eyebrow">${spark(10, "np-season-spark np-season-spark--crimson")}<span>${S.escapeHtml(ny.eyebrow)}</span></p>
+          <p class="np-season-band-greet" id="np-season-band-greet" data-season-greet="band">${S.escapeHtml(ny.greeting)}</p>
+          <p class="np-season-band-line">${S.escapeHtml(ny.line)}</p>
+          <div class="np-season-band-foot">
+            <a class="np-season-band-link" href="${SEASON.yearBlock.photo.pageHref}">${S.escapeHtml(ny.linkLabel)}</a>
+          </div>
+        </div>
+        <div class="np-season-ny-figure">${firework("np-season-firework")}</div>
+      </div>
+    </section>`;
+}
+
 export function seasonYear(S, { reports = 0, releases = 0, cities = 0, now = new Date() } = {}) {
+  // The block is built around the Christmas photograph, so it leaves with
+  // Christmas; the New Year band and the footer panel carry January.
+  if (seasonPhase(now) === "newyear") return "";
   const parts = seasonParts(now);
   const figures = [
     { value: reports, label: "reports filed" },
@@ -220,6 +289,7 @@ export function seasonYear(S, { reports = 0, releases = 0, cities = 0, now = new
 // countdown as figures on the right. Typographic, no photograph, so the New
 // Year side reads as its own thing rather than another Christmas picture.
 export function seasonFooter(S, { reports = 0, releases = 0, cities = 0, now = new Date() } = {}) {
+  const phase = seasonPhase(now);
   const parts = seasonParts(now);
   const figures = [
     { value: reports, label: "reports" },
@@ -230,23 +300,27 @@ export function seasonFooter(S, { reports = 0, releases = 0, cities = 0, now = n
       <div class="np-wrap np-season-foot-inner">
         <div class="np-season-foot-copy">
           <p class="np-season-foot-eyebrow">${spark(10, "np-season-spark np-season-spark--cream")}<span>${SEASON.eyebrow}</span></p>
-          <p class="np-season-foot-greet" data-season-greet="foot">${S.escapeHtml(SEASON.greeting.full)}</p>
+          <p class="np-season-foot-greet" data-season-greet="foot">${S.escapeHtml(phase === "newyear" ? SEASON.newYearGreeting.foot : SEASON.greeting.full)}</p>
           ${figures.length ? `<p class="np-season-foot-figures">${figures
             .map((f) => `<span><strong>${f.value}</strong> ${S.escapeHtml(f.label)}</span>`)
             .join("")}<span class="np-season-foot-year">in ${SEASON.year}</span></p>` : ""}
           <p class="np-season-foot-links"><a href="${SEASON.yearBlock.photo.pageHref}">Christmas and New Year in Indian real estate</a><span aria-hidden="true">&middot;</span><a href="/news/">All news</a></p>
         </div>
         <div class="np-season-foot-clock">
-          ${clockLabel(S, "np-season-foot-label")}
-          ${tiles(S, parts, "np-season-tiles--foot")}
+          ${phase === "newyear" ? `<p class="np-season-foot-label np-season-ny-label">${S.escapeHtml(SEASON.newYearClockLabel)}</p>` : `${clockLabel(S, "np-season-foot-label")}
+          ${tiles(S, parts, "np-season-tiles--foot")}`}
         </div>
       </div>
     </div>`;
 }
 
 export function seasonBar(S, now = new Date()) {
+  const phase = seasonPhase(now);
   const parts = seasonParts(now);
-  const greetings = Object.entries(SEASON.greeting)
+  const source = phase === "newyear" ? SEASON.newYearGreeting : SEASON.greeting;
+  const greetings = ["full", "short", "mini"]
+    .filter((size) => source[size])
+    .map((size) => [size, source[size]])
     .map(
       ([size, text]) =>
         `<span class="np-season-greet np-season-greet--${size}" data-season-greet="${size}">${S.escapeHtml(text)}</span>`
@@ -257,8 +331,8 @@ export function seasonBar(S, now = new Date()) {
         <p class="np-season-bar-note">${spark(12, "np-season-spark")}${greetings}</p>
         <div class="np-season-bar-clock">
           <a class="np-season-bar-link" href="${SEASON.yearBlock.photo.pageHref}">The season page</a>
-          ${clockLabel(S, "np-season-bar-label")}
-          ${tiles(S, parts, "np-season-tiles--bar")}
+          ${phase === "newyear" ? `<p class="np-season-bar-label np-season-ny-label">${S.escapeHtml(SEASON.newYearClockLabel)}</p>` : `${clockLabel(S, "np-season-bar-label")}
+          ${tiles(S, parts, "np-season-tiles--bar")}`}
         </div>
       </div>
     </div>`;
@@ -266,14 +340,32 @@ export function seasonBar(S, now = new Date()) {
 
 // The season page's own countdown, at the size the year block uses.
 export function seasonCountdown(S, now = new Date()) {
+  const phase = seasonPhase(now);
   const parts = seasonParts(now);
   return `<div class="np-season-page-clock" data-season>
       <div class="np-season-page-clock-copy">
-        ${clockLabel(S, "np-season-page-clock-label")}
+        ${phase === "newyear" ? `<p class="np-season-page-clock-label np-season-ny-label">${S.escapeHtml(SEASON.newYearClockLabel)}</p>` : clockLabel(S, "np-season-page-clock-label")}
         <p class="np-season-page-clock-note">${S.escapeHtml(SEASON.clockNote)}</p>
       </div>
-      ${tiles(S, parts, "np-season-tiles--page")}
+      ${phase === "newyear" ? "" : tiles(S, parts, "np-season-tiles--page")}
     </div>`;
+}
+
+// A quiet mark at the end of an article: a hairline with a star in it and one
+// line. It sits in the flow, so nothing about it animates the page around.
+export function seasonArticleMark(S, now = new Date()) {
+  const phase = seasonPhase(now);
+  if (phase === "off") return "";
+  return `<div class="np-season-end" data-season>
+        <span class="np-season-end-rule" aria-hidden="true"></span>
+        <p class="np-season-end-text">${S.escapeHtml(SEASON.articleMark[phase])}</p>
+      </div>`;
+}
+
+export function seasonNotFoundMark(S, now = new Date()) {
+  const phase = seasonPhase(now);
+  if (phase === "off") return "";
+  return `<p class="np-season-end-text np-season-end-text--404" data-season>${spark(11, "np-season-spark")}<span>${S.escapeHtml(SEASON.notFoundMark[phase])}</span></p>`;
 }
 
 export function seasonHeadTags() {
@@ -283,10 +375,13 @@ export function seasonHeadTags() {
 export function seasonScriptTags() {
   const data = {
     newYearAt: SEASON.newYearAt,
+    christmasEndsAt: SEASON.christmasEndsAt,
     endsAt: SEASON.endsAt,
     newYearGreeting: SEASON.newYearGreeting,
     newYearGreetingHero: SEASON.heroNewYearGreeting,
-    newYearClockLabel: SEASON.newYearClockLabel
+    newYearClockLabel: SEASON.newYearClockLabel,
+    newYearYear: SEASON.newYearAt.slice(0, 4),
+    phase: seasonPhase()
   };
   return `<script id="season-data" type="application/json">${JSON.stringify(data)}</script>
   <script defer src="/assets/js/seasonal.js"></script>`;

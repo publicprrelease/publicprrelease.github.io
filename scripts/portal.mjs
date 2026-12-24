@@ -7,7 +7,7 @@
 // admin desk can write news without touching the repository.
 import fs from "node:fs";
 import path from "node:path";
-import { seasonActive, seasonYear, SEASON_YEAR } from "./seasonal.mjs";
+import { seasonActive, seasonYear, seasonArticleMark, SEASON_YEAR } from "./seasonal.mjs";
 
 // Small inline arrow used after links. Drawn as SVG rather than the → glyph,
 // which collapses into a dash at the small sizes the site uses.
@@ -540,6 +540,7 @@ export function createPortal(ctx) {
       <div data-promo-slot="in_article" hidden></div>
       <div id="release-article-body" class="article-body">${S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false, siteUrl: cfg.SITE_URL })}</div>
       ${(a.tags || []).length ? `<div class="tag-row" aria-label="Topics">${a.tags.map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`).join("")}</div>` : ""}
+      ${seasonArticleMark(S)}
       <div class="share-bar" aria-label="Share this article">
         <span class="share-label">Share:</span>
         <button id="share-copy-btn" type="button" class="btn btn-outline btn-sm">Copy link</button>
