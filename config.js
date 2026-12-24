@@ -17,7 +17,7 @@ window.PPR_CONFIG = {
     "Real estate news, city guides and free press release distribution for Indian property markets: Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.",
   SITE_LOGO_URL: "", // Optional: /assets/img/logo.svg or an https URL; the built-in mark is used when empty
   EDITOR_NAME: "", // Editor for the footer and bylines. Falls back to "Editorial Desk"
-  CONTACT_EMAIL: "", // Editorial email address, e.g. desk@newsprly.com
+  CONTACT_EMAIL: "deskpr@zohomail.in", // Editorial email address
   OFFICE_ADDRESS: "", // Postal address, e.g. "12 Example Road, Gurugram, Haryana 122001, India"
   NEWSLETTER_ENDPOINT: "" // Form action for the newsletter signup; the sidebar shows a contact link until this is set
 };
