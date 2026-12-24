@@ -1,0 +1,35 @@
+{
+  "slug": "reddit-is-where-ai-learns-what-buyers-think",
+  "title": "Reddit is where AI learns what buyers think, and Reddit just closed its doors",
+  "dek": "Reddit spent 2026 labelling AI-made content, opening its ad tools and shutting down RSS and its public data API. For anyone tracking what buyers say about a project, the reading got harder as the advertising got easier.",
+  "category": "technology",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-24T15:50:00+05:30",
+  "updated_at": "2026-12-24T15:50:00+05:30",
+  "image_url": "/assets/img/news/newspaper-press.webp",
+  "image_alt": "A newspaper printing press running",
+  "image_credit": "Photo: Sue Clark / Wikimedia Commons, public domain",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Double_Octuple_Newspaper_Press.jpg",
+  "body": "<p>Reddit's year, as catalogued by Social Samosa, went in two directions at once. For users and moderators it added labels for automated accounts and for images and videos made or edited with AI, split the homepage into two feeds, added video replies and moved all moderator mail to one system. For advertisers it took its AI-driven Max campaigns out of beta for all advertisers, added a Shopify integration, and launched Reminder Ads and Collection Ads.</p>\n<p>At the same time it restricted access to its own data. Reddit announced an end to RSS feeds, citing scraping and automated abuse, and set out a timeline to phase out its public Data API.</p>\n<h2>Why a property reader should care about a social platform</h2>\n<p>Reddit threads are one of the sources AI answers quote, and the platform has been investing in exactly that role: licensing deals have made community platforms a primary input for search and chat assistants. The threads about a builder's delay, a society's maintenance, a sector's water supply or an NRI's experience of buying remotely are the kind of plain, specific, first-person text an assistant can lift.</p>\n<p>Two things follow from Reddit's 2026 changes. The first is that the record is now labelled: accounts that look automated must verify they are human, and AI-generated images and videos carry a mark. That helps a reader, and it helps a brand arguing that a thread is astroturfed. The second is that the record is harder to watch from outside. Losing RSS and the public API means monitoring what is said about a project becomes a paid, manual or partner-dependent job.</p>\n<h2>What it changes for a developer</h2>\n<p>The old answer, scrape the threads and count mentions, is closing. The available routes are the ones Reddit is selling: advertising into the communities where the questions are asked, and participation by people who can answer credibly.</p>\n<p>For a builder, that means the project's own team should be present where the question is asked, with the registration number and the delivery record, rather than relying on a reputation compiled from a distance. For a buyer, a Reddit thread is still a lead rather than a finding: useful for what residents say about living there, useless as proof of a title or a completion date.</p>\n<h2>The limit of this account</h2>\n<p>This is a year-in-review compiled by Social Samosa from Reddit's own announcements, not an independent audit. The direction is clear even so: the platform that AI reads most for consumer opinion has made itself easier to advertise on and harder to read.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://www.socialsamosa.com/socialthrowback/social-throwback-2026-reddit-updates-12939993\" target=\"_blank\" rel=\"noopener\">Social Samosa</a>, 23 December 2026, on Reddit's 2026 updates.</p>",
+  "sources": [
+    {
+      "name": "Social Samosa",
+      "url": "https://www.socialsamosa.com/socialthrowback/social-throwback-2026-reddit-updates-12939993",
+      "date": "23 December 2026"
+    }
+  ],
+  "tags": [
+    "Reddit",
+    "AI answers",
+    "Community",
+    "Data access",
+    "Reputation"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "Reddit is where AI learns what buyers think, and Reddit just closed its doors",
+  "seo_description": "Reddit labelled AI content, opened its ad tools and phased out RSS and its public API in 2026. Monitoring what buyers say about a project got harder.",
+  "status": "published"
+}
