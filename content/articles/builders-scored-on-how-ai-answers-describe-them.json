@@ -1,0 +1,35 @@
+{
+  "slug": "builders-scored-on-how-ai-answers-describe-them",
+  "title": "Builders can now be scored on how AI answers describe them",
+  "dek": "FTA Global's Context Authority gives a brand a 0 to 100 score for its presence in AI answers, broken down by city, language and buyer type. For a developer, that is a report card on what ChatGPT and Gemini say about a project.",
+  "category": "technology",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-24T15:00:00+05:30",
+  "updated_at": "2026-12-24T15:00:00+05:30",
+  "image_url": "/assets/img/news/delhi-nehru-place.webp",
+  "image_alt": "Office towers and trees on the Delhi skyline at Nehru Place",
+  "image_credit": "Photo: Deepanshu Madaan / Wikimedia Commons, CC0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Delhi-Nehru-Place-Skyline.jpeg",
+  "body": "<p>FTA Global has launched Context Authority, a measurement feature inside its AI Visibility platform that scores a brand from 0 to 100 on how it appears in AI-generated answers. It reads AI responses to buyer-relevant prompts on ChatGPT and Gemini, picks out brand mentions, and weights them by buyer type and topic.</p>\n<p>The score is broken down rather than aggregated: by buyer situation, by market, by language and by AI platform, with competitor comparisons and city-level detail where there is enough data. English is supported at launch, with other languages to follow. The tool also separates a measured zero from missing data, which matters when a brand is absent from a market rather than unmeasured in it.</p>\n<h2>Why a developer should care about a score like this</h2>\n<p>Property is one of the categories where buyers ask an AI assistant before they ask a broker. The questions are specific: which builder has delivered in Sector 150, what a project in Sector 79 costs, whether a project is RERA registered, whether a tower is behind schedule. Whatever the assistant answers is now part of the shortlist, and it is being measured by someone.</p>\n<p>A single national number would be useless for a developer, and the product does not give one. The useful part is the split. A builder can be strong in Noida and invisible in Gurugram, or strong in English and absent in Hindi, which is the language a large share of buyers in these markets actually search in.</p>\n<h2>What it does not tell you</h2>\n<p>This is a vendor's own product, and the scoring method is described in outline, not published in full: captured conversations, automated mention extraction, and a weighting set by the buyer types and topics the customer chooses. Treat the number as a relative signal across your own markets and over time, not as an audit of what every assistant says.</p>\n<p>It is also a measurement layer, not a fix. The score moves when the pages the assistants read change: the project page with a real price, the RERA registration that matches the advertisement, the possession date that is updated, and the third-party coverage that says the same thing. That work is the same work as search, done for a different reader.</p>\n<h2>What to do this quarter</h2>\n<p>Pick the three buyer situations that matter most, such as a first-time buyer in Noida, an NRI comparing Gurugram projects, and an investor looking at yield. Ask ChatGPT and Gemini the questions those buyers would ask, in English and in Hindi, and write down the answers. What is missing or wrong in those answers is the content brief.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://www.socialsamosa.com/industry-updates/fta-global-context-authority-measure-brand-visibility-across-ai-responses-12917838\" target=\"_blank\" rel=\"noopener\">Social Samosa</a>, 17 December 2026, on FTA Global's Context Authority launch.</p>",
+  "sources": [
+    {
+      "name": "Social Samosa",
+      "url": "https://www.socialsamosa.com/industry-updates/fta-global-context-authority-measure-brand-visibility-across-ai-responses-12917838",
+      "date": "17 December 2026"
+    }
+  ],
+  "tags": [
+    "AI visibility",
+    "FTA Global",
+    "ChatGPT",
+    "Gemini",
+    "Brand measurement"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "Builders can now be scored on how AI answers describe them",
+  "seo_description": "FTA Global's Context Authority scores brands 0 to 100 on their presence in AI answers, broken down by city, language and buyer type.",
+  "status": "published"
+}

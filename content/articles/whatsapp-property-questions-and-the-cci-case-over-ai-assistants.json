@@ -1,0 +1,35 @@
+{
+  "slug": "whatsapp-property-questions-and-the-cci-case-over-ai-assistants",
+  "title": "WhatsApp is where buyers ask about property, and the CCI is deciding who answers",
+  "dek": "A nonprofit has asked India's competition regulator to restrain Meta's AI assistant Muse on WhatsApp unless rival assistants get access back. The complaint is a filing, not a ruling, and it matters for where property questions get answered.",
+  "category": "business",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-24T15:30:00+05:30",
+  "updated_at": "2026-12-24T15:30:00+05:30",
+  "image_url": "/assets/img/news/noida-hilton-view.webp",
+  "image_alt": "Noida's cityscape seen from the Hilton in Sector 94",
+  "image_credit": "Photo: Edmund Gall / Wikimedia Commons, CC BY-SA 2.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:View_of_Noida_city_from_the_Hilton_Noida.jpg",
+  "body": "<p>A nonprofit, Together We Fight Society, has asked the Competition Commission of India to restrain Meta from offering or promoting its AI assistant Muse on WhatsApp in India unless third-party AI assistants and agents are allowed back on the platform. TechCrunch reviewed the 505-page filing; Reuters reported the complaint on 22 December.</p>\n<p>The filing asks the CCI to direct Meta to restore access for third-party assistants, and failing that to stop promoting Muse in India while rivals are excluded. It also seeks orders under Section 48 of the Competition Act, which deals with the liability of companies for contraventions.</p>\n<h2>What happened, in order</h2>\n<p>Meta changed the terms of its WhatsApp Business Platform in October 2025 to restrict third-party AI chatbots from serving customers through the app. The policy took effect in January 2026 and affected developers including OpenAI, Perplexity and Microsoft. Muse launched in India last week, two days after Meta restricted third-party AI agents from using the Business API.</p>\n<p>The CCI has acknowledged the complaint but has not asked the nonprofit for more information and has not announced a decision, according to the report.</p>\n<p>Other regulators have moved faster. The UK's Competition and Markets Authority ordered Meta to let rival assistants keep operating on WhatsApp during its investigation, the European Commission issued an interim order in June, and Brazil's competition regulator opened formal proceedings last week.</p>\n<h2>Why a property buyer should read past the headline</h2>\n<p>WhatsApp is where a large share of Indian property conversations already happen: the site visit, the price sheet, the follow-up from a sales team. It is also where an assistant could answer \"which projects near Sector 150 have possession by 2028\" without the buyer opening a portal.</p>\n<p>If one assistant is the only one allowed inside that conversation, the answer a buyer gets is decided by whoever controls the assistant, and the developer's visibility depends on being in its data rather than on being searchable. If the complaint succeeds, the same question could be answered by several assistants, and the developer's own record becomes the thing that decides which answer is right.</p>\n<p>Either way, the practical step is the same this quarter: make sure the business number a buyer messages can answer a real question, and that the project facts it gives match the RERA registration. Most builder WhatsApp accounts today are lead forms with a greeting.</p>\n<h2>What this is not</h2>\n<p>It is a complaint before a regulator, not a finding. Meta has not been held to have breached the Competition Act, and the CCI may decline to act. Treat the filing as a signal about where the market is going, not as a rule that applies today.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://www.socialsamosa.com/industry-updates/meta-faces-cci-scrutiny-alleged-restrictions-rival-ai-assistants-whatsapp-12939215\" target=\"_blank\" rel=\"noopener\">Social Samosa</a>, 23 December 2026, citing TechCrunch and Reuters.</p>",
+  "sources": [
+    {
+      "name": "Social Samosa",
+      "url": "https://www.socialsamosa.com/industry-updates/meta-faces-cci-scrutiny-alleged-restrictions-rival-ai-assistants-whatsapp-12939215",
+      "date": "23 December 2026"
+    }
+  ],
+  "tags": [
+    "WhatsApp",
+    "Meta",
+    "CCI",
+    "AI assistants",
+    "Property enquiries"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "WhatsApp is where buyers ask about property, and the CCI is deciding who answers",
+  "seo_description": "A complaint asks the CCI to restrain Meta's Muse on WhatsApp unless rival AI assistants get access back. Where property questions get answered is at stake.",
+  "status": "published"
+}

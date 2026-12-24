@@ -1,0 +1,35 @@
+{
+  "slug": "ai-answers-about-a-project-may-come-from-a-forum-thread",
+  "title": "What AI says about a project may come from a forum thread, not the brochure",
+  "dek": "AI answers increasingly cite Reddit threads and LinkedIn posts as evidence. A columnist argues that marketers are now treating those summaries as research, and the examples she gives are worth a builder's attention.",
+  "category": "technology",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-24T15:20:00+05:30",
+  "updated_at": "2026-12-24T15:20:00+05:30",
+  "image_url": "/assets/img/news/gurgaon-financial-district.webp",
+  "image_alt": "High-rise towers under construction near the Financial District in Gurugram",
+  "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Highrises_under_construction_near_Financial_district.jpg",
+  "body": "<p>Writing in Social Samosa, the journalist Shamita Islur describes a working day that now begins with an AI Overview that cites a Reddit thread or a LinkedIn post before it reaches a reported article. Her argument is about marketing research: planners and brand teams are no longer treating those summaries as a starting point, they are treating them as the answer.</p>\n<p>She cites the IAB's 2026 AI in Advertising report, in which 83 per cent of advertising executives say their companies use AI in creative and planning, up from 60 per cent two years earlier, and a 2026 Deloitte India survey in which over 70 per cent of Indian marketing and customer-experience leaders say they use AI tools weekly for research, ideation and sentiment tracking.</p>\n<h2>The failures she lists</h2>\n<p>Google's AI Overviews once advised adding non-toxic glue to pizza sauce, lifted from an eleven-year-old satirical Reddit comment, and told readers that geologists recommend eating one small rock a day, taken from The Onion. In the Mata v. Avianca case in the United States, a lawyer filed a brief citing six invented judgments; by mid-2026 legal databases had logged more than a thousand court filings containing fabricated citations.</p>\n<p>The common thread is not that the models are bad at language. It is that a confident summary does not distinguish a joke, a complaint or a marketing claim from a fact.</p>\n<h2>Why this lands on property</h2>\n<p>Property is a category where the third-party record is unusually loud. A delayed tower generates threads, a buyer's complaint about a refund generates comments, an NRI asks a forum whether a project is worth it and gets twelve answers. Those are exactly the pages an assistant can read, and they are written by people with no obligation to be fair or accurate.</p>\n<p>For a developer, the implication is uncomfortable and simple: what an assistant says about the project is now partly a function of what strangers wrote about it. The developer's own site is one source among many, and a brochure is the source least likely to be quoted.</p>\n<p>For a buyer, the practical rule is the one this site keeps returning to: an AI answer is a lead, not a verification. The RERA registration, the sanctioned plan, the declared completion date and the project's own filings are the record. If an answer cites a forum, open the forum; if it cites the developer, open the registration.</p>\n<h2>What the piece is and is not</h2>\n<p>This is a columnist's argument, and the survey figures are as she cites them, not independently checked here. What holds regardless is the mechanism: assistants quote what they can read, and community posts are easy to read and hard to correct.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://www.socialsamosa.com/decode/ai-mistakes-community-platform-joke-expertise-what-mean-brand-strategy-12911421\" target=\"_blank\" rel=\"noopener\">Social Samosa</a>, 16 December 2026, analysis by Shamita Islur.</p>",
+  "sources": [
+    {
+      "name": "Social Samosa",
+      "url": "https://www.socialsamosa.com/decode/ai-mistakes-community-platform-joke-expertise-what-mean-brand-strategy-12911421",
+      "date": "16 December 2026"
+    }
+  ],
+  "tags": [
+    "AI answers",
+    "Reddit",
+    "AI Overviews",
+    "Property research",
+    "Brand trust"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "What AI says about a project may come from a forum thread, not the brochure",
+  "seo_description": "AI answers now cite Reddit threads and LinkedIn posts as evidence. For a developer, the third-party record is becoming the answer, and it is hard to correct.",
+  "status": "published"
+}
