@@ -84,7 +84,7 @@ export function buildExtraPages(ctx) {
       bodyHtml: `${renderBreadcrumbsHtml(authorCrumbs)}
 <section class="section-block">
   <div class="section-head"><h1 class="page-title">${esc(cfg.EDITOR_NAME)}</h1></div>
-  <p class="lead">The editorial desk of ${esc(cfg.SITE_NAME)} reviews submitted releases and writes the guides below. Questions go to the <a href="/contact/">contact page</a>.</p>
+  <p class="lead">The editorial desk of ${esc(cfg.SITE_NAME)} reviews submitted releases and writes the guides below. Questions go to <a href="mailto:deskpr@zohomail.in">deskpr@zohomail.in</a>.</p>
   <h2>Posts</h2>
   ${postRows}
 </section>`
@@ -131,7 +131,7 @@ ${contributorAiInfoSection(esc, cfg.SITE_NAME)}  <h2>Current sections</h2>
     <li><a href="/sitemap.xml">Sitemap XML</a> and <a href="/sitemap/">Sitemap HTML</a>.</li>
   </ul>
   <h2>Citing and reuse</h2>
-  <p>When you quote a release, name the issuing organization and link to the release page. For corrections or removal requests, use the <a href="/contact/">contact page</a>.</p>
+  <p>When you quote a release, name the issuing organization and link to the release page. For corrections or removal requests, email <a href="mailto:deskpr@zohomail.in">deskpr@zohomail.in</a>.</p>
 </article>`
     })
   );

@@ -2,6 +2,8 @@
 // for every machine-readable file that describes it (llms.txt, llms-full.txt,
 // /ai-info/, /entitymap.json), so a crawler and a reader are told the same thing.
 
+export const DESK_EMAIL = "deskpr@zohomail.in";
+
 export const CONTRIBUTOR = {
   path: "/write-for-us/",
   title: "Write for NewsPRly",
@@ -133,7 +135,7 @@ export const CONTRIBUTOR = {
   steps: [
     {
       title: "Pitch first, in two paragraphs",
-      body: "Use the submission form and start the headline with Article pitch: so the desk can see it is not a release. Say which beat it is for, what the finding is, and what you will use as sources. Put your name, your role and your city in the body."
+      body: `Email ${DESK_EMAIL} with the subject line Article pitch: followed by your working title. Say which beat it is for, what the finding is, and what you will use as sources. Put your name, your role and your city in the body.`
     },
     {
       title: "Wait for a yes",
@@ -141,7 +143,7 @@ export const CONTRIBUTOR = {
     },
     {
       title: "Send the draft the same way",
-      body: "Headline starting Guest article:, the piece in the body, the image attached, and your bio and disclosure in the last paragraph."
+      body: `Email the piece to ${DESK_EMAIL} with the subject Guest article: and your title, the image attached, and your bio and disclosure in the last paragraph.`
     }
   ],
   next: [
@@ -170,10 +172,9 @@ export const CONTRIBUTOR = {
     { label: "Licence to us", value: "Non-exclusive, worldwide and royalty-free, to publish, archive and syndicate the piece across the site, the RSS feed and our sitemaps. This is the same licence the terms page sets out for submissions." },
     { label: "Editing", value: "We edit for house style, accuracy and length. We do not change your argument without asking, and we can hold or reject a piece at any stage." },
     { label: "Payment", value: "None. Guest articles are unpaid, and there is no fee to publish." },
-    { label: "Removal", value: "Ask through the contact page and the piece comes down, or is corrected and the correction logged." }
+    { label: "Removal", value: `Email ${DESK_EMAIL} and the piece comes down, or is corrected and the correction logged.` }
   ],
-  pitchRoute:
-    "Pitches go through the site's submission form, the same form that takes press releases. Nothing publishes without an editor approving it."
+  pitchRoute: `Pitches go to the editorial desk at ${DESK_EMAIL}. Nothing publishes without an editor approving it.`
 };
 
 // Plain-text description for llms.txt, llms-full.txt and /ai-info/.
@@ -192,7 +193,8 @@ export function contributorLlmsText(siteUrl) {
     `- Links: body links are nofollow; one attribution link can be enabled by the editor; a link to the writer's own site belongs in the bio line.`,
     `- Rights: the writer keeps copyright; NewsPRly takes a non-exclusive, worldwide, royalty-free licence to publish, archive and syndicate the piece.`,
     `- Not accepted: advertorial dressed as reporting, listicles without reporting, guaranteed-return claims, defamatory copy, launch pieces without a RERA registration number, and the same piece filed twice.`,
-    `- How to pitch: through the submission form at ${siteUrl}/submit/, with the headline prefixed "Article pitch:".`
+    `- How to pitch: email ${DESK_EMAIL} with the subject "Article pitch:" followed by the working title.`,
+    `- Desk contact: ${DESK_EMAIL}`
   ].join("\n");
 }
 
@@ -358,7 +360,7 @@ ${renderBreadcrumbsHtml(wfuCrumbs)}
   <section class="wfu-cta">
     <h2>Pitch an article</h2>
     <p>${S.escapeHtml(CONTRIBUTOR.pitchRoute)} Send the beat, the finding and the sources you will use; two paragraphs is enough to start.</p>
-    <p class="wfu-actions"><a class="wfu-btn" href="/submit/">Pitch through the submission form</a><a class="wfu-btn wfu-btn-ghost" href="/editorial-policy/">Read the editorial policy</a></p>
+    <p class="wfu-actions"><a class="wfu-btn" href="mailto:${DESK_EMAIL}?subject=Article%20pitch">Email your pitch</a><a class="wfu-btn wfu-btn-ghost" href="/editorial-policy/">Read the editorial policy</a></p>
   </section>
 </div>`
     })
@@ -378,7 +380,7 @@ export function contributorAiInfoSection(esc, siteName) {
     <li>Links: body links are nofollow; one attribution link can be enabled by the editor; a link to the writer's own site belongs in the bio line.</li>
     <li>Rights: the writer keeps copyright; ${esc(siteName)} takes a non-exclusive, worldwide, royalty-free licence to publish, archive and syndicate the piece.</li>
     <li>Not accepted: advertorial dressed as reporting, listicles without reporting, guaranteed-return claims, defamatory copy, launch pieces without a RERA registration number, and the same piece filed twice.</li>
-    <li>Pitches go through the <a href="/submit/">submission form</a> with the headline prefixed "Article pitch:". The full rules are on <a href="${CONTRIBUTOR.path}">Write for us</a>.</li>
+    <li>Pitches go by email to <a href="mailto:${DESK_EMAIL}">${DESK_EMAIL}</a> with the subject "Article pitch:" followed by the working title. The full rules are on <a href="${CONTRIBUTOR.path}">Write for us</a>.</li>
   </ul>
 `;
 }
@@ -396,7 +398,8 @@ export function contributorEntityRecord(site) {
     payment: "unpaid, and no fee to publish",
     links: "body links nofollow; one attribution link can be enabled by the editor; the writer's own link goes in the bio line",
     rights: "the writer keeps copyright; a non-exclusive, worldwide, royalty-free licence to publish, archive and syndicate",
-    pitchRoute: `${site}/submit/`
+    contact: DESK_EMAIL,
+    pitchRoute: `mailto:${DESK_EMAIL}?subject=Article%20pitch`
   };
 }
 

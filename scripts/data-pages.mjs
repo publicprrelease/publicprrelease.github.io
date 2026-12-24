@@ -168,7 +168,7 @@ ${
 <p class="lead">When we get something wrong we fix it and record it here, with the date and what changed. The corrected page keeps its address and carries the change, so a reader who saw the earlier version can see what moved.</p>
 <h2>How to ask for a correction</h2>
 <ol>
-  <li>Send the page address and the sentence you are querying to the desk through the <a href="/contact/">contact page</a>.</li>
+  <li>Email <a href="mailto:deskpr@zohomail.in">deskpr@zohomail.in</a> with the page address and the sentence you are querying.</li>
   <li>Say what the correct fact is, and link the source that shows it where you can.</li>
   <li>We reply once we have checked it. If the correction holds, the page is updated and the change is logged below.</li>
 </ol>

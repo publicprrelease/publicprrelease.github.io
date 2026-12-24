@@ -10,7 +10,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { CONTRIBUTOR, contributorLlmsText } from "../src/content/contributor.mjs";
+import { CONTRIBUTOR, DESK_EMAIL, contributorLlmsText } from "../src/content/contributor.mjs";
 
 const DIST = path.resolve(import.meta.dirname, "..", "dist");
 const SITE_URL = "https://publicprrelease.github.io";
@@ -64,6 +64,16 @@ const GUIDE_ADD = '\n  <li><a href="/write-for-us/">Writing an article for the s
   }
 }
 
+// 3b. Disclaimer: the desk address instead of the old "contact page" wording.
+{
+  const rel = "disclaimer/index.html";
+  const html = readText(rel);
+  const OLD = 'tell the desk through the <a href="/contact/">contact page</a>';
+  if (html.includes(OLD)) {
+    writeText(rel, html.replace(OLD, `email <a href="mailto:${DESK_EMAIL}">${DESK_EMAIL}</a>`));
+  }
+}
+
 // 4. sitemap.xml entry.
 {
   const rel = "sitemap.xml";
@@ -79,7 +89,9 @@ const GUIDE_ADD = '\n  <li><a href="/write-for-us/">Writing an article for the s
   const rel = "llms.txt";
   const text = readText(rel);
   if (!text.includes("## Contribute an article")) {
-    writeText(rel, text.replace("## Sections", `${contributorLlmsText(SITE_URL)}\n\n## Sections`));
+    let out = text.replace("## Sections", `${contributorLlmsText(SITE_URL)}\n\n## Sections`);
+    out = out.replace(`- [Contact](${SITE_URL}/contact/)`, `- [Contact](${SITE_URL}/contact/): ${DESK_EMAIL}`);
+    writeText(rel, out);
   }
 }
 
