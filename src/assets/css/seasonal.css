@@ -116,6 +116,17 @@
 .np-season-tiles--bar .np-season-tile-num { font-size: 17px; color: var(--navy); }
 .np-season-tiles--bar .np-season-tile-label { font-size: 8px; letter-spacing: 1px; color: var(--ink-muted); }
 
+/* Wider desks: the countdown carries its own weight beside the greeting --- */
+@media (min-width: 901px) {
+  .np-season-bar-inner { padding-top: 14px; padding-bottom: 14px; }
+  .np-season-tiles--bar { gap: 9px; }
+  .np-season-tiles--bar .np-season-tile { min-width: 58px; padding: 9px 10px 7px; gap: 3px; }
+  .np-season-tiles--bar .np-season-tile-num { font-size: 24px; }
+  .np-season-tiles--bar .np-season-tile-label { font-size: 9px; letter-spacing: 1.1px; }
+  .np-season-bar-label { font-size: 10.5px; }
+  .np-season-bar-clock { gap: 14px; }
+}
+
 /* Narrower desks --------------------------------------------------------- */
 @media (min-width: 901px) and (max-width: 1150px) {
   .np-season-eyebrow { display: none; }
@@ -419,3 +430,13 @@ body.season-active .np-season-bar-link {
 }
 body.season-active .np-season-bar-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
 @media (max-width: 900px) { .np-season-bar-link { display: none; } }
+
+@media (max-width: 560px) {
+  .np-season-band-inner { gap: 12px; padding-top: 14px; padding-bottom: 16px; }
+  /* Shorter crop on the phone: 16:10 with the frame lifted, so the star and
+     the tree stay in shot while the greeting, button and countdown move up. */
+  .np-season-band-img { aspect-ratio: 16 / 10; object-position: center 22%; }
+  .np-season-band-figure .image-credit { margin-top: 6px; }
+  .np-season-band-greet { font-size: 1.32rem; }
+  .np-season-band-foot { margin-top: 12px; gap: 10px; }
+}
