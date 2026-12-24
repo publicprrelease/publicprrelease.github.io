@@ -59,6 +59,9 @@
       for (var i = 0; i < roots.length; i += 1) {
         if (roots[i].parentNode) roots[i].parentNode.removeChild(roots[i]);
       }
+      // The header's season dressing hangs off this class, so it comes off
+      // with the rest of the layer even if the site is not rebuilt.
+      if (document.body) document.body.classList.remove("season-active");
       clearInterval(timer);
       return;
     }
