@@ -1,5 +1,6 @@
 // Extra site pages: blog index, author page, AI info, entity map (HTML + JSON), HTML sitemap.
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
+import { CONTRIBUTOR, contributorAiInfoSection, contributorEntityRecord, contributorEntityHtml } from "../src/content/contributor.mjs";
 
 const PAGE_LABELS = {
   "/": "Latest releases",
@@ -16,6 +17,7 @@ const PAGE_LABELS = {
   "/tags/": "Tags",
   "/blog/": "Blog",
   "/author/editorial-desk/": "Editorial desk (author)",
+  "/write-for-us/": "Write for us",
   "/ai-info/": "AI info",
   "/entitymap/": "Entity map",
   "/sitemap/": "Sitemap"
@@ -118,7 +120,7 @@ export function buildExtraPages(ctx) {
     <li>Figures, quotes and images are the responsibility of the issuing organization. Editorial review checks publication standards, not the truth of every claim.</li>
     <li>Paid placements are labelled "Sponsored" and carry rel="sponsored".</li>
   </ul>
-  <h2>Current sections</h2>
+${contributorAiInfoSection(esc, cfg.SITE_NAME)}  <h2>Current sections</h2>
   <ul>${catList || "<li>Releases are added as they are approved.</li>"}</ul>
   <h2>Machine-readable files</h2>
   <ul>
@@ -148,7 +150,8 @@ export function buildExtraPages(ctx) {
       description: c.about,
       releases: c.releases.map((r) => ({ title: r.title, url: `${site}/releases/${r.slug}/`, published: (r.published_at || "").slice(0, 10), category: r.category }))
     })),
-    guides: TRAFFIC_GUIDES.map((g) => ({ title: g.title, url: `${site}${g.path}`, updated: g.updatedAt }))
+    guides: TRAFFIC_GUIDES.map((g) => ({ title: g.title, url: `${site}${g.path}`, updated: g.updatedAt })),
+    contributorDesk: contributorEntityRecord(site)
   };
   writeOut("entitymap.json", JSON.stringify(entities, null, 2) + "\n");
 
@@ -178,7 +181,7 @@ export function buildExtraPages(ctx) {
   ${orgHtml || "<p>No organizations yet.</p>"}
   <h2>Categories</h2>
   <ul>${[...cats.keys()].map((c) => `<li><a href="/category/${esc(S.slugify ? S.slugify(c) : c.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}/">${esc(c)}</a></li>`).join("")}</ul>
-  <h2>Page types</h2>
+${contributorEntityHtml(esc)}  <h2>Page types</h2>
   <ul>${Object.entries(PAGE_LABELS).map(([p, n]) => `<li><a href="${p}">${esc(n)}</a></li>`).join("")}</ul>
 </article>`
     })
