@@ -195,8 +195,7 @@ export function seasonBand(S, now = new Date()) {
   return `<section class="np-season-band" data-season aria-labelledby="np-season-band-greet">
       <div class="np-wrap np-season-band-inner">
         <figure class="np-season-band-figure">
-          <canvas class="np-season-snow" data-season-snow aria-hidden="true"></canvas>
-          <img class="np-season-band-img" src="${S.escapeHtml(photo.srcSmall)}" srcset="${S.escapeHtml(photo.srcSmall)} 800w, ${S.escapeHtml(photo.src)} 1200w" sizes="(max-width: 900px) 92vw, 44vw" width="${photo.width}" height="${photo.height}" alt="${S.escapeHtml(photo.alt)}" loading="lazy" decoding="async">
+          <span class="np-season-shot"><img class="np-season-band-img" src="${S.escapeHtml(photo.srcSmall)}" srcset="${S.escapeHtml(photo.srcSmall)} 800w, ${S.escapeHtml(photo.src)} 1200w" sizes="(max-width: 900px) 92vw, 44vw" width="${photo.width}" height="${photo.height}" alt="${S.escapeHtml(photo.alt)}" loading="lazy" decoding="async"><span class="np-season-sheen" aria-hidden="true"></span></span>
           <figcaption class="image-credit">Photo: <a href="${S.escapeHtml(photo.creditUrl)}" rel="noopener">${S.escapeHtml(photo.credit)}</a>, ${S.escapeHtml(photo.licence)}</figcaption>
         </figure>
         <div class="np-season-band-copy">
