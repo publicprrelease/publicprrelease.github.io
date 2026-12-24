@@ -508,18 +508,27 @@
   // The date strip and the copyright year come from the visitor's clock, never from
   // the build. A static page cannot know which day it is being read on, and a build
   // stamp leaves yesterday's date on the page until the next deploy.
+  // The site has one clock: Asia/Kolkata, whatever timezone the reader is in.
+  function istParts(date) {
+    var parts = new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit", month: "short", year: "numeric",
+      hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata"
+    }).formatToParts(date);
+    var get = function (t) { var hit = parts.filter(function (p) { return p.type === t; })[0]; return hit ? hit.value : ""; };
+    return { day: get("day"), month: get("month"), year: get("year"), hour: get("hour"), minute: get("minute") };
+  }
+
   function initTodayDate() {
     var now = new Date();
     var timeEl = document.getElementById("today-date");
     if (timeEl) {
       // One timestamp format across the site: 18 Dec 2026, 11:15 IST
-      var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-      timeEl.textContent = pad(now.getDate()) + " " + months[now.getMonth()] + " " + now.getFullYear() + ", " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + " IST";
-      timeEl.setAttribute("datetime", now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()));
+      var t = istParts(now);
+      timeEl.textContent = t.day + " " + t.month + " " + t.year + ", " + t.hour + ":" + t.minute + " IST";
+      timeEl.setAttribute("datetime", t.year + "-" + t.month + "-" + t.day);
     }
     var yearEl = document.getElementById("footer-year");
-    if (yearEl) yearEl.textContent = String(now.getFullYear());
+    if (yearEl) yearEl.textContent = istParts(now).year;
   }
 
   // Search is an icon that opens a field, not a box that eats a third of the bar.

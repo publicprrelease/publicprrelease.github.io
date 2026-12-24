@@ -262,11 +262,13 @@
     if (!isoStr) return "";
     var d = new Date(isoStr);
     if (isNaN(d.getTime())) return "";
+    // The site has one clock: Asia/Kolkata. A UTC date would put a late-evening
+    // IST publish on the previous day.
     return d.toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",
-      timeZone: "UTC"
+      timeZone: "Asia/Kolkata"
     });
   }
 
