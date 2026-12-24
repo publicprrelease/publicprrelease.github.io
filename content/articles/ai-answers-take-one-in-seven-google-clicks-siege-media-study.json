@@ -1,0 +1,35 @@
+{
+  "slug": "ai-answers-take-one-in-seven-google-clicks-siege-media-study",
+  "title": "AI answers take one in seven Google clicks, and property pages gain where blogs do",
+  "dek": "A 143-site study reported by Search Engine Land finds 13.6% of the typical site's Google clicks now come from AI features, with real estate among the industries where those clicks convert at a higher rate.",
+  "category": "technology",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-24T16:20:00+05:30",
+  "updated_at": "2026-12-24T16:20:00+05:30",
+  "image_url": "/assets/img/news/data-centre-servers.webp",
+  "image_alt": "Server racks in a data centre",
+  "image_credit": "Photo: BalticServers.com / Wikimedia Commons, CC BY-SA 3.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg",
+  "body": "<p>AI features generated 13.6% of the typical website's Google search clicks between September and November 2026, up 1.9 percentage points on the previous three months, according to an analysis of 143 websites by Siege Media reported by Search Engine Land on 4 December 2026. The study compared Google Search Console data for June to August with September to 29 November, using median values so that larger sites did not skew the result.</p>\n<h2>The shift inside Google</h2>\n<p>Across the sites studied, Google's AI Overviews and AI Mode produced 15.9 million clicks in the three months. The AI share grew at 78% of the websites, and nearly a quarter of them took more than a quarter of their Google clicks from AI features. Traditional search clicks fell 14% over the period while AI clicks rose 1%, and 31% of sites gained AI clicks while losing traditional ones.</p>\n<h2>Clicks convert differently</h2>\n<p>Click-through rates in AI features were typically 17% lower than in traditional results, with a median of 1.07% against 1.46%. But 43% of sites did better in AI features than in ordinary results, and four industries had higher click-through rates there: finance, home services, real estate and travel, and ecommerce. Page type mattered too. Blog posts and guides had about 40% higher click-through rates in AI features than in traditional results, and homepages were the only page type that did worse.</p>\n<p>The backdrop is a smaller Google overall: the typical website received 28% fewer Google search clicks from August to November than in the same months of 2025, and only 21% of sites gained clicks.</p>\n<h2>What it means for a developer</h2>\n<p>If an AI answer is now the first place a buyer meets a project, the page it quotes has to hold facts in a form that can be lifted: the RERA registration number, the price band, the carpet areas, the possession date and the address. The study's page-type finding argues for a project page with a plain facts block and a guide written in sentences, rather than a brochure-style homepage that only looks good.</p>\n<p>Measurement is possible now. Google added click and click-through data to the Generative AI report in Search Console days before the study was published, so AI clicks can be tracked separately from the rest of search.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://searchengineland.com/google-ai-clicks-rise-traditional-search-clicks-fall-study-503770\" target=\"_blank\" rel=\"noopener\">Search Engine Land</a>, 4 December 2026.</p>",
+  "sources": [
+    {
+      "name": "Search Engine Land",
+      "url": "https://searchengineland.com/google-ai-clicks-rise-traditional-search-clicks-fall-study-503770",
+      "date": "4 December 2026"
+    }
+  ],
+  "tags": [
+    "AI search",
+    "Google AI Overviews",
+    "SEO",
+    "Search Console",
+    "Real estate marketing"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "AI answers take one in seven Google clicks, and property pages gain where blogs do",
+  "seo_description": "A 143-site study reported by Search Engine Land finds 13.6% of Google clicks coming from AI features, with real estate among the sectors where they convert better.",
+  "status": "published"
+}

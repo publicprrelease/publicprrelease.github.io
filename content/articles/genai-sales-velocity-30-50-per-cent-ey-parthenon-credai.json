@@ -1,0 +1,40 @@
+{
+  "slug": "genai-sales-velocity-30-50-per-cent-ey-parthenon-credai",
+  "title": "EY-Parthenon and CREDAI see 30-50% faster sales, and the CRM decides if it lands",
+  "dek": "A June report by EY-Parthenon and CREDAI estimates 30-50% better sales velocity, 20-50% lower customer acquisition costs and launches about 30% faster. CREDAI's president says more than half of developers already use AI in marketing.",
+  "category": "technology",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-24T14:20:00+05:30",
+  "updated_at": "2026-12-24T14:20:00+05:30",
+  "image_url": "/assets/img/news/laptop-on-desk.webp",
+  "image_alt": "A laptop, a phone and a notebook on a desk",
+  "image_credit": "Photo: Aleksi Tappura / Wikimedia Commons, CC0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Laptop_on_a_desk_(Unsplash).jpg",
+  "body": "<p>Generative AI could lift sales velocity at Indian developers by 30-50% and make project launches about 30% faster, according to a report by EY-Parthenon and CREDAI published on 18 June 2026. Early adopters could also see 20-50% better workforce productivity and 20-50% lower customer acquisition costs, with decision cycles compressing from months to weeks or days, the report says.</p>\n<h2>Where the numbers come from</h2>\n<p>The report, titled GenAI in Indian Real Estate, puts the sector-wide gain at US$14-17 billion added to gross value added over seven years, a 3-4% uplift. It estimates deal evaluation can be cut by about half, land closure by 30-35%, and that automated feasibility modelling allows 2.5 times as many deals to be assessed.</p>\n<p>\"GenAI is fast becoming central to value creation and competitiveness, making inaction a growing strategic risk,\" said Chaitanya Seth, partner for real estate at EY-Parthenon India, in the release. He put the opportunity at a 2-3 times uplift in enterprise value, with land-to-launch cycles 20-30% shorter.</p>\n<h2>Half the market is already using it in marketing</h2>\n<p>Adoption in the sales and marketing function is already broad. Shekhar G. Patel, president of CREDAI, told Zee Business on 15 October that more than 50% of developers now use AI for their marketing, and urged developers in Tier-2 and Tier-3 cities to adopt it early.</p>\n<p>The report's sales case rests on two things it lists among the use cases: hyper-personalised campaigns and smarter lead qualification. Both need something the report does not supply, which is a record of what each buyer has actually done.</p>\n<h2>What it means for the sales desk</h2>\n<p>A 30% faster sale is a claim about the middle of the funnel, where an enquiry either becomes a site visit or does not. That transition is only visible if the enquiry, the call, the visit that was booked and the visit that happened all sit on one record, with timestamps, across portal forms, WhatsApp, walk-ins and channel partners.</p>\n<p>The acquisition-cost half of the estimate depends on attribution: knowing which campaign produced a booking rather than which produced a form fill. A developer whose lead data sits in three systems and a spreadsheet cannot check whether the 20-50% saving is arriving, and cannot tell a good month from a good campaign. Before the model, the record.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://www.ey.com/en_in/newsroom/2026/06/genai-could-deliver-up-to-50-percent-higher-sales-velocity-and-faster-launches-for-india-s-real-estate-sector-ey-parthenon-credai-report\" target=\"_blank\" rel=\"noopener\">EY</a>, 18 June 2026.</p>\n<p class=\"source-line\"><strong>Source:</strong> <a href=\"https://www.zeebiz.com/real-estate/news-over-50-of-developers-use-ai-for-marketing-5-areas-where-ai-can-help-real-estate-404025\" target=\"_blank\" rel=\"noopener\">Zee Business</a>, 15 October 2026.</p>",
+  "sources": [
+    {
+      "name": "EY",
+      "url": "https://www.ey.com/en_in/newsroom/2026/06/genai-could-deliver-up-to-50-percent-higher-sales-velocity-and-faster-launches-for-india-s-real-estate-sector-ey-parthenon-credai-report",
+      "date": "18 June 2026"
+    },
+    {
+      "name": "Zee Business",
+      "url": "https://www.zeebiz.com/real-estate/news-over-50-of-developers-use-ai-for-marketing-5-areas-where-ai-can-help-real-estate-404025",
+      "date": "15 October 2026"
+    }
+  ],
+  "tags": [
+    "GenAI",
+    "CRM",
+    "Sales velocity",
+    "CREDAI",
+    "EY-Parthenon"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "EY-Parthenon and CREDAI see 30-50% faster sales, and the CRM decides if it lands",
+  "seo_description": "EY-Parthenon and CREDAI estimate 30-50% faster sales velocity and 20-50% lower acquisition costs from GenAI. The gains depend on the sales record behind them.",
+  "status": "published"
+}
