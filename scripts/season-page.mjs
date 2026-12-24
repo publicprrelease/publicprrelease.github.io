@@ -67,9 +67,9 @@ export function seasonPageMeta() {
   return {
     path: "/christmas-and-new-year/",
     out: "christmas-and-new-year/index.html",
-    title: "Christmas and New Year in Indian property",
+    title: "Christmas and New Year in Indian real estate",
     description:
-      "The holiday week in Indian real estate: what the festive season does to launches and site visits, the desk's year in figures, and the year ahead in the five cities we cover.",
+      "What the festive week does to Indian property: launches, site visits, the year in figures, and 2027 in Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.",
     ogImage: SEASON.yearBlock.photo.srcWide
   };
 }
@@ -80,7 +80,7 @@ export function seasonPageBody(S, { reports = 0, releases = 0, cities = CITIES.l
   return `<div class="np-wrap np-season-page">
   <header class="np-season-page-head">
     <p class="np-kicker">${SEASON.eyebrow}</p>
-    <h1 class="np-season-page-title">Christmas and New Year in Indian property</h1>
+    <h1 class="np-season-page-title">Christmas and New Year 2026 in Indian real estate</h1>
     <p class="np-season-page-dek">The holiday week, what the season does to launches and site visits, the desk&rsquo;s year in figures, and what the five cities we cover are carrying into 2027.</p>
     <figure class="np-season-page-hero">
       <img src="${S.escapeHtml(p.srcWide)}" srcset="${S.escapeHtml(p.srcWideSmall)} 800w, ${S.escapeHtml(p.srcWide)} 1600w" sizes="(max-width: 900px) 100vw, 1100px" width="${p.widthWide}" height="${p.heightWide}" alt="${S.escapeHtml(p.altWide)}" fetchpriority="high" decoding="async">
