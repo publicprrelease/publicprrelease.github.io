@@ -1,6 +1,6 @@
 // Extra site pages: blog index, author page, AI info, entity map (HTML + JSON), HTML sitemap.
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
-import { CONTRIBUTOR, contributorAiInfoSection, contributorEntityRecord, contributorEntityHtml } from "../src/content/contributor.mjs";
+import { CONTRIBUTOR, contributorAiInfoSection, contributorEntityRecord, contributorEntityHtml, renderContributorDesk } from "../src/content/contributor.mjs";
 
 const PAGE_LABELS = {
   "/": "Latest releases",
@@ -186,6 +186,14 @@ ${contributorEntityHtml(esc)}  <h2>Page types</h2>
 </article>`
     })
   );
+
+  // ---------- Contributor desk page (/write-for-us/) ----------
+  // The page and its entity data are rendered here, inside the normal build, so
+  // no shared template has to change. The references that live in shared
+  // templates (footer link, About paragraph, guidelines link, sitemap.xml and
+  // the llms files) are added by scripts/contributor-post.mjs after the build.
+  renderContributorDesk({ cfg, S, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd });
+  if (!sitemapUrls.some((u) => u.path === CONTRIBUTOR.path)) sitemapUrls.push({ path: CONTRIBUTOR.path, lastmod: today });
 
   // ---------- Register new URLs, then HTML sitemap ----------
   for (const p of ["/blog/", "/author/editorial-desk/", "/ai-info/", "/entitymap/", "/sitemap/"]) {
