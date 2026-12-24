@@ -131,7 +131,8 @@ export function seasonHero(S, now = new Date()) {
   return `<div class="np-season-hero" data-season>
         <div class="np-season-hero-copy">
           <p class="np-season-eyebrow">${spark(11, "np-season-spark")}<span>${SEASON.eyebrow}</span></p>
-          <p class="np-season-hero-line"><a class="np-season-hero-link" href="${SEASON.yearBlock.photo.pageHref}" data-season-greet="hero">${S.escapeHtml(SEASON.heroGreeting)}</a></p>
+          <p class="np-season-hero-line" data-season-greet="hero">${S.escapeHtml(SEASON.heroGreeting)}</p>
+          <p class="np-season-hero-more"><a href="${SEASON.yearBlock.photo.pageHref}">Christmas and New Year in Indian real estate</a></p>
         </div>
         <div class="np-season-hero-clock">
           ${clockLabel(S, "np-season-hero-label")}
