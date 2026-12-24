@@ -228,6 +228,7 @@
   text-decoration-color: rgba(247,242,230,0.4);
 }
 .np-season-hero-more a:hover { color: #F7F2E6; text-decoration-color: #C0392B; }
+@media (max-width: 900px) { .np-season-hero-break { display: none; } }
 .np-season-photo-link { display: block; }
 
 .np-season-page { padding-top: 16px; }
