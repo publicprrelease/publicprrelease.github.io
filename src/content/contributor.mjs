@@ -199,12 +199,12 @@ export function contributorLlmsText(siteUrl) {
 // Renders /write-for-us/. build.mjs keeps only the call, so the page markup
 // and the facts it renders live together in this file.
 export function renderContributorDesk(ctx) {
-  const { cfg, S, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, toAbsoluteUrl } = ctx;
+  const { cfg, S, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd } = ctx;
   const wfuCrumbs = [{ name: "Home", path: "/" }, { name: "Write for us", path: CONTRIBUTOR.path }];
   const wfuFaqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "@id": `${toAbsoluteUrl(cfg.SITE_URL, CONTRIBUTOR.path)}#faq`,
+    "@id": `${`${cfg.SITE_URL}${CONTRIBUTOR.path}`}#faq`,
     mainEntity: CONTRIBUTOR.shortAnswers.map((item) => ({
       "@type": "Question",
       name: item.q,
@@ -229,11 +229,11 @@ export function renderContributorDesk(ctx) {
           "@context": "https://schema.org",
           "@type": "WebPage",
           name: CONTRIBUTOR.title,
-          url: toAbsoluteUrl(cfg.SITE_URL, CONTRIBUTOR.path),
+          url: `${cfg.SITE_URL}${CONTRIBUTOR.path}`,
           description: CONTRIBUTOR.description,
           isPartOf: { "@type": "WebSite", name: cfg.SITE_NAME, url: `${cfg.SITE_URL}/` },
           about: { "@type": "Organization", name: cfg.SITE_NAME, url: `${cfg.SITE_URL}/` },
-          mainEntity: { "@id": `${toAbsoluteUrl(cfg.SITE_URL, CONTRIBUTOR.path)}#faq` }
+          mainEntity: { "@id": `${`${cfg.SITE_URL}${CONTRIBUTOR.path}`}#faq` }
         },
         wfuFaqSchema
       ],
