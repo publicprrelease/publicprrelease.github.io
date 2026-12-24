@@ -3058,7 +3058,43 @@ window.PPR_CONFIG = ${JSON.stringify(
         ogType: "article",
         ogImage: meta.ogImage,
         pageAttr: "season",
-        jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+        jsonLdBlocks: [
+          buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs),
+          {
+            "@type": "Article",
+            headline: "Christmas and New Year 2026 in Indian real estate",
+            description: meta.description,
+            image: [toAbsoluteUrl(cfg.SITE_URL, meta.ogImage)],
+            datePublished: siteLastmod,
+            dateModified: siteLastmod,
+            inLanguage: "en-IN",
+            keywords: [
+              "Christmas 2026 India",
+              "New Year 2027",
+              "Indian real estate",
+              ...portal.cities.map((c) => c.name)
+            ].join(", "),
+            about: [
+              { "@type": "Thing", name: "Christmas" },
+              { "@type": "Thing", name: "New Year" },
+              { "@type": "Thing", name: "Real estate in India" }
+            ],
+            mentions: portal.cities.map((c) => ({ "@type": "Place", name: c.name })),
+            author: {
+              "@type": "Organization",
+              name: `${cfg.SITE_NAME} Desk`,
+              url: toAbsoluteUrl(cfg.SITE_URL, "/author/editorial-desk/")
+            },
+            publisher: {
+              "@type": "Organization",
+              name: cfg.SITE_NAME,
+              url: cfg.SITE_URL,
+              logo: { "@type": "ImageObject", url: `${cfg.SITE_URL}/assets/img/logo-512.png`, width: 512, height: 512 }
+            },
+            mainEntityOfPage: { "@type": "WebPage", "@id": toAbsoluteUrl(cfg.SITE_URL, meta.path) },
+            isAccessibleForFree: true
+          }
+        ],
         exitPromo,
         bodyHtml: `${renderBreadcrumbsHtml(crumbs)}${seasonPageBody(S, {
           reports: articles.filter((a) => inYear(a.published_at)).length,
@@ -3324,6 +3360,9 @@ Sitemap: ${cfg.SITE_URL}/sitemap.xml
     .map((r) => `- [${r.title}](${cfg.SITE_URL}/press-release/${r.slug}/): ${r.summary} (${r.company}, ${r.category})`);
 
   const llmsCities = portal.cities.map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/): ${c.description || ""}`);
+  const llmsSeason = seasonActive()
+    ? `## Seasonal\n- [Christmas and New Year in Indian real estate](${cfg.SITE_URL}${seasonPageMeta().path}): the holiday week in Indian property, what the festive season does to launches and site visits, the desk's year in figures, and the year ahead in Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.\n\n`
+    : "";
   writeOut(
     "llms.txt",
     `# ${cfg.SITE_NAME}
@@ -3347,7 +3386,7 @@ ${portal.sections.map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/)
 ## Desks
 - [Business & markets](${cfg.SITE_URL}/desks/): the technology, crypto, business, corporate, banking and markets desks in one place.
 
-## Cities
+${llmsSeason}## Cities
 ${llmsCities.join("\n")}
 
 ## Latest news
