@@ -7,7 +7,8 @@ import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
-import { seasonActive, seasonHero, seasonBar, seasonHeadTags, seasonScriptTags } from "./seasonal.mjs";
+import { seasonActive, seasonHero, seasonBar, seasonHeadTags, seasonScriptTags, SEASON_YEAR } from "./seasonal.mjs";
+import { seasonPageMeta, seasonPageBody } from "./season-page.mjs";
 
 // Release bodies arrive from submitters. Strip the SEO furniture they paste in
 // (keyword lines, hashtag lines), point legacy /releases/ links at the live
@@ -829,7 +830,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </nav>
 
     ${latestLineHtml}
-    ${seasonActive() && pageAttr !== "home" ? seasonBar(S) : ""}
+    ${seasonActive() && pageAttr !== "home" && pageAttr !== "season" ? seasonBar(S) : ""}
 
     <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
       <div class="np-wrap">
@@ -3040,6 +3041,37 @@ window.PPR_CONFIG = ${JSON.stringify(
   // 8. Static, 404 & Traffic Guide Pages
   renderStaticPages(cfg, categoryCounts, activePromos);
 
+  // The season's own page: a real URL, its own hero photograph, and sections
+  // that only hold up while the season does. Not written once the window closes.
+  if (seasonActive()) {
+    const meta = seasonPageMeta();
+    const seasonYear = String(SEASON_YEAR);
+    const inYear = (stamp) => String(stamp || "").startsWith(seasonYear);
+    const crumbs = [{ name: "Home", path: "/" }, { name: meta.title, path: meta.path }];
+    writeOut(
+      meta.out,
+      renderLayout({
+        cfg,
+        title: meta.title,
+        description: meta.description,
+        canonicalPath: meta.path,
+        ogType: "article",
+        ogImage: meta.ogImage,
+        pageAttr: "season",
+        jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+        exitPromo,
+        bodyHtml: `${renderBreadcrumbsHtml(crumbs)}${seasonPageBody(S, {
+          reports: articles.filter((a) => inYear(a.published_at)).length,
+          releases: releases.filter((r) => inYear(r.published_at || r.submitted_at)).length,
+          cities: portal.cities.length,
+          sections: portal.sections.length
+        })}`
+      })
+    );
+    sitemapUrls.push({ path: meta.path, lastmod: siteLastmod });
+  }
+
+
   // 9. Search Index, Sitemap, Robots, RSS, llms.txt, .nojekyll
   const searchIndex = [
     ...articles.map((a) => ({
@@ -3088,7 +3120,8 @@ window.PPR_CONFIG = ${JSON.stringify(
     "/photo-credits/", "/contact/", "/editorial-policy/", "/disclaimer/", "/privacy/", "/terms/",
     "/rera/", "/fact-sheets/", "/corrections/", "/desks/",
     "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/",
-    "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/"
+    "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/",
+    ...(seasonActive() ? [seasonPageMeta().path] : [])
   ]);
   const SITEMAP_SECTIONS = ["/press-release/", "/news/", "/rera/", "/category/", "/tag/"];
   const sitemapEntries = sitemapUrls
