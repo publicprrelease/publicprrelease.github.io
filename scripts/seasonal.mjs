@@ -70,6 +70,19 @@ export const SEASON = {
       licence: "CC BY-SA 4.0",
       licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
     }
+  },
+  // The home page band. Paper star lanterns hung for sale in Kochi: the way
+  // Christmas actually looks on an Indian street, credited under the picture.
+  bandPhoto: {
+    src: "/assets/img/seasonal/star-lanterns.webp",
+    srcSmall: "/assets/img/seasonal/star-lanterns-800.webp",
+    width: 1200,
+    height: 800,
+    alt: "Paper star lanterns in pink, orange and green hung on strings for sale on a street in Kochi in the Christmas season",
+    credit: "McKay Savage / Wikimedia Commons",
+    creditUrl:
+      "https://commons.wikimedia.org/wiki/File:India_-_Colours_of_India_-_018_-_Xmas_stars_for_sale_in_Cochin_(2068026095).jpg",
+    licence: "CC BY 2.0"
   }
 };
 
@@ -122,33 +135,40 @@ function tiles(S, parts, cls) {
   ).join("")}</div>`;
 }
 
-// The home page masthead. It fills the space between the wordmark and the
-// submit button, so the greeting and the clock are the first thing a visitor
-// reads, in the first band of the page. The greeting is the way into the
-// season's page; the words and the size do not change.
-export function seasonHero(S, now = new Date()) {
+// The home page band, under the navigation and above the latest line: the
+// photograph on the left, the greeting, the way into the season's page and the
+// clock on the right. The masthead above it stays exactly as it always is, so
+// the logo, the strapline and Submit Free PR keep their places and the news
+// still leads the page.
+export function seasonBand(S, now = new Date()) {
   const parts = seasonParts(now);
-  return `<div class="np-season-hero" data-season>
-        <div class="np-season-hero-copy">
-          <p class="np-season-eyebrow">${spark(11, "np-season-spark")}<span>${SEASON.eyebrow}</span></p>
-          <p class="np-season-hero-line" data-season-greet="hero">${S.escapeHtml(SEASON.heroGreeting)}</p>
-          <p class="np-season-hero-more"><a href="${SEASON.yearBlock.photo.pageHref}">Christmas and New Year<br class="np-season-hero-break"> <span>in Indian real estate</span></a></p>
+  const photo = SEASON.bandPhoto;
+  return `<section class="np-season-band" data-season aria-labelledby="np-season-band-greet">
+      <div class="np-wrap np-season-band-inner">
+        <figure class="np-season-band-figure">
+          <img class="np-season-band-img" src="${S.escapeHtml(photo.srcSmall)}" srcset="${S.escapeHtml(photo.srcSmall)} 800w, ${S.escapeHtml(photo.src)} 1200w" sizes="(max-width: 900px) 92vw, 44vw" width="${photo.width}" height="${photo.height}" alt="${S.escapeHtml(photo.alt)}" loading="lazy" decoding="async">
+          <figcaption class="image-credit">Photo: <a href="${S.escapeHtml(photo.creditUrl)}" rel="noopener">${S.escapeHtml(photo.credit)}</a>, ${S.escapeHtml(photo.licence)}</figcaption>
+        </figure>
+        <div class="np-season-band-copy">
+          <p class="np-season-band-eyebrow">${spark(10, "np-season-spark np-season-spark--crimson")}<span>${SEASON.eyebrow}</span></p>
+          <p class="np-season-band-greet" id="np-season-band-greet" data-season-greet="band">${S.escapeHtml(SEASON.heroGreeting)}</p>
+          <div class="np-season-band-foot">
+            <a class="np-season-band-link" href="${photo.pageHref || SEASON.yearBlock.photo.pageHref}">Christmas and New Year in Indian real estate</a>
+            <p class="np-season-band-clock">
+              <span class="np-season-band-clock-label" data-season-clock-label><span class="np-season-clock-year">${S.escapeHtml(yearOf())}</span> begins in</span>
+              <span class="np-season-band-digits" data-season-clock aria-hidden="true">${parts
+                .map(
+                  (value, i) =>
+                    `<span class="np-season-num" data-season-${UNITS[i]}>${S.escapeHtml(value)}</span><span class="np-season-unit">${UNITS[i][0]}</span>`
+                )
+                .join("")}</span>
+            </p>
+          </div>
         </div>
-        <div class="np-season-hero-clock">
-          ${clockLabel(S, "np-season-hero-label")}
-          ${tiles(S, parts, "np-season-tiles--hero")}
-          <span class="np-season-hero-digits" data-season-clock aria-hidden="true">${parts
-            .map(
-              (value, i) =>
-                `<span class="np-season-num" data-season-${UNITS[i]}>${S.escapeHtml(value)}</span><span class="np-season-unit">${UNITS[i][0]}</span>`
-            )
-            .join("")}</span>
-        </div>
-      </div>`;
+      </div>
+    </section>`;
 }
 
-// The home page block: the year's own figures, and the clock at a size worth
-// looking at. A module like any other, so it reads as part of the page.
 export function seasonYear(S, { reports = 0, releases = 0, cities = 0, now = new Date() } = {}) {
   const parts = seasonParts(now);
   const figures = [
