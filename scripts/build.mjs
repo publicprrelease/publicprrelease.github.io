@@ -7,7 +7,7 @@ import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
-import { seasonActive, seasonRibbon, seasonHeadTags, seasonScriptTags } from "./seasonal.mjs";
+import { seasonActive, seasonHero, seasonBar, seasonHeadTags, seasonScriptTags } from "./seasonal.mjs";
 
 // Release bodies arrive from submitters. Strip the SEO furniture they paste in
 // (keyword lines, hashtag lines), point legacy /releases/ links at the live
@@ -809,6 +809,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <a class="np-wordmark" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">${logoHtmlCream}</a>
           <p class="np-strapline">Real Estate News and Press Release Distribution</p>
         </div>
+        ${seasonActive() && pageAttr === "home" ? seasonHero(S) : ""}
         <a class="btn btn-accent np-submit" href="/submit/">Submit Free PR</a>
         <button id="nav-toggle-btn" type="button" class="hamburger-btn" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle navigation menu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -828,7 +829,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </nav>
 
     ${latestLineHtml}
-    ${seasonActive() ? seasonRibbon(S) : ""}
+    ${seasonActive() && pageAttr !== "home" ? seasonBar(S) : ""}
 
     <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
       <div class="np-wrap">

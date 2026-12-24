@@ -1,10 +1,15 @@
-// The seasonal layer: Christmas greeting and the New Year countdown.
+// The seasonal layer: Christmas and the New Year countdown.
 //
 // Everything the season puts on the site lives in this file, plus
 // src/assets/css/seasonal.css and src/assets/js/seasonal.js. Setting `enabled`
 // to false removes all of it from the next build: no markup, no stylesheet
 // link, no script tag, no data block. Letting `endsAt` pass does the same on
 // its own, so the season cannot be left up by forgetting about it.
+//
+// Three pieces, one layer:
+//   seasonHero     the home page masthead: greeting with presence, clock tiles
+//   seasonYear     the home page block lower down: the year's figures, big clock
+//   seasonBar      every other page: the same greeting and clock, at bar size
 //
 // Times are Indian Standard Time, the desk's own clock, written with an offset
 // so the build never has to guess a timezone.
@@ -16,7 +21,7 @@ export const SEASON = {
   endsAt: "2027-01-02T00:00:00+05:30",
   // What the countdown counts to: midnight at the end of 31 December, IST.
   newYearAt: "2027-01-01T00:00:00+05:30",
-  // One line, three lengths: the band has to stay on one row from 320px up.
+  // One line, three lengths: the bar has to stay on one row from 320px up.
   greeting: {
     full: "Merry Christmas, and a good new year from the desk",
     short: "Merry Christmas from the desk",
@@ -27,15 +32,19 @@ export const SEASON = {
     short: "Happy new year from the desk",
     mini: "Happy new year"
   },
-  // The year the home page band counts up.
+  heroGreeting: "Merry Christmas, and a good new year",
+  heroNewYearGreeting: "Happy new year from the NewsPRly desk",
+  eyebrow: "Christmas &amp; New Year 2026",
+  // The year the home page block counts up.
   year: 2026,
   clockLabel: "begins in",
   newYearClockLabel: "The new year is here",
   clockNote: "Midnight, 31 December, Indian Standard Time",
-  panel: {
-    head: "Season&rsquo;s greeting",
-    meta: "The desk, December",
+  yearBlock: {
+    head: "The desk&rsquo;s year",
+    meta: "January to December",
     line: "Merry Christmas, and thank you for reading.",
+    sub: "A year of RERA filings, launch prices and five city markets, filed for readers who buy, sell and build.",
     links: [
       { label: "All news", href: "/news/" },
       { label: "Press releases", href: "/press-releases/" }
@@ -43,7 +52,6 @@ export const SEASON = {
   }
 };
 
-// The year the band reports on, kept in one place for the page copy.
 export const SEASON_YEAR = SEASON.year;
 
 export function seasonActive(now = new Date()) {
@@ -68,81 +76,109 @@ export function seasonParts(now = new Date()) {
 }
 
 const UNITS = ["days", "hours", "minutes", "seconds"];
+const TILE_LABELS = ["Days", "Hours", "Mins", "Secs"];
+const SPARK_PATH = "M8 0l1.45 6.55L16 8l-6.55 1.45L8 16l-1.45-6.55L0 8l6.55-1.45z";
 
-const SPARK =
-  '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0l1.45 6.55L16 8l-6.55 1.45L8 16l-1.45-6.55L0 8l6.55-1.45z"/></svg>';
+function spark(size, cls) {
+  return `<svg class="${cls}" viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path fill="currentColor" d="${SPARK_PATH}"/></svg>`;
+}
 
-// The slim band under the LATEST line: one seasonal line and the live clock.
-// It sits in the masthead chrome, so it takes nothing from the news column.
-export function seasonRibbon(S, now = new Date()) {
+function yearOf() {
+  return SEASON.newYearAt.slice(0, 4);
+}
+
+// "2027 begins in", with the year in cream and the verb dropped on narrow
+// screens so the label still fits beside the tiles.
+function clockLabel(S, cls) {
+  const [first, ...rest] = SEASON.clockLabel.split(" ");
+  return `<p class="${cls}" data-season-clock-label><span class="np-season-clock-year">${S.escapeHtml(yearOf())}</span> <span class="np-season-clock-word">${S.escapeHtml(first)}</span> ${S.escapeHtml(rest.join(" "))}</p>`;
+}
+
+function tiles(S, parts, cls) {
+  return `<div class="np-season-tiles ${cls}" data-season-clock aria-hidden="true">${TILE_LABELS.map(
+    (label, i) =>
+      `<span class="np-season-tile"><span class="np-season-tile-num" data-season-${UNITS[i]}>${S.escapeHtml(parts[i])}</span><span class="np-season-tile-label">${label}</span></span>`
+  ).join("")}</div>`;
+}
+
+// The home page masthead. It fills the space between the wordmark and the
+// submit button, so the greeting and the clock are the first thing a visitor
+// reads, in the first band of the page.
+export function seasonHero(S, now = new Date()) {
   const parts = seasonParts(now);
-  const year = S.escapeHtml(SEASON.newYearAt.slice(0, 4));
-  const [firstWord, ...restWords] = SEASON.clockLabel.split(" ");
+  return `<div class="np-season-hero" data-season>
+        <div class="np-season-hero-copy">
+          <p class="np-season-eyebrow">${spark(11, "np-season-spark")}<span>${SEASON.eyebrow}</span></p>
+          <p class="np-season-hero-line" data-season-greet="hero">${S.escapeHtml(SEASON.heroGreeting)}</p>
+        </div>
+        <div class="np-season-hero-clock">
+          ${clockLabel(S, "np-season-hero-label")}
+          ${tiles(S, parts, "np-season-tiles--hero")}
+          <span class="np-season-hero-digits" data-season-clock aria-hidden="true">${parts
+            .map(
+              (value, i) =>
+                `<span class="np-season-num" data-season-${UNITS[i]}>${S.escapeHtml(value)}</span><span class="np-season-unit">${UNITS[i][0]}</span>`
+            )
+            .join("")}</span>
+        </div>
+      </div>`;
+}
+
+// The home page block: the year's own figures, and the clock at a size worth
+// looking at. A module like any other, so it reads as part of the page.
+export function seasonYear(S, { reports = 0, releases = 0, cities = 0, now = new Date() } = {}) {
+  const parts = seasonParts(now);
+  const figures = [
+    { value: reports, label: "reports filed" },
+    { value: releases, label: "client releases" },
+    { value: cities, label: "city hubs" }
+  ].filter((f) => f.value > 0);
+  return `<div class="np-season-year-wrap" data-season>
+  <div class="np-module-head"><h2>${SEASON.yearBlock.head}</h2><span class="np-meta">${SEASON.yearBlock.meta} ${SEASON.year}</span></div>
+  <section class="np-season-year" aria-label="Season's greeting">
+    <div class="np-season-year-inner">
+      <div class="np-season-year-copy">
+        <p class="np-season-year-line">${spark(14, "np-season-spark np-season-spark--cream")}${S.escapeHtml(SEASON.yearBlock.line)}</p>
+        <p class="np-season-year-sub">${S.escapeHtml(SEASON.yearBlock.sub)}</p>
+        <ul class="np-season-figures">${figures
+          .map(
+            (f) =>
+              `<li><strong>${f.value}</strong><span>${S.escapeHtml(f.label)}</span></li>`
+          )
+          .join("")}</ul>
+        <p class="np-season-year-links">${SEASON.yearBlock.links
+          .map((l) => `<a href="${S.escapeHtml(l.href)}">${S.escapeHtml(l.label)}</a>`)
+          .join('<span aria-hidden="true">&middot;</span>')}</p>
+      </div>
+      <div class="np-season-year-clock">
+        ${clockLabel(S, "np-season-year-label")}
+        ${tiles(S, parts, "np-season-tiles--big")}
+        <p class="np-season-year-note">${S.escapeHtml(SEASON.clockNote)}</p>
+      </div>
+    </div>
+  </section>
+  </div>`;
+}
+
+// Every other page: the same greeting and clock, kept to a bar so the story
+// still starts where it did.
+export function seasonBar(S, now = new Date()) {
+  const parts = seasonParts(now);
   const greetings = Object.entries(SEASON.greeting)
     .map(
       ([size, text]) =>
         `<span class="np-season-greet np-season-greet--${size}" data-season-greet="${size}">${S.escapeHtml(text)}</span>`
     )
     .join("");
-  const digits = parts
-    .map(
-      (value, i) =>
-        `<span class="np-season-num" data-season-${UNITS[i]}>${S.escapeHtml(value)}</span><span class="np-season-unit">${UNITS[i][0]}</span>`
-    )
-    .join("");
-  return `<div class="np-season" data-season>
-      <div class="np-wrap np-season-inner">
-        <p class="np-season-note">
-          <span class="np-season-spark" aria-hidden="true">${SPARK}</span>
-          ${greetings}
-        </p>
-        <p class="np-season-clock" role="timer" aria-live="off">
-          <span class="np-season-clock-label" data-season-clock-label><span class="np-season-clock-year">${year}</span> <span class="np-season-clock-word">${S.escapeHtml(firstWord)}</span> ${S.escapeHtml(restWords.join(" "))}</span>
-          <span class="np-season-digits" data-season-clock aria-hidden="true">${digits}</span>
-          <span class="sr-only">Counts down to midnight on 31 December, Indian Standard Time.</span>
-        </p>
+  return `<div class="np-season-bar" data-season>
+      <div class="np-wrap np-season-bar-inner">
+        <p class="np-season-bar-note">${spark(12, "np-season-spark")}${greetings}</p>
+        <div class="np-season-bar-clock">
+          ${clockLabel(S, "np-season-bar-label")}
+          ${tiles(S, parts, "np-season-tiles--bar")}
+        </div>
       </div>
     </div>`;
-}
-
-// The home page band: the desk's own note for the year, and the countdown at a
-// size worth looking at. It is a module like any other, so it reads as part of
-// the page rather than an advertisement laid over it.
-export function seasonPanel(S, { reports = 0, releases = 0, now = new Date() } = {}) {
-  const parts = seasonParts(now);
-  const year = S.escapeHtml(SEASON.newYearAt.slice(0, 4));
-  const [firstWord, ...restWords] = SEASON.clockLabel.split(" ");
-  const tiles = ["Days", "Hours", "Mins", "Secs"]
-    .map(
-      (label, i) =>
-        `<span class="np-season-tile"><span class="np-season-tile-num" data-season-${UNITS[i]}>${S.escapeHtml(parts[i])}</span><span class="np-season-tile-label">${label}</span></span>`
-    )
-    .join("");
-  const figures = [
-    reports ? `<strong>${reports}</strong> reports` : "",
-    releases ? `<strong>${releases}</strong> client press releases` : ""
-  ]
-    .filter(Boolean)
-    .join(" and ");
-  return `<div class="np-season-block" data-season>
-  <div class="np-module-head"><h2>${SEASON.panel.head}</h2><span class="np-meta">${SEASON.panel.meta} ${SEASON.year}</span></div>
-  <section class="np-season-panel" aria-label="Season's greeting">
-    <div class="np-season-panel-inner">
-      <div class="np-season-panel-copy">
-        <p class="np-season-panel-line"><span class="np-season-panel-spark" aria-hidden="true">${SPARK}</span>${S.escapeHtml(SEASON.panel.line)}</p>
-        ${figures ? `<p class="np-season-panel-sub">In ${SEASON.year} the desk filed ${figures}.</p>` : ""}
-        <p class="np-season-panel-links">${SEASON.panel.links
-          .map((l) => `<a href="${S.escapeHtml(l.href)}">${S.escapeHtml(l.label)}</a>`)
-          .join('<span aria-hidden="true">&middot;</span>')}</p>
-      </div>
-      <div class="np-season-panel-clock">
-        <p class="np-season-panel-label" data-season-clock-label><span class="np-season-clock-year">${year}</span> <span class="np-season-clock-word">${S.escapeHtml(firstWord)}</span> ${S.escapeHtml(restWords.join(" "))}</p>
-        <div class="np-season-tiles" data-season-clock aria-hidden="true">${tiles}</div>
-        <p class="np-season-panel-note">${S.escapeHtml(SEASON.clockNote)}</p>
-      </div>
-    </div>
-  </section>
-  </div>`;
 }
 
 export function seasonHeadTags() {
@@ -154,6 +190,7 @@ export function seasonScriptTags() {
     newYearAt: SEASON.newYearAt,
     endsAt: SEASON.endsAt,
     newYearGreeting: SEASON.newYearGreeting,
+    newYearGreetingHero: SEASON.heroNewYearGreeting,
     newYearClockLabel: SEASON.newYearClockLabel
   };
   return `<script id="season-data" type="application/json">${JSON.stringify(data)}</script>
