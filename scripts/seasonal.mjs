@@ -30,7 +30,8 @@ export const SEASON = {
   newYearGreeting: {
     full: "Happy new year from the NewsPRly desk",
     short: "Happy new year from the desk",
-    mini: "Happy new year"
+    mini: "Happy new year",
+    foot: "Happy new year from the NewsPRly desk"
   },
   heroGreeting: "Merry Christmas, and a good new year",
   heroNewYearGreeting: "Happy new year from the NewsPRly desk",
@@ -215,6 +216,34 @@ export function seasonYear(S, { reports = 0, releases = 0, cities = 0, now = new
 
 // Every other page: the same greeting and clock, kept to a bar so the story
 // still starts where it did.
+// The site-wide foot of every page: the greeting on the left, the New Year
+// countdown as figures on the right. Typographic, no photograph, so the New
+// Year side reads as its own thing rather than another Christmas picture.
+export function seasonFooter(S, { reports = 0, releases = 0, cities = 0, now = new Date() } = {}) {
+  const parts = seasonParts(now);
+  const figures = [
+    { value: reports, label: "reports" },
+    { value: releases, label: "releases" },
+    { value: cities, label: "city hubs" }
+  ].filter((f) => f.value > 0);
+  return `<div class="np-season-foot" data-season>
+      <div class="np-wrap np-season-foot-inner">
+        <div class="np-season-foot-copy">
+          <p class="np-season-foot-eyebrow">${spark(10, "np-season-spark np-season-spark--cream")}<span>${SEASON.eyebrow}</span></p>
+          <p class="np-season-foot-greet" data-season-greet="foot">${S.escapeHtml(SEASON.greeting.full)}</p>
+          ${figures.length ? `<p class="np-season-foot-figures">${figures
+            .map((f) => `<span><strong>${f.value}</strong> ${S.escapeHtml(f.label)}</span>`)
+            .join("")}<span class="np-season-foot-year">in ${SEASON.year}</span></p>` : ""}
+          <p class="np-season-foot-links"><a href="${SEASON.yearBlock.photo.pageHref}">Christmas and New Year in Indian real estate</a><span aria-hidden="true">&middot;</span><a href="/news/">All news</a></p>
+        </div>
+        <div class="np-season-foot-clock">
+          ${clockLabel(S, "np-season-foot-label")}
+          ${tiles(S, parts, "np-season-tiles--foot")}
+        </div>
+      </div>
+    </div>`;
+}
+
 export function seasonBar(S, now = new Date()) {
   const parts = seasonParts(now);
   const greetings = Object.entries(SEASON.greeting)
@@ -227,6 +256,7 @@ export function seasonBar(S, now = new Date()) {
       <div class="np-wrap np-season-bar-inner">
         <p class="np-season-bar-note">${spark(12, "np-season-spark")}${greetings}</p>
         <div class="np-season-bar-clock">
+          <a class="np-season-bar-link" href="${SEASON.yearBlock.photo.pageHref}">The season page</a>
           ${clockLabel(S, "np-season-bar-label")}
           ${tiles(S, parts, "np-season-tiles--bar")}
         </div>

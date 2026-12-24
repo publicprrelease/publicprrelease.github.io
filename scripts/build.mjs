@@ -7,7 +7,7 @@ import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
-import { seasonActive, seasonBand, seasonBar, seasonHeadTags, seasonScriptTags, SEASON_YEAR } from "./seasonal.mjs";
+import { seasonActive, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, SEASON_YEAR } from "./seasonal.mjs";
 import { seasonPageMeta, seasonPageBody } from "./season-page.mjs";
 
 // Release bodies arrive from submitters. Strip the SEO furniture they paste in
@@ -57,6 +57,11 @@ const isClientIssuer = (company) =>
 // The newest date anything on the site actually changed. Used for the lastmod
 // of pages that are not a single article or release, so the sitemap stops
 // claiming every page changed on the day of the build.
+// Filled once the archive is loaded, so the site-wide season panel can quote
+// the same figures the season page does without threading counts through
+// every template.
+let SEASON_FIGURES = { reports: 0, releases: 0, cities: 0 };
+
 const contentStamp = (() => {
   let newest = "";
   for (const dir of ["articles", "releases"]) {
@@ -778,7 +783,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ${seasonActive() ? seasonHeadTags() : ""}
   ${ldScripts}
 </head>
-<body data-page="${S.escapeHtml(pageAttr)}"${categoryAttr ? ` data-category="${S.escapeHtml(categoryAttr)}"` : ""}>
+<body data-page="${S.escapeHtml(pageAttr)}"${categoryAttr ? ` data-category="${S.escapeHtml(categoryAttr)}"` : ""}${seasonActive() ? ' class="season-active"' : ""}>
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-583VBCKZ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
@@ -880,6 +885,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <footer class="site-footer">
+    ${seasonActive() ? seasonFooter(S, SEASON_FIGURES) : ""}
     <div class="np-wrap">
       <div class="footer-masthead">
         <a class="footer-brand" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">${footerMarkHtml}</a>
@@ -2647,6 +2653,12 @@ window.PPR_CONFIG = ${JSON.stringify(
 
   const articleCounts = {};
   for (const a of articles) articleCounts[a.category] = (articleCounts[a.category] || 0) + 1;
+
+  SEASON_FIGURES = {
+    reports: articles.filter((a) => String(a.published_at || "").startsWith(String(SEASON_YEAR))).length,
+    releases: releases.filter((r) => String(r.published_at || r.submitted_at || "").startsWith(String(SEASON_YEAR))).length,
+    cities: (portalContent.categories.cities || []).length
+  };
 
   const portal = createPortal({
     cfg,
