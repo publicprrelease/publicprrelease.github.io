@@ -74,6 +74,96 @@ const GUIDE_ADD = '\n  <li><a href="/write-for-us/">Writing an article for the s
   }
 }
 
+// 3c. Contact page: rebuilt around the desk address, with a route for each
+// reason someone writes in. The generated version is three lines of text in an
+// empty card, so this replaces the whole body and drops the sidebar.
+const CONTACT_BODY = `<header class="page-masthead">
+  <p class="kicker">The editorial desk</p>
+  <h1 class="page-title">Contact the editorial desk</h1>
+  <p class="lead">One address reaches every desk at NewsPRly: corrections, takedowns and right of reply, story tips, guest article pitches, and advertising. Put the reason in the subject line and the right editor picks it up.</p>
+  <p style="margin:0 0 1.1rem;font-family:var(--font-serif);font-size:clamp(1.55rem,3.2vw,2.15rem);line-height:1.15;letter-spacing:-0.01em;">
+    <a href="mailto:${DESK_EMAIL}" style="color:var(--accent);text-decoration:none;border-bottom:2px solid var(--accent);">${DESK_EMAIL}</a>
+  </p>
+  <ul class="fact-strip">
+    <li><span>Replies</span><strong>Within two working days</strong></li>
+    <li><span>Read by</span><strong>The editorial desk</strong></li>
+    <li><span>Press releases</span><strong>Use the free form</strong></li>
+    <li><span>Advertising</span><strong>Same address</strong></li>
+  </ul>
+</header>
+
+<section class="section-block">
+  <div class="section-head"><h2>What to write about</h2><span>Six routes</span></div>
+  <div class="cards-grid">
+    <article class="card" style="padding:1.15rem 1.2rem;">
+      <p class="kicker" style="margin-bottom:0.4rem;">Corrections</p>
+      <h3 style="margin:0 0 0.45rem;font-size:1.08rem;">Corrections and clarifications</h3>
+      <p style="margin:0 0 0.6rem;font-size:0.93rem;line-height:1.55;">Send the page URL, the sentence you are querying, and the document or filing that gives the correct figure.</p>
+      <p style="margin:0;font-size:0.86rem;line-height:1.5;color:var(--ink-muted);">An editor checks it against the source and either corrects the page or replies to say why not. Every correction is logged. Usually two working days.</p>
+    </article>
+    <article class="card" style="padding:1.15rem 1.2rem;">
+      <p class="kicker" style="margin-bottom:0.4rem;">Takedowns</p>
+      <h3 style="margin:0 0 0.45rem;font-size:1.08rem;">Takedowns and right of reply</h3>
+      <p style="margin:0 0 0.6rem;font-size:0.93rem;line-height:1.55;">Send the URL, say who you are to the organization or person named, and set out what is disputed.</p>
+      <p style="margin:0;font-size:0.86rem;line-height:1.5;color:var(--ink-muted);">The editor replies first. A contested release gets a right-of-reply note, or comes down while it is checked. Two working days.</p>
+    </article>
+    <article class="card" style="padding:1.15rem 1.2rem;">
+      <p class="kicker" style="margin-bottom:0.4rem;">Tips</p>
+      <h3 style="margin:0 0 0.45rem;font-size:1.08rem;">Story tips</h3>
+      <p style="margin:0 0 0.6rem;font-size:0.93rem;line-height:1.55;">Say what happened, where and when, and attach the notice, filing or link you are working from.</p>
+      <p style="margin:0;font-size:0.86rem;line-height:1.5;color:var(--ink-muted);">A reporter may come back with questions. Not every tip becomes a story, and we do not confirm what we are working on.</p>
+    </article>
+    <article class="card" style="padding:1.15rem 1.2rem;">
+      <p class="kicker" style="margin-bottom:0.4rem;">Article pitches</p>
+      <h3 style="margin:0 0 0.45rem;font-size:1.08rem;">Guest article pitches</h3>
+      <p style="margin:0 0 0.6rem;font-size:0.93rem;line-height:1.55;">Subject line <strong>Article pitch:</strong> then your working title. Give the beat, the finding and the sources you will use.</p>
+      <p style="margin:0;font-size:0.86rem;line-height:1.5;color:var(--ink-muted);">A yes or no with the reason, five working days, under the rules on the <a href="/write-for-us/">Write for us</a> page.</p>
+    </article>
+    <article class="card" style="padding:1.15rem 1.2rem;">
+      <p class="kicker" style="margin-bottom:0.4rem;">Press releases</p>
+      <h3 style="margin:0 0 0.45rem;font-size:1.08rem;">Press releases do not go to this address</h3>
+      <p style="margin:0 0 0.6rem;font-size:0.93rem;line-height:1.55;">File them through the <a href="/submit/">free submission form</a>, which puts them in the editorial queue with the fields an editor needs.</p>
+      <p style="margin:0;font-size:0.86rem;line-height:1.5;color:var(--ink-muted);">Read by an editor, usually live within one business day, published under the PRESS RELEASE label.</p>
+    </article>
+    <article class="card" style="padding:1.15rem 1.2rem;">
+      <p class="kicker" style="margin-bottom:0.4rem;">Advertising</p>
+      <h3 style="margin:0 0 0.45rem;font-size:1.08rem;">Advertising and sponsorship</h3>
+      <p style="margin:0 0 0.6rem;font-size:0.93rem;line-height:1.55;">Say which placement you want (sidebar, in-article, footer), the dates, and the budget range.</p>
+      <p style="margin:0;font-size:0.86rem;line-height:1.5;color:var(--ink-muted);">Rates and availability come back in two working days. Sponsored units are labelled and kept out of the newsroom columns.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="info-box">
+    <h2>Subject lines that route fastest</h2>
+    <ul>
+      <li><strong>Correction:</strong> the page headline</li>
+      <li><strong>Takedown:</strong> the page headline</li>
+      <li><strong>Tip:</strong> one line on what happened</li>
+      <li><strong>Article pitch:</strong> your working title</li>
+      <li><strong>Advertising:</strong> the brand and the placement</li>
+    </ul>
+    <p class="policy-note">Releases sent to this address are redirected to the form, which slows them down. If you do not hear back inside two working days, reply to your own message and it surfaces again.</p>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head"><h2>Who reads it</h2></div>
+  <p style="max-width:44rem;font-size:0.98rem;line-height:1.65;color:var(--ink-muted);">NewsPRly is an independent real estate newsroom. The editorial desk reviews every submission before it publishes, answers every correction, and keeps a public <a href="/corrections/">corrections log</a>. The same desk writes the guides on <a href="/blog/">the blog</a> and commissions guest articles through <a href="/write-for-us/">Write for us</a>.</p>
+</section>
+`;
+{
+  const rel = "contact/index.html";
+  let html = readText(rel);
+  const start = html.indexOf('<div class="two-col-layout">');
+  const end = html.indexOf("</main>", start);
+  if (start > -1 && end > -1) {
+    html = html.slice(0, start) + CONTACT_BODY + "\n  " + html.slice(end);
+    writeText(rel, html);
+  }
+}
+
 // 4. sitemap.xml entry.
 {
   const rel = "sitemap.xml";
