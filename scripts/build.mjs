@@ -7,7 +7,8 @@ import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
-import { seasonActive, seasonHero, seasonBar, seasonHeadTags, seasonScriptTags } from "./seasonal.mjs";
+import { seasonActive, seasonHero, seasonBar, seasonHeadTags, seasonScriptTags, SEASON_YEAR } from "./seasonal.mjs";
+import { seasonPageMeta, seasonPageBody } from "./season-page.mjs";
 
 // Release bodies arrive from submitters. Strip the SEO furniture they paste in
 // (keyword lines, hashtag lines), point legacy /releases/ links at the live
@@ -829,7 +830,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </nav>
 
     ${latestLineHtml}
-    ${seasonActive() && pageAttr !== "home" ? seasonBar(S) : ""}
+    ${seasonActive() && pageAttr !== "home" && pageAttr !== "season" ? seasonBar(S) : ""}
 
     <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
       <div class="np-wrap">
@@ -3040,6 +3041,73 @@ window.PPR_CONFIG = ${JSON.stringify(
   // 8. Static, 404 & Traffic Guide Pages
   renderStaticPages(cfg, categoryCounts, activePromos);
 
+  // The season's own page: a real URL, its own hero photograph, and sections
+  // that only hold up while the season does. Not written once the window closes.
+  if (seasonActive()) {
+    const meta = seasonPageMeta();
+    const seasonYear = String(SEASON_YEAR);
+    const inYear = (stamp) => String(stamp || "").startsWith(seasonYear);
+    const crumbs = [{ name: "Home", path: "/" }, { name: meta.title, path: meta.path }];
+    writeOut(
+      meta.out,
+      renderLayout({
+        cfg,
+        title: meta.title,
+        description: meta.description,
+        canonicalPath: meta.path,
+        ogType: "article",
+        ogImage: meta.ogImage,
+        pageAttr: "season",
+        jsonLdBlocks: [
+          buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs),
+          {
+            "@type": "Article",
+            headline: "Christmas and New Year 2026 in Indian real estate",
+            description: meta.description,
+            image: [toAbsoluteUrl(cfg.SITE_URL, meta.ogImage)],
+            datePublished: siteLastmod,
+            dateModified: siteLastmod,
+            inLanguage: "en-IN",
+            keywords: [
+              "Christmas 2026 India",
+              "New Year 2027",
+              "Indian real estate",
+              ...portal.cities.map((c) => c.name)
+            ].join(", "),
+            about: [
+              { "@type": "Thing", name: "Christmas" },
+              { "@type": "Thing", name: "New Year" },
+              { "@type": "Thing", name: "Real estate in India" }
+            ],
+            mentions: portal.cities.map((c) => ({ "@type": "Place", name: c.name })),
+            author: {
+              "@type": "Organization",
+              name: `${cfg.SITE_NAME} Desk`,
+              url: toAbsoluteUrl(cfg.SITE_URL, "/author/editorial-desk/")
+            },
+            publisher: {
+              "@type": "Organization",
+              name: cfg.SITE_NAME,
+              url: cfg.SITE_URL,
+              logo: { "@type": "ImageObject", url: `${cfg.SITE_URL}/assets/img/logo-512.png`, width: 512, height: 512 }
+            },
+            mainEntityOfPage: { "@type": "WebPage", "@id": toAbsoluteUrl(cfg.SITE_URL, meta.path) },
+            isAccessibleForFree: true
+          }
+        ],
+        exitPromo,
+        bodyHtml: `${renderBreadcrumbsHtml(crumbs)}${seasonPageBody(S, {
+          reports: articles.filter((a) => inYear(a.published_at)).length,
+          releases: releases.filter((r) => inYear(r.published_at || r.submitted_at)).length,
+          cities: portal.cities.length,
+          sections: portal.sections.length
+        })}`
+      })
+    );
+    sitemapUrls.push({ path: meta.path, lastmod: siteLastmod });
+  }
+
+
   // 9. Search Index, Sitemap, Robots, RSS, llms.txt, .nojekyll
   const searchIndex = [
     ...articles.map((a) => ({
@@ -3088,7 +3156,8 @@ window.PPR_CONFIG = ${JSON.stringify(
     "/photo-credits/", "/contact/", "/editorial-policy/", "/disclaimer/", "/privacy/", "/terms/",
     "/rera/", "/fact-sheets/", "/corrections/", "/desks/",
     "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/",
-    "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/"
+    "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/",
+    ...(seasonActive() ? [seasonPageMeta().path] : [])
   ]);
   const SITEMAP_SECTIONS = ["/press-release/", "/news/", "/rera/", "/category/", "/tag/"];
   const sitemapEntries = sitemapUrls
@@ -3291,6 +3360,9 @@ Sitemap: ${cfg.SITE_URL}/sitemap.xml
     .map((r) => `- [${r.title}](${cfg.SITE_URL}/press-release/${r.slug}/): ${r.summary} (${r.company}, ${r.category})`);
 
   const llmsCities = portal.cities.map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/): ${c.description || ""}`);
+  const llmsSeason = seasonActive()
+    ? `## Seasonal\n- [Christmas and New Year in Indian real estate](${cfg.SITE_URL}${seasonPageMeta().path}): the holiday week in Indian property, what the festive season does to launches and site visits, the desk's year in figures, and the year ahead in Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.\n\n`
+    : "";
   writeOut(
     "llms.txt",
     `# ${cfg.SITE_NAME}
@@ -3314,7 +3386,7 @@ ${portal.sections.map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/)
 ## Desks
 - [Business & markets](${cfg.SITE_URL}/desks/): the technology, crypto, business, corporate, banking and markets desks in one place.
 
-## Cities
+${llmsSeason}## Cities
 ${llmsCities.join("\n")}
 
 ## Latest news

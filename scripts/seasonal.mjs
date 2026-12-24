@@ -48,7 +48,28 @@ export const SEASON = {
     links: [
       { label: "All news", href: "/news/" },
       { label: "Press releases", href: "/press-releases/" }
-    ]
+    ],
+    // A real photograph, not an illustration: the lit lobby of a Kolkata hotel,
+    // credited under the picture the way the article heroes are credited.
+    // Any photo with a free licence can replace this block; drop the two files
+    // in src/assets/img/seasonal/ and point src, srcSmall and the credit here.
+    photo: {
+      src: "/assets/img/seasonal/christmas-lobby-kolkata.webp",
+      srcSmall: "/assets/img/seasonal/christmas-lobby-kolkata-600.webp",
+      width: 1200,
+      height: 800,
+      alt: "A tall Christmas tree hung with red and gold baubles and lit by a ribbon of golden lights, standing in the marble lobby of a Kolkata hotel",
+      srcWide: "/assets/img/seasonal/christmas-lobby-kolkata-wide.webp",
+      srcWideSmall: "/assets/img/seasonal/christmas-lobby-kolkata-wide-800.webp",
+      widthWide: 1600,
+      heightWide: 900,
+      altWide: "The same lobby in wide view: a Christmas tree hung with red and gold baubles and lit by a ribbon of golden lights, ringed by sofas and windows onto the hotel gardens",
+      pageHref: "/christmas-and-new-year/",
+      credit: "Rangan Datta Wiki / Wikimedia Commons",
+      creditUrl: "https://commons.wikimedia.org/wiki/File:Christmas_decorations_at_the_lobby_of_ITC_Sonar_3.jpg",
+      licence: "CC BY-SA 4.0",
+      licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
   }
 };
 
@@ -103,13 +124,15 @@ function tiles(S, parts, cls) {
 
 // The home page masthead. It fills the space between the wordmark and the
 // submit button, so the greeting and the clock are the first thing a visitor
-// reads, in the first band of the page.
+// reads, in the first band of the page. The greeting is the way into the
+// season's page; the words and the size do not change.
 export function seasonHero(S, now = new Date()) {
   const parts = seasonParts(now);
   return `<div class="np-season-hero" data-season>
         <div class="np-season-hero-copy">
           <p class="np-season-eyebrow">${spark(11, "np-season-spark")}<span>${SEASON.eyebrow}</span></p>
           <p class="np-season-hero-line" data-season-greet="hero">${S.escapeHtml(SEASON.heroGreeting)}</p>
+          <p class="np-season-hero-more"><a href="${SEASON.yearBlock.photo.pageHref}">Christmas and New Year<br class="np-season-hero-break"> <span>in Indian real estate</span></a></p>
         </div>
         <div class="np-season-hero-clock">
           ${clockLabel(S, "np-season-hero-label")}
@@ -133,10 +156,17 @@ export function seasonYear(S, { reports = 0, releases = 0, cities = 0, now = new
     { value: releases, label: "client releases" },
     { value: cities, label: "city hubs" }
   ].filter((f) => f.value > 0);
+  const photo = SEASON.yearBlock.photo;
   return `<div class="np-season-year-wrap" data-season>
   <div class="np-module-head"><h2>${SEASON.yearBlock.head}</h2><span class="np-meta">${SEASON.yearBlock.meta} ${SEASON.year}</span></div>
   <section class="np-season-year" aria-label="Season's greeting">
     <div class="np-season-year-inner">
+      <figure class="np-season-photo">
+        <a class="np-season-photo-link" href="${SEASON.yearBlock.photo.pageHref}">
+        <img src="${S.escapeHtml(photo.src)}" srcset="${S.escapeHtml(photo.srcSmall)} 600w, ${S.escapeHtml(photo.src)} 1200w" sizes="(max-width: 900px) 100vw, 520px" width="${photo.width}" height="${photo.height}" alt="${S.escapeHtml(photo.alt)}" loading="lazy" decoding="async">
+        </a>
+        <figcaption class="np-season-photo-credit">Photo: <a href="${S.escapeHtml(photo.creditUrl)}" target="_blank" rel="noopener">${S.escapeHtml(photo.credit)}</a>, <a href="${S.escapeHtml(photo.licenceUrl)}" target="_blank" rel="noopener">${S.escapeHtml(photo.licence)}</a></figcaption>
+      </figure>
       <div class="np-season-year-copy">
         <p class="np-season-year-line">${spark(14, "np-season-spark np-season-spark--cream")}${S.escapeHtml(SEASON.yearBlock.line)}</p>
         <p class="np-season-year-sub">${S.escapeHtml(SEASON.yearBlock.sub)}</p>
@@ -146,15 +176,17 @@ export function seasonYear(S, { reports = 0, releases = 0, cities = 0, now = new
               `<li><strong>${f.value}</strong><span>${S.escapeHtml(f.label)}</span></li>`
           )
           .join("")}</ul>
-        <p class="np-season-year-links">${SEASON.yearBlock.links
+        <p class="np-season-year-links"><a class="np-season-year-more" href="${SEASON.yearBlock.photo.pageHref}">Christmas and New Year in Indian property</a><span aria-hidden="true">&middot;</span>${SEASON.yearBlock.links
           .map((l) => `<a href="${S.escapeHtml(l.href)}">${S.escapeHtml(l.label)}</a>`)
           .join('<span aria-hidden="true">&middot;</span>')}</p>
       </div>
+    </div>
+    <div class="np-season-year-clockrow">
       <div class="np-season-year-clock">
         ${clockLabel(S, "np-season-year-label")}
-        ${tiles(S, parts, "np-season-tiles--big")}
         <p class="np-season-year-note">${S.escapeHtml(SEASON.clockNote)}</p>
       </div>
+      ${tiles(S, parts, "np-season-tiles--big")}
     </div>
   </section>
   </div>`;
@@ -178,6 +210,18 @@ export function seasonBar(S, now = new Date()) {
           ${tiles(S, parts, "np-season-tiles--bar")}
         </div>
       </div>
+    </div>`;
+}
+
+// The season page's own countdown, at the size the year block uses.
+export function seasonCountdown(S, now = new Date()) {
+  const parts = seasonParts(now);
+  return `<div class="np-season-page-clock" data-season>
+      <div class="np-season-page-clock-copy">
+        ${clockLabel(S, "np-season-page-clock-label")}
+        <p class="np-season-page-clock-note">${S.escapeHtml(SEASON.clockNote)}</p>
+      </div>
+      ${tiles(S, parts, "np-season-tiles--page")}
     </div>`;
 }
 

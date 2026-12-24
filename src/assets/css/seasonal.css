@@ -69,9 +69,25 @@
 /* Home page block -------------------------------------------------------- */
 .np-season-year { background: var(--navy); color: #F7F2E6; border-top: 3px solid var(--accent); margin: 0 0 32px; }
 .np-season-year-inner {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px 44px;
-  align-items: center; padding: 28px 30px 30px;
+  display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 26px 34px;
+  align-items: center; padding: 26px 30px 24px;
 }
+/* The photograph: the one piece of the season that is an image, so it is given
+   a column of its own. Fixed ratio and reserved height, so nothing shifts. */
+.np-season-photo { margin: 0; min-width: 0; }
+.np-season-photo img {
+  display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+  border: 1px solid rgba(247,242,230,0.2); background: #0C1B30;
+}
+.np-season-photo-credit {
+  margin: 9px 0 0; font-family: var(--font-sans); font-size: 11px; line-height: 1.5;
+  color: rgba(247,242,230,0.66);
+}
+.np-season-photo-credit a {
+  color: rgba(247,242,230,0.74); text-decoration: none;
+  border-bottom: 1px solid rgba(247,242,230,0.32);
+}
+.np-season-photo-credit a:hover { color: #fff; border-bottom-color: #fff; }
 .np-season-year-line {
   display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px;
   font-family: var(--font-serif); font-size: clamp(1.25rem, 2.1vw, 1.6rem);
@@ -101,7 +117,14 @@
 .np-season-year-links a { color: #F7F2E6; text-decoration: none; border-bottom: 1px solid rgba(247,242,230,0.45); padding-bottom: 1px; }
 .np-season-year-links a:hover { color: #fff; border-bottom-color: #fff; }
 .np-season-year-links span { color: rgba(247,242,230,0.4); }
-.np-season-year-clock { text-align: right; border-left: 1px solid rgba(247,242,230,0.18); padding-left: 40px; }
+/* The clock gets the full width under the photograph and the copy, so the
+   figures read at a size worth looking at. */
+.np-season-year-clockrow {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px 28px; padding: 18px 30px 22px;
+  border-top: 1px solid rgba(247,242,230,0.18);
+}
+.np-season-year-clock { text-align: left; min-width: 0; }
 .np-season-year-label {
   margin: 0 0 10px; font-family: var(--font-sans); font-size: 10.5px; font-weight: 700;
   letter-spacing: 1.3px; text-transform: uppercase; color: rgba(247,242,230,0.7);
@@ -111,7 +134,7 @@
 .np-season-tiles--big .np-season-tile { min-width: 84px; padding: 14px 10px 10px; background: rgba(247,242,230,0.04); }
 .np-season-tiles--big .np-season-tile-num { font-size: 40px; color: #F7F2E6; }
 .np-season-tiles--big .np-season-tile-label { font-size: 9.5px; color: #F7F2E6; }
-.np-season-year-note { margin: 10px 0 0; font-family: var(--font-sans); font-size: 11px; color: rgba(247,242,230,0.62); }
+.np-season-year-note { margin: 6px 0 0; font-family: var(--font-sans); font-size: 11px; color: rgba(247,242,230,0.62); }
 
 /* Every other page ------------------------------------------------------- */
 .np-season-bar { background: var(--surface); border-top: 2px solid var(--accent); border-bottom: 1px solid var(--border); }
@@ -159,12 +182,14 @@
   .np-season-tiles--hero .np-season-tile { flex: 1 1 0; min-width: 0; padding: 8px 4px 6px; }
   .np-season-tiles--hero .np-season-tile-num { font-size: 21px; }
 
-  .np-season-year-inner { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 22px 18px 24px; }
-  .np-season-year-clock { text-align: left; border-left: 0; padding-left: 0; }
-  .np-season-tiles--big { justify-content: space-between; }
+  .np-season-year-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 18px 22px; }
+  .np-season-year-clockrow { padding: 16px 18px 20px; }
+  .np-season-year-clock { width: 100%; }
+  .np-season-tiles--big { width: 100%; justify-content: space-between; }
   .np-season-tiles--big .np-season-tile { flex: 1 1 0; min-width: 0; padding: 11px 4px 9px; }
   .np-season-tiles--big .np-season-tile-num { font-size: 30px; }
-  .np-season-figures li { padding: 0 16px; }
+  .np-season-figures { grid-auto-flow: column; grid-auto-columns: 1fr; display: grid; }
+  .np-season-figures li { padding: 0 14px; }
   .np-season-figures strong { font-size: 1.65rem; }
 
   .np-season-bar-inner { flex-wrap: wrap; gap: 8px 16px; }
@@ -189,3 +214,120 @@
   .np-season-tiles--bar .np-season-tile-num { font-size: 15px; }
   .np-season-hero-line { font-size: 1.25rem; }
 }
+
+/* The season's own page --------------------------------------------------- */
+.np-season-hero-link { color: inherit; text-decoration: none; }
+.np-season-hero-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.np-season-hero-more {
+  margin: 8px 0 0; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+  letter-spacing: 0.09em; text-transform: uppercase; line-height: 1.4;
+}
+.np-season-hero-more a {
+  color: rgba(247,242,230,0.86); text-decoration: underline;
+  text-decoration-thickness: 1px; text-underline-offset: 3px;
+  text-decoration-color: rgba(247,242,230,0.4);
+}
+.np-season-hero-more a:hover { color: #F7F2E6; text-decoration-color: #C0392B; }
+@media (max-width: 900px) { .np-season-hero-break { display: none; } }
+.np-season-photo-link { display: block; }
+
+.np-season-page { padding-top: 16px; }
+.np-season-page-head { max-width: 980px; }
+.np-season-page-title {
+  font-family: var(--font-serif); font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 700;
+  line-height: 1.06; letter-spacing: -0.02em; margin: 6px 0 14px; color: var(--ink);
+}
+.np-season-page-dek {
+  font-family: var(--font-serif); font-size: clamp(1.05rem, 1.5vw, 1.22rem); line-height: 1.45;
+  color: #4A5364; margin: 0 0 20px; max-width: 66ch;
+}
+.np-season-page-hero { margin: 0 0 20px; }
+.np-season-page-hero img {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0C1B30;
+}
+
+.np-season-page-clock {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px 28px; padding: 16px 22px 18px; background: var(--navy); color: #F7F2E6;
+  border-top: 3px solid var(--accent); margin: 0 0 36px;
+}
+.np-season-page-clock-label {
+  margin: 0; font-family: var(--font-sans); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 1.3px; text-transform: uppercase; color: rgba(247,242,230,0.7);
+}
+.np-season-page-clock-label .np-season-clock-year { color: #F7F2E6; }
+.np-season-page-clock-note { margin: 6px 0 0; font-family: var(--font-sans); font-size: 11px; color: rgba(247,242,230,0.62); }
+.np-season-tiles--page { color: rgba(247,242,230,0.32); }
+.np-season-tiles--page .np-season-tile { min-width: 82px; padding: 13px 10px 9px; background: rgba(247,242,230,0.04); }
+.np-season-tiles--page .np-season-tile-num { font-size: 38px; color: #F7F2E6; }
+.np-season-tiles--page .np-season-tile-label { font-size: 9.5px; color: #F7F2E6; }
+
+.np-season-page-grid { display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: 44px; padding-bottom: 44px; }
+.np-season-page-main { min-width: 0; max-width: 74ch; }
+.np-season-page-main h2 {
+  font-family: var(--font-sans); font-size: 13px; font-weight: 700; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--ink); border-top: 2px solid var(--ink);
+  padding-top: 8px; margin: 34px 0 12px;
+}
+.np-season-page-main h2:first-child { margin-top: 0; }
+.np-season-page-main h3 {
+  font-family: var(--font-serif); font-size: 1.18rem; font-weight: 600; letter-spacing: -0.01em;
+  margin: 20px 0 6px; color: var(--ink);
+}
+.np-season-page-main p { font-size: 1.02rem; line-height: 1.72; margin: 0 0 1rem; }
+.np-season-page-main a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.np-season-page-main a:hover { color: var(--navy); }
+.np-season-dates { list-style: none; margin: 0 0 16px; padding: 0; border-top: 1px solid var(--border); }
+.np-season-dates li {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px;
+  padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.96rem;
+}
+.np-season-dates strong { font-family: var(--font-sans); font-weight: 700; letter-spacing: 0.01em; }
+.np-season-dates span { font-family: var(--font-mono); font-size: 0.84rem; color: var(--ink-muted); }
+.np-season-cite {
+  font-size: 0.8rem !important; line-height: 1.65 !important; color: var(--ink-muted);
+  border-left: 2px solid var(--accent); padding-left: 10px; margin: 2px 0 20px !important;
+}
+.np-season-cite a { color: var(--ink-muted); }
+.np-season-source { font-size: 0.8rem !important; color: var(--ink-muted); }
+
+.np-season-page-aside { min-width: 0; }
+.np-season-page-figures { background: var(--navy); color: #F7F2E6; padding: 18px 18px 16px; border-top: 3px solid var(--accent); }
+.np-season-page-figures-head {
+  margin: 0 0 12px; font-family: var(--font-sans); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase; color: rgba(247,242,230,0.66);
+}
+.np-season-figures--stack { display: block; margin: 0; }
+.np-season-figures--stack li { padding: 10px 0 0; border-left: 0; border-top: 1px solid rgba(247,242,230,0.16); }
+.np-season-figures--stack li:first-child { padding-top: 0; border-top: 0; }
+.np-season-figures--stack strong { font-size: 1.85rem; }
+.np-season-page-figures-note { margin: 14px 0 0; font-size: 10.5px; line-height: 1.5; color: rgba(247,242,230,0.58); }
+.np-season-page-nav { margin-top: 26px; border-top: 2px solid var(--ink); padding-top: 8px; }
+.np-season-page-nav-head {
+  margin: 0 0 10px; font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink);
+}
+.np-season-page-nav ul { list-style: none; margin: 0; padding: 0; }
+.np-season-page-nav li { border-bottom: 1px solid var(--border); }
+.np-season-page-nav a { display: block; padding: 7px 0; font-size: 0.92rem; color: var(--navy); text-decoration: none; }
+.np-season-page-nav a:hover { color: var(--accent); }
+
+@media (max-width: 900px) {
+  .np-season-page-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-bottom: 36px; }
+  .np-season-page-clock { padding: 14px 16px 16px; }
+  .np-season-page-clock-label { width: 100%; }
+  .np-season-tiles--page { width: 100%; justify-content: space-between; }
+  .np-season-tiles--page .np-season-tile { flex: 1 1 0; min-width: 0; padding: 11px 4px 9px; }
+  .np-season-tiles--page .np-season-tile-num { font-size: 30px; }
+  .np-season-page-title { font-size: 1.9rem; }
+}
+
+.np-season-cite { border-left: 2px solid var(--accent); padding-left: 12px; margin: 2px 0 20px; }
+.np-season-cite-head {
+  margin: 0 0 4px !important; font-family: var(--font-sans); font-size: 10px !important;
+  font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--ink-muted) !important;
+}
+.np-season-cite ul { list-style: none; margin: 0; padding: 0; }
+.np-season-cite li { margin: 0 0 4px; font-size: 0.82rem; line-height: 1.5; }
+.np-season-cite li a { color: var(--ink-muted); }
+.np-season-cite li a:hover { color: var(--accent); }
