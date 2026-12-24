@@ -38,12 +38,16 @@
     }
   }
 
+  function greetingFor(size) {
+    if (size === "hero") return cfg.newYearGreetingHero || "";
+    var next = cfg.newYearGreeting || {};
+    return next[size] || next.full || "";
+  }
+
   function markNewYear() {
     done = true;
-    var next = cfg.newYearGreeting || {};
     for (var i = 0; i < greets.length; i += 1) {
-      var size = greets[i].getAttribute("data-season-greet");
-      greets[i].textContent = next[size] || next.full || "";
+      greets[i].textContent = greetingFor(greets[i].getAttribute("data-season-greet"));
     }
     for (var j = 0; j < labels.length; j += 1) labels[j].textContent = cfg.newYearClockLabel;
     for (var k = 0; k < clockNodes.length; k += 1) clockNodes[k].setAttribute("hidden", "");
