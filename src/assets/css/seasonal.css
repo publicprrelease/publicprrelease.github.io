@@ -359,3 +359,63 @@
   .np-season-band-clock { justify-content: flex-start; }
   .np-season-band-digits .np-season-num { font-size: 20px; }
 }
+
+/* The foot of every page --------------------------------------------------- */
+/* The site-wide panel: greeting on the left, the New Year countdown as
+   figures on the right. Typographic, no photograph, so the New Year side is
+   its own thing rather than another Christmas picture. It sits at the top of
+   the footer, on the navy, over a single gold hairline. */
+.np-season-foot { border-top: 2px solid #B08D57; background: rgba(247,242,230,0.035); }
+.np-season-foot-inner { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding-top: 20px; padding-bottom: 20px; }
+.np-season-foot-copy { min-width: 0; }
+.np-season-foot-eyebrow {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+  letter-spacing: 0.18em; text-transform: uppercase; color: rgba(247,242,230,0.6);
+}
+.np-season-foot-greet {
+  margin: 0; font-family: var(--font-serif); font-weight: 600; line-height: 1.2;
+  font-size: clamp(1.15rem, 1.5vw, 1.45rem); color: #F7F2E6;
+}
+.np-season-foot-figures {
+  margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+  font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.09em;
+  text-transform: uppercase; color: rgba(247,242,230,0.62);
+}
+.np-season-foot-figures strong { font-family: var(--font-serif); font-size: 15px; font-weight: 600; color: #F7F2E6; margin-right: 3px; }
+.np-season-foot-figures .np-season-foot-year { color: rgba(247,242,230,0.45); }
+.np-season-foot-links {
+  margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  font-family: var(--font-sans); font-size: 12.5px; color: rgba(247,242,230,0.45);
+}
+.np-season-foot-links a { color: #E3C289; text-decoration: none; border-bottom: 1px solid rgba(227,194,137,0.4); padding-bottom: 1px; }
+.np-season-foot-links a:hover { color: #F7F2E6; border-bottom-color: #F7F2E6; }
+.np-season-foot-clock { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; flex: 0 0 auto; }
+.np-season-foot-label {
+  margin: 0; font-family: var(--font-sans); font-size: 10px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase; color: rgba(247,242,230,0.62); white-space: nowrap;
+}
+.np-season-foot-label .np-season-clock-year { color: #F7F2E6; }
+.np-season-tiles--foot { color: rgba(247,242,230,0.28); gap: 6px; }
+.np-season-tiles--foot .np-season-tile { min-width: 48px; padding: 7px 7px 5px; gap: 3px; background: rgba(247,242,230,0.05); }
+.np-season-tiles--foot .np-season-tile-num { font-size: 19px; color: #F7F2E6; }
+.np-season-tiles--foot .np-season-tile-label { font-size: 8px; letter-spacing: 1px; color: rgba(247,242,230,0.6); }
+@media (max-width: 900px) {
+  .np-season-foot-inner { flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
+  .np-season-foot-clock { align-items: flex-start; width: 100%; }
+  .np-season-tiles--foot { width: 100%; }
+  .np-season-tiles--foot .np-season-tile { flex: 1 1 0; min-width: 0; }
+}
+
+/* The header, dressed for the season: one gold hairline in the rule pair, and
+   the top strip's own rule warmed to match. Nothing moves. */
+body.season-active .np-masthead .np-rule-thin { border-top-color: #B08D57; }
+body.season-active .np-topbar { border-bottom-color: rgba(176,141,87,0.55); }
+body.season-active .article-header { border-bottom-color: #B08D57; }
+body.season-active .np-season-bar-link {
+  font-family: var(--font-sans); font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--navy); text-decoration: none;
+  border-bottom: 1px solid rgba(18,38,67,0.3); padding-bottom: 1px; white-space: nowrap;
+}
+body.season-active .np-season-bar-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+@media (max-width: 900px) { .np-season-bar-link { display: none; } }
