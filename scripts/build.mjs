@@ -7,7 +7,7 @@ import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
-import { seasonActive, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, SEASON_YEAR } from "./seasonal.mjs";
+import { seasonActive, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, seasonNotFoundMark, SEASON_YEAR } from "./seasonal.mjs";
 import { seasonPageMeta, seasonPageBody } from "./season-page.mjs";
 
 // Release bodies arrive from submitters. Strip the SEO furniture they paste in
@@ -2019,6 +2019,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       bodyHtml: `<div class="card prose-card" style="max-width:680px;margin:1rem auto;">
   <h1 class="page-title">Page Not Found (404)</h1>
   <p class="lead">The press release or page you requested may have moved or has not been published yet.</p>
+  ${seasonNotFoundMark(S)}
   <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
     <a class="btn btn-navy" href="/">Go to Homepage</a>
     <a class="btn btn-outline" href="/newswire/">Browse Newswire</a>
