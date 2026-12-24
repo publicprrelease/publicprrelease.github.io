@@ -1,6 +1,6 @@
 // Seasonal motion and clock. The markup ships with the build-time values, so
 // the page is right with scripts off; this file keeps the digits ticking, runs
-// the snow over the band photograph, fires once at midnight, swaps the greeting
+// the light travelling over the band photograph, fires once at midnight, swaps the greeting
 // for the New Year and takes the whole layer away after the season ends.
 //
 // Every effect here is decoration. With this file missing, or with reduced
@@ -133,127 +133,6 @@
     paint([pad(d), pad(h), pad(m), pad(s)]);
   }
 
-  // Snow over the band photograph only: a canvas the size of the picture, no
-  // overlay on the copy, paused whenever the band is off screen or the tab is
-  // hidden, and never created at all when motion is turned down.
-  function snow() {
-    var canvas = document.querySelector("[data-season-snow]");
-    if (!canvas || reduced) return;
-    var ctx = canvas.getContext && canvas.getContext("2d");
-    if (!ctx) return;
-    var host = canvas.parentNode;
-    var pic = host.querySelector("img") || host;
-    var w = 0;
-    var h = 0;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var flakes = [];
-    var raf = null;
-    var running = false;
-    var last = 0;
-
-    function make() {
-      return {
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1 + Math.random() * 1.7,
-        v: 14 + Math.random() * 22,
-        drift: 0.35 + Math.random() * 0.5,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.32 + Math.random() * 0.42
-      };
-    }
-
-    function size() {
-      var rect = pic.getBoundingClientRect();
-      w = Math.max(1, Math.round(rect.width));
-      h = Math.max(1, Math.round(rect.height));
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      canvas.style.width = w + "px";
-      canvas.style.height = h + "px";
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = w < 560 ? 12 : w < 900 ? 18 : 26;
-      flakes = [];
-      for (var i = 0; i < count; i += 1) flakes.push(make());
-    }
-
-    function frame(t) {
-      if (!running) return;
-      var dt = last ? Math.min(64, t - last) : 16;
-      last = t;
-      ctx.clearRect(0, 0, w, h);
-      ctx.shadowColor = "rgba(18,38,67,0.45)";
-      ctx.shadowBlur = 2;
-      for (var i = 0; i < flakes.length; i += 1) {
-        var f = flakes[i];
-        f.y += (f.v * dt) / 1000;
-        f.phase += (0.6 * dt) / 1000;
-        if (f.y - f.r > h) {
-          f.y = -f.r;
-          f.x = Math.random() * w;
-        }
-        ctx.beginPath();
-        ctx.fillStyle = "rgba(255,253,246," + f.alpha.toFixed(2) + ")";
-        ctx.arc(f.x + Math.sin(f.phase) * 6 * f.drift, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      raf = window.requestAnimationFrame(frame);
-    }
-
-    function start() {
-      if (running || reduced) return;
-      running = true;
-      last = 0;
-      raf = window.requestAnimationFrame(frame);
-    }
-
-    function stop() {
-      running = false;
-      if (raf) window.cancelAnimationFrame(raf);
-      raf = null;
-    }
-
-    size();
-    var resizeTimer = null;
-    window.addEventListener(
-      "resize",
-      function () {
-        if (resizeTimer) window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(function () {
-          size();
-        }, 200);
-      },
-      { passive: true }
-    );
-    if ("IntersectionObserver" in window) {
-      new window.IntersectionObserver(
-        function (entries) {
-          for (var i = 0; i < entries.length; i += 1) {
-            if (entries[i].isIntersecting) start();
-            else stop();
-          }
-        },
-        { threshold: 0.01 }
-      ).observe(pic);
-    } else {
-      start();
-    }
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) stop();
-      else start();
-    });
-    if (mq && mq.addEventListener) {
-      mq.addEventListener("change", function (e) {
-        if (e.matches) {
-          reduced = true;
-          stop();
-          ctx.clearRect(0, 0, w, h);
-        }
-      });
-    }
-  }
-
   tick();
   timer = setInterval(tick, 1000);
-  snow();
 })();
