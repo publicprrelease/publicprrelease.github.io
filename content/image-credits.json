@@ -334,5 +334,50 @@
     "license": "CC0",
     "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "crop": "centre 16:9, 1280x720"
+  },
+  "laptop-on-desk": {
+    "file": "/assets/img/news/laptop-on-desk.webp",
+    "title": "File:Laptop on a desk (Unsplash).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Laptop_on_a_desk_(Unsplash).jpg",
+    "author": "Aleksi Tappura",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "gurgaon-apartments": {
+    "file": "/assets/img/news/gurgaon-apartments.webp",
+    "title": "File:Apartmentingurgaon.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Apartmentingurgaon.JPG",
+    "author": "User:Deepak",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "newsroom-desk": {
+    "file": "/assets/img/news/newsroom-desk.webp",
+    "title": "File:Al Jazeera English Newsroom.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Al_Jazeera_English_Newsroom.jpg",
+    "author": "Wittylama",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "mumbai-newsstand": {
+    "file": "/assets/img/news/mumbai-newsstand.webp",
+    "title": "File:2006 newsstand Mumbai 5555472093.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:2006_newsstand_Mumbai_5555472093.jpg",
+    "author": "Khuroshvili Ilya",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "data-centre-servers": {
+    "file": "/assets/img/news/data-centre-servers.webp",
+    "title": "File:BalticServers data center.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg",
+    "author": "BalticServers.com",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "crop": "centre 16:9, 1600x900"
   }
 }
