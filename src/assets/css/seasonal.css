@@ -20,51 +20,11 @@
   text-transform: uppercase; opacity: 0.66;
 }
 .np-season-tiles[hidden] { display: none; }
-
-/* Home page masthead ----------------------------------------------------- */
-/* The masthead keeps its wordmark and its button; the season fills the space
-   between them, and the vertical rhythm tightens so the band reads composed. */
-.np-masthead-inner { padding-top: 16px; padding-bottom: 12px; gap: 20px; }
-.np-strapline { margin-top: 6px; }
-.np-masthead .np-nameplate { flex: 0 0 auto; }
-
-.np-season-hero {
-  display: flex; align-items: flex-end; justify-content: center; gap: 22px;
-  flex: 1 1 auto; min-width: 0; padding: 0 0 2px 10px;
-}
-.np-season-hero-copy { min-width: 0; flex: 0 1 auto; }
 .np-season-eyebrow {
   display: flex; align-items: center; gap: 7px; margin: 0 0 6px;
   font-family: var(--font-mono); font-size: 10px; font-weight: 500;
   letter-spacing: 0.18em; text-transform: uppercase; color: rgba(247,242,230,0.66);
 }
-.np-season-hero-line {
-  margin: 0; font-family: var(--font-serif); font-weight: 600;
-  font-size: clamp(1.1rem, 1.7vw, 1.6rem); line-height: 1.14;
-  letter-spacing: -0.01em; color: #F7F2E6; text-wrap: balance;
-}
-.np-season-hero-line::after { content: "."; color: #C0392B; }
-.np-season-hero-clock {
-  flex: 0 0 auto; border-left: 1px solid rgba(247,242,230,0.22); padding-left: 26px;
-}
-.np-season-hero-label {
-  margin: 0 0 8px; font-family: var(--font-sans); font-size: 10px; font-weight: 700;
-  letter-spacing: 1.3px; text-transform: uppercase; color: rgba(247,242,230,0.68);
-}
-.np-season-hero-label .np-season-clock-year { color: #F7F2E6; }
-.np-season-tiles--hero { justify-content: flex-end; color: rgba(247,242,230,0.34); }
-.np-season-tiles--hero .np-season-tile { min-width: 48px; padding: 8px 6px 6px; gap: 3px; background: rgba(247,242,230,0.05); }
-.np-season-tiles--hero .np-season-tile-num { font-size: 22px; color: #F7F2E6; }
-.np-season-tiles--hero .np-season-tile-label { font-size: 8.5px; letter-spacing: 1.1px; color: #F7F2E6; }
-/* Narrower desks get the same clock as one mono line, so the greeting keeps
-   its two lines instead of being squeezed into three. */
-.np-season-hero-digits {
-  display: none; align-items: baseline; font-family: var(--font-mono);
-  font-size: 14px; font-variant-numeric: tabular-nums; color: #F7F2E6; white-space: nowrap;
-}
-.np-season-hero-digits .np-season-num { display: inline-block; width: 2ch; text-align: right; }
-.np-season-hero-digits .np-season-unit { font-size: 11px; color: rgba(247,242,230,0.62); margin: 0 7px 0 1px; }
-.np-season-hero-digits .np-season-unit:last-child { margin-right: 0; }
 
 /* Home page block -------------------------------------------------------- */
 .np-season-year { background: var(--navy); color: #F7F2E6; border-top: 3px solid var(--accent); margin: 0 0 32px; }
@@ -159,28 +119,10 @@
 /* Narrower desks --------------------------------------------------------- */
 @media (min-width: 901px) and (max-width: 1150px) {
   .np-season-eyebrow { display: none; }
-  .np-season-hero { gap: 16px; }
-  .np-season-hero-line { font-size: 1.2rem; }
-  .np-season-hero-clock { padding-left: 18px; }
-  .np-season-tiles--hero { display: none; }
-  .np-season-hero-digits { display: inline-flex; }
-  .np-season-hero-label { font-size: 9px; letter-spacing: 1px; margin-bottom: 7px; }
 }
 
 /* Narrow screens --------------------------------------------------------- */
 @media (max-width: 900px) {
-  .np-masthead-inner { flex-wrap: wrap; align-items: center; padding-top: 12px; padding-bottom: 10px; }
-  .np-season-hero {
-    order: 5; flex: 1 0 100%; flex-direction: column; align-items: stretch;
-    gap: 10px; margin-top: 12px; padding: 12px 0 0;
-    border-top: 1px solid rgba(247,242,230,0.2);
-  }
-  .np-season-hero-line { font-size: 1.35rem; white-space: normal; }
-  .np-season-hero-clock { border-left: 0; padding-left: 0; }
-  .np-season-hero-label { margin-bottom: 7px; }
-  .np-season-tiles--hero { justify-content: space-between; }
-  .np-season-tiles--hero .np-season-tile { flex: 1 1 0; min-width: 0; padding: 8px 4px 6px; }
-  .np-season-tiles--hero .np-season-tile-num { font-size: 21px; }
 
   .np-season-year-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 18px 22px; }
   .np-season-year-clockrow { padding: 16px 18px 20px; }
@@ -201,7 +143,6 @@
 }
 
 @media (max-width: 560px) {
-  .np-season-hero-line { font-size: 1.25rem; }
   .np-season-bar-clock { width: 100%; margin-left: 0; justify-content: space-between; }
   .np-season-tiles--bar { flex: 1 1 auto; }
   .np-season-tiles--bar .np-season-tile { flex: 1 1 0; min-width: 0; }
@@ -212,12 +153,7 @@
   .np-season-greet--mini { display: inline; }
   .np-season-bar-label { font-size: 9px; letter-spacing: 0.8px; }
   .np-season-tiles--bar .np-season-tile-num { font-size: 15px; }
-  .np-season-hero-line { font-size: 1.25rem; }
 }
-
-/* The season's own page --------------------------------------------------- */
-.np-season-hero-link { color: inherit; text-decoration: none; }
-.np-season-hero-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .np-season-photo-link { display: block; }
 
 .np-season-page { padding-top: 16px; }
