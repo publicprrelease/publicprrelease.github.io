@@ -1,0 +1,33 @@
+{
+  "slug": "goregaon-west-mumbai",
+  "name": "Goregaon West",
+  "city": "mumbai",
+  "city_name": "Mumbai",
+  "kind": "Suburb",
+  "status": "published",
+  "dek": "The suburb north of Andheri where flats average Rs 33,400 a sq ft, with the film city belt and the metro on its edge.",
+  "rate": {
+    "value": "Rs 33,400",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+2.72% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/goregaon-west-mumbai"
+  },
+  "body": "<p>Goregaon West sits between the railway line and the Aarey belt, north of Andheri and south of Malad. It has a mix of old societies, redeveloped towers and the Film City employment cluster on its eastern side.</p><h2>What it costs</h2><p>Asking rates averaged Rs 33,400 a sq ft, up 2.72% over the quarter, according to Squareyards. A 500 sq ft one-bedroom is about Rs 1.67 crore.</p><h2>What is there</h2><p>Goregaon is on the Western Line and the metro, and the Link Road and SV Road corridors run through it. It is a cheaper alternative to Andheri with the same line into the city.</p><h2>What to check before you buy</h2><p>Check the building's age and whether a redevelopment notice has been served. A society in redevelopment is a different purchase from one that is not, and the price does not always say which you are looking at.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/goregaon-west-mumbai",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/mumbai-newsstand.webp",
+  "image_alt": "A Mumbai newsstand with newspapers and magazines on display",
+  "image_credit": "Photo: Khuroshvili Ilya / Wikimedia Commons, CC BY 2.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:2006_newsstand_Mumbai_5555472093.jpg",
+  "published_at": "2026-12-25T17:54:00+05:30",
+  "updated_at": "2026-12-25T17:54:00+05:30"
+}

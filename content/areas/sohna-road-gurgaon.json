@@ -1,0 +1,33 @@
+{
+  "slug": "sohna-road-gurgaon",
+  "name": "Sohna Road",
+  "city": "gurgaon",
+  "city_name": "Gurgaon",
+  "kind": "Corridor",
+  "status": "published",
+  "dek": "Gurgaon's southern corridor towards Sohna, where flats average Rs 17,550 a sq ft and asking rates rose 1.86% over the quarter.",
+  "rate": {
+    "value": "Rs 17,550",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+1.86% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/sohna-road"
+  },
+  "body": "<p>Sohna Road runs south-east from the Sector 55-56 belt towards Sohna, and it has been Gurgaon's mid-market corridor for more than a decade. The stretch inside the city limits is largely built up; the newer supply sits further south.</p><h2>What it costs</h2><p>Asking rates averaged Rs 17,550 a sq ft, up 1.86% over the quarter, according to Squareyards. A 1,000 sq ft flat at that rate is about Rs 1.75 crore.</p><h2>What is there</h2><p>The corridor carries traffic between Gurgaon and Sohna, and connects to the Southern Peripheral Road and Golf Course Extension. Offices along Sohna Road and in Udyog Vihar give it a working population, which is why rental demand holds up better here than in the purely residential sectors.</p><h2>What to check before you buy</h2><p>Traffic at the Sohna Road junctions is the standing complaint, and it is worst where the road meets the SPR and the Badshahpur drain crossing. Visit at rush hour before deciding on a tower near a junction.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/sohna-road",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/gurgaon-apartments.webp",
+  "image_alt": "Apartment towers in Gurgaon",
+  "image_credit": "Photo: User:Deepak / Wikimedia Commons, CC BY-SA 3.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Apartmentingurgaon.JPG",
+  "published_at": "2026-12-25T17:41:00+05:30",
+  "updated_at": "2026-12-25T17:41:00+05:30"
+}

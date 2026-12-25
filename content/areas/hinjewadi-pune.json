@@ -1,0 +1,33 @@
+{
+  "slug": "hinjewadi-pune",
+  "name": "Hinjewadi",
+  "city": "pune",
+  "city_name": "Pune",
+  "kind": "Corridor",
+  "status": "published",
+  "dek": "Pune's largest IT park belt, where flats average Rs 11,400 a sq ft and rents hold on the strength of the offices.",
+  "rate": {
+    "value": "Rs 11,400",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+0.12% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/hinjewadi-pune"
+  },
+  "body": "<p>Hinjewadi is the IT park cluster on Pune's western edge, in three phases, and the housing around it exists to serve the people who work there. It is the largest employment node in the city.</p><h2>What it costs</h2><p>Asking rates averaged Rs 11,400 a sq ft, up 0.12% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 1.14 crore.</p><h2>What is there</h2><p>The Mumbai-Bengaluru highway and the metro Line 3 connect the park to the city. The commute into central Pune is long, which is why most residents here work in the park.</p><h2>What to check before you buy</h2><p>Check the project's distance from the phase of the park you would work in, and the state of the connecting road. Hinjewadi's internal traffic is the reason two projects a kilometre apart can have very different commutes.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/hinjewadi-pune",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/pune-west-skyline.webp",
+  "image_alt": "The Pune skyline seen from the west of the city",
+  "image_credit": "Photo: Ujjawal.Gayakwad / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Pune_West_skyline_-_March_2017.jpg",
+  "published_at": "2026-12-25T18:09:00+05:30",
+  "updated_at": "2026-12-25T18:09:00+05:30"
+}

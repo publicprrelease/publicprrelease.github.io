@@ -1,0 +1,33 @@
+{
+  "slug": "malviya-nagar-jaipur",
+  "name": "Malviya Nagar",
+  "city": "jaipur",
+  "city_name": "Jaipur",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "South Jaipur's established residential and office belt, where flats average Rs 7,800 a sq ft.",
+  "rate": {
+    "value": "Rs 7,800",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "the page gives no quarterly change",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/malviya-nagar-jaipur"
+  },
+  "body": "<p>Malviya Nagar is in south Jaipur, close to the airport road and the city's IT and office belt. It is one of the addresses Jaipur's professional families moved to as the city expanded south.</p><h2>What it costs</h2><p>Asking rates averaged Rs 7,800 a sq ft, according to Squareyards. A 1,000 sq ft flat is about Rs 78 lakh.</p><h2>What is there</h2><p>The airport is a short drive, the Jawahar Circle and Tonk Road corridors are close, and the offices along the belt provide local employment. The old city is 20 minutes north.</p><h2>What to check before you buy</h2><p>Check the building's approved plan and the parking, and ask about the colony's road width. Jaipur's older colonies were laid out for far fewer cars than they hold.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/malviya-nagar-jaipur",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/jaipur-panorama.webp",
+  "image_alt": "Jaipur's rooftops and a palace tower below the Nahargarh ridge",
+  "image_credit": "Photo: Vyacheslav Argenberg / Wikimedia Commons, CC BY 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Jaipur,_India,_Panorama.jpg",
+  "published_at": "2026-12-25T18:13:00+05:30",
+  "updated_at": "2026-12-25T18:13:00+05:30"
+}

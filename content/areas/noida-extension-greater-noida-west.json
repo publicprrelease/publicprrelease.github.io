@@ -1,0 +1,35 @@
+{
+  "slug": "noida-extension-greater-noida-west",
+  "name": "Noida Extension",
+  "city": "noida",
+  "city_name": "Noida",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The extension across the Noida border in Greater Noida West, where flats average Rs 8,868 a sq ft and the metro has not yet arrived.",
+  "rate": {
+    "value": "Rs 8,868",
+    "unit": "per sq ft average for apartments, Jul-Sep 2026",
+    "period": "July to September 2026",
+    "source_name": "Magicbricks",
+    "source_url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Noida"
+  },
+  "body": "<p>Noida Extension, also sold as Greater Noida West, is the belt of sectors across the Noida border that took the overflow of buyers priced out of Noida's expressway sectors. It is a sub-market of Greater Noida rather than of Noida, and the distinction matters for the authority a buyer deals with and for the civic services a society gets.</p><h2>What flats cost</h2><p>Apartments averaged Rs 8,868 a sq ft in the July to September 2026 quarter, with the quoted range running from Rs 7,036 to Rs 10,699, according to Magicbricks. That is below Noida's Sector 150 at Rs 13,254 and well below Sector 94 at Rs 23,028 in the same quarter.</p><h2>What it is like to live there</h2><p>The belt is dense with group housing and dependent on road transport: the metro does not reach it, and the nearest stations sit inside Noida. Water supply and last-mile connectivity have been the standing complaints of residents' groups, and the sectors are governed by the Greater Noida authority rather than by Noida.</p><h2>What is being built</h2><p>Supply in the belt is mostly mid-income group housing. Buyers should check the registry and the occupancy certificate for the specific tower rather than the project, because phases in the belt have been delivered years apart.</p>",
+  "connectivity": [
+    "The belt connects to Noida through the Noida-Greater Noida Link Road and to Delhi through the NH-24 route.",
+    "There is no metro station in Noida Extension; the nearest metro lines run inside Noida."
+  ],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Magicbricks",
+      "url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Noida",
+      "date": "October 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/noida-sector78.webp",
+  "image_alt": "Apartment towers in Noida at night",
+  "image_credit": "Photo: Divyendu Raj Sharma / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Noida_Sector_78-76_Skyline_night_view.jpg",
+  "published_at": "2026-12-25T17:25:00+05:30",
+  "updated_at": "2026-12-25T17:25:00+05:30"
+}

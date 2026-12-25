@@ -1,0 +1,33 @@
+{
+  "slug": "shantigram-ahmedabad",
+  "name": "Shantigram",
+  "city": "ahmedabad",
+  "city_name": "Ahmedabad",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The northern township beyond Gandhinagar road, where flats average Rs 7,600 a sq ft.",
+  "rate": {
+    "value": "Rs 7,600",
+    "unit": "per sq ft asking, apartments",
+    "period": "November 2026",
+    "change": "+0.49% over the quarter",
+    "source_name": "Squareyards locality page, November 2026",
+    "source_url": "https://www.squareyards.com/property-rates/shantigram-ahmedabad"
+  },
+  "body": "<p>Shantigram is a planned township on the northern edge of Ahmedabad, along the S.G. Highway towards Gandhinagar. It was developed as a self-contained address with schools and a clubhouse inside the layout.</p><h2>What it costs</h2><p>Asking rates averaged Rs 7,600 a sq ft in November 2026, up 0.49% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 76 lakh.</p><h2>What is there</h2><p>The township depends on the S.G. Highway and the Gandhinagar road, and it is a drive from the city centre. Its appeal is the layout itself: wide roads, open space and a single developer's plan.</p><h2>What to check before you buy</h2><p>Ask who maintains the township's common areas and what the charge is. In a single-developer township, the maintenance arrangement after the last phase is sold is the thing that decides how it ages.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, November 2026",
+      "url": "https://www.squareyards.com/property-rates/shantigram-ahmedabad",
+      "date": "November 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/ahmedabad-skyline.webp",
+  "image_alt": "A flyover curving through towers and apartment blocks in Ahmedabad",
+  "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg",
+  "published_at": "2026-12-25T18:07:00+05:30",
+  "updated_at": "2026-12-25T18:07:00+05:30"
+}

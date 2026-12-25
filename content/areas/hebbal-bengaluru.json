@@ -1,0 +1,33 @@
+{
+  "slug": "hebbal-bengaluru",
+  "name": "Hebbal",
+  "city": "bengaluru",
+  "city_name": "Bengaluru",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The northern node where the airport road meets the ring road, with flats at Rs 16,700 a sq ft and asking rates down 2.3% over the quarter.",
+  "rate": {
+    "value": "Rs 16,700",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "-2.32% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/hebbal-bangalore"
+  },
+  "body": "<p>Hebbal sits at the junction of the Outer Ring Road and the airport road, around the lake. It is the northern gateway to the city and has become a premium address for buyers who work in the north or fly often.</p><h2>What it costs</h2><p>Asking rates averaged Rs 16,700 a sq ft, down 2.32% over the quarter, with the registered rate at Rs 6,450 and rent at Rs 50 a sq ft a month, according to Squareyards. A 1,000 sq ft flat is about Rs 1.67 crore.</p><h2>What is there</h2><p>The airport road and the ring road meet here, which is the advantage and the problem: access to the airport is quick, and the flyover junctions are congested at peak hours.</p><h2>What to check before you buy</h2><p>Check the project's approval for height and the lake buffer, if it is near Hebbal lake. Buildings inside a buffer carry restrictions that surface at the time of occupancy.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/hebbal-bangalore",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/bengaluru-promont.webp",
+  "image_alt": "A high-rise tower with the Bengaluru cityscape beyond it",
+  "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Bengaluru_Skyline_from_Tata_Promont.jpg",
+  "published_at": "2026-12-25T18:00:00+05:30",
+  "updated_at": "2026-12-25T18:00:00+05:30"
+}

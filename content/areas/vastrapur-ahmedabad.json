@@ -1,0 +1,33 @@
+{
+  "slug": "vastrapur-ahmedabad",
+  "name": "Vastrapur",
+  "city": "ahmedabad",
+  "city_name": "Ahmedabad",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "Central-west Ahmedabad beside the lake, where flats average Rs 8,600 a sq ft, up 5.2% over the quarter.",
+  "rate": {
+    "value": "Rs 8,600",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+5.23% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/vastrapur-ahmedabad"
+  },
+  "body": "<p>Vastrapur is the established western neighbourhood around Vastrapur lake, close to the Indian Institute of Management and the older commercial belt. It is a settled area with little new supply.</p><h2>What it costs</h2><p>Asking rates averaged Rs 8,600 a sq ft, up 5.23% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 86 lakh.</p><h2>What is there</h2><p>The lake, the university belt and the older markets are all within walking distance, and the S.G. Highway is a short drive. It is one of the few parts of Ahmedabad where a car is optional.</p><h2>What to check before you buy</h2><p>In an older building, check the structural condition and whether the society has completed its redevelopment paperwork. Several buildings in the belt are at the stage where redevelopment is being discussed.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/vastrapur-ahmedabad",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/ahmedabad-skyline.webp",
+  "image_alt": "A flyover curving through towers and apartment blocks in Ahmedabad",
+  "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg",
+  "published_at": "2026-12-25T18:05:00+05:30",
+  "updated_at": "2026-12-25T18:05:00+05:30"
+}

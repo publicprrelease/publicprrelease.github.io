@@ -1,0 +1,33 @@
+{
+  "slug": "tonk-road-jaipur",
+  "name": "Tonk Road",
+  "city": "jaipur",
+  "city_name": "Jaipur",
+  "kind": "Corridor",
+  "status": "published",
+  "dek": "The southern corridor towards Tonk and the airport, where flats average Rs 5,992 a sq ft, up 10% over the quarter.",
+  "rate": {
+    "value": "Rs 5,992",
+    "unit": "per sq ft asking, apartments",
+    "period": "July to September 2026",
+    "change": "+10% over the quarter",
+    "source_name": "Magicbricks, Jaipur rates",
+    "source_url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Jaipur"
+  },
+  "body": "<p>Tonk Road runs south from central Jaipur towards the airport and on to Tonk, and it has become one of the city's main growth corridors. The belt holds new housing, institutional campuses and the airport approach.</p><h2>What it costs</h2><p>Asking rates averaged Rs 5,992 a sq ft in the July to September 2026 quarter, up 10% over the quarter, according to Magicbricks. A 1,000 sq ft flat is about Rs 60 lakh.</p><h2>What is there</h2><p>The corridor connects the old city to the airport, and the metro runs along part of it. The southern stretches are still being built, with large plots and low density.</p><h2>What to check before you buy</h2><p>Ask about the master plan designation of the land around the project, and the road width it fronts. Jaipur's master plan changes what can be built on the neighbouring plots, and that decides what the area becomes.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Magicbricks, Jaipur rates",
+      "url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Jaipur",
+      "date": "July to September 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/jaipur-panorama.webp",
+  "image_alt": "Jaipur's rooftops and a palace tower below the Nahargarh ridge",
+  "image_credit": "Photo: Vyacheslav Argenberg / Wikimedia Commons, CC BY 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Jaipur,_India,_Panorama.jpg",
+  "published_at": "2026-12-25T18:17:00+05:30",
+  "updated_at": "2026-12-25T18:17:00+05:30"
+}

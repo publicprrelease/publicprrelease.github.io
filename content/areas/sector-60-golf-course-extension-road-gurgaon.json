@@ -1,0 +1,33 @@
+{
+  "slug": "sector-60-golf-course-extension-road-gurgaon",
+  "name": "Sector 60, Golf Course Extension Road",
+  "city": "gurgaon",
+  "city_name": "Gurgaon",
+  "kind": "Sector",
+  "status": "published",
+  "dek": "The southern end of Gurgaon's Golf Course Extension belt, where flats average Rs 19,900 a sq ft and the quarter's asking rates slipped 1.4%.",
+  "rate": {
+    "value": "Rs 19,900",
+    "unit": "per sq ft asking, apartments",
+    "period": "October 2026",
+    "change": "-1.36% over the quarter",
+    "source_name": "Squareyards locality page, October 2026",
+    "source_url": "https://www.squareyards.com/property-rates/sector-60-gurgaon"
+  },
+  "body": "<p>Sector 60 sits on Golf Course Extension Road, the corridor that carried Gurgaon's growth south after Golf Course Road filled up. It is a built-up sector rather than a launch market, and most of what trades here is resale in completed towers.</p><h2>What it costs</h2><p>Asking rates averaged Rs 19,900 a sq ft in October 2026, down 1.36% over the quarter, according to Squareyards. At that rate a 1,000 sq ft two-bedroom works out to about Rs 2 crore before stamp duty and registration.</p><h2>What is there</h2><p>The sector's draw is the road itself: Golf Course Extension connects Golf Course Road to the Southern Peripheral Road, which puts Cyber City, Golf Course Road and Sohna Road within a short drive. Schools and hospitals along the corridor serve the sector, and the Rapid Metro does not reach it.</p><h2>What to check before you buy</h2><p>Ask for the occupation certificate for the specific tower. Several buildings on the extension were sold in phases years apart, and the completion status of one phase says nothing about the next.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, October 2026",
+      "url": "https://www.squareyards.com/property-rates/sector-60-gurgaon",
+      "date": "October 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/gurgaon-financial-district.webp",
+  "image_alt": "Towers under construction near the Financial District in Gurgaon",
+  "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Highrises_under_construction_near_Financial_district.jpg",
+  "published_at": "2026-12-25T17:40:00+05:30",
+  "updated_at": "2026-12-25T17:40:00+05:30"
+}

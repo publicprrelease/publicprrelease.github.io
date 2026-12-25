@@ -1,0 +1,33 @@
+{
+  "slug": "whitefield-bengaluru",
+  "name": "Whitefield",
+  "city": "bengaluru",
+  "city_name": "Bengaluru",
+  "kind": "Corridor",
+  "status": "published",
+  "dek": "Bengaluru's eastern IT corridor, where flats average Rs 14,650 a sq ft and the registered rate is Rs 11,500.",
+  "rate": {
+    "value": "Rs 14,650",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+0.74% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/whitefield-bangalore"
+  },
+  "body": "<p>Whitefield is the eastern suburb that grew around Bengaluru's first IT parks, and it is now a city in its own right with malls, schools and hospitals. The metro's Purple Line extension reaches it.</p><h2>What it costs</h2><p>Asking rates averaged Rs 14,650 a sq ft, up 0.74% over the quarter, with the government's registered rate at Rs 11,500 and average rent at Rs 45 a sq ft a month, according to Squareyards. A 1,000 sq ft flat is about Rs 1.47 crore.</p><h2>What is there</h2><p>Whitefield's employment base is the reason for its rents: the IT parks at Whitefield and the industrial areas around them employ the tenants. The trade-off is traffic on the Old Madras Road and the SH-35 approaches, which has not improved as fast as the metro has.</p><h2>What to check before you buy</h2><p>Check which side of the metro line the project is on. A walkable distance to a station is the difference between a 20-minute commute and an hour in traffic, and the price does not always reflect it.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/whitefield-bangalore",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/bengaluru-promont.webp",
+  "image_alt": "A high-rise tower with the Bengaluru cityscape beyond it",
+  "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Bengaluru_Skyline_from_Tata_Promont.jpg",
+  "published_at": "2026-12-25T17:58:00+05:30",
+  "updated_at": "2026-12-25T17:58:00+05:30"
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "new-gurgaon-sectors-76-95",
+  "name": "New Gurgaon (Sectors 76 to 95)",
+  "city": "gurgaon",
+  "city_name": "Gurgaon",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The western belt along NH-48 where flats average Rs 12,100 a sq ft, the cheapest asking rate of Gurgaon's main corridors.",
+  "rate": {
+    "value": "Rs 12,100",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "-0.78% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/new-gurgaon"
+  },
+  "body": "<p>New Gurgaon is the name the market uses for the sectors west of the city along NH-48, roughly from Sector 76 to Sector 95. It is where Gurgaon's affordable and mid-income supply went up, mostly between 2012 and 2020.</p><h2>What it costs</h2><p>Asking rates averaged Rs 12,100 a sq ft, down 0.78% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 1.21 crore at that rate, which is the entry point into Gurgaon for a buyer who needs a full-size two-bedroom.</p><h2>What is there</h2><p>The belt runs along NH-48 towards Manesar, with IMT Manesar as the employment anchor and the Pataudi Road corridor to the north-west. The metro does not reach it, and daily commuting is by road or by the rapid metro at the Huda City Centre end.</p><h2>What to check before you buy</h2><p>Check the occupancy certificate and the registry for the tower, and look at what is still vacant land next door. In a belt built quickly, the view from a flat can become a construction site for years.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/new-gurgaon",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/gurgaon-apartments.webp",
+  "image_alt": "Apartment towers in Gurgaon",
+  "image_credit": "Photo: User:Deepak / Wikimedia Commons, CC BY-SA 3.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Apartmentingurgaon.JPG",
+  "published_at": "2026-12-25T17:42:00+05:30",
+  "updated_at": "2026-12-25T17:42:00+05:30"
+}

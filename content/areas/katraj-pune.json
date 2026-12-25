@@ -1,0 +1,33 @@
+{
+  "slug": "katraj-pune",
+  "name": "Katraj",
+  "city": "pune",
+  "city_name": "Pune",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The southern gateway to Pune where the bypass meets the city, with flats at Rs 9,171 a sq ft.",
+  "rate": {
+    "value": "Rs 9,171",
+    "unit": "per sq ft asking, apartments",
+    "period": "July to September 2026",
+    "change": "+24% over the quarter",
+    "source_name": "Magicbricks, Pune rates",
+    "source_url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Pune"
+  },
+  "body": "<p>Katraj is at the southern end of Pune, where the Mumbai-Bengaluru highway and the Katraj bypass meet the city's road network. It has a large, older housing stock and a busy wholesale market.</p><h2>What it costs</h2><p>Asking rates averaged Rs 9,171 a sq ft in the July to September 2026 quarter, up 24% over the quarter, according to Magicbricks. A 1,000 sq ft flat is about Rs 92 lakh.</p><h2>What is there</h2><p>The bypass makes Katraj the first part of Pune a driver reaches from the highway, and the city centre is a straight run north. The trade-off is traffic at the tunnel and the market junctions.</p><h2>What to check before you buy</h2><p>Check the building's approved plan against what has been built, and the parking provision. The older buildings in the belt were sanctioned under rules that required far less parking than the street now needs.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Magicbricks, Pune rates",
+      "url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Pune",
+      "date": "July to September 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/pune-eastern-skyline.webp",
+  "image_alt": "Apartment towers lit up across eastern Pune at night",
+  "image_credit": "Photo: Omkar Lalla / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Eastern_Pune_Skyline.jpg",
+  "published_at": "2026-12-25T18:11:00+05:30",
+  "updated_at": "2026-12-25T18:11:00+05:30"
+}

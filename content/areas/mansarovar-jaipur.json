@@ -1,0 +1,33 @@
+{
+  "slug": "mansarovar-jaipur",
+  "name": "Mansarovar",
+  "city": "jaipur",
+  "city_name": "Jaipur",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The large residential colony in south-west Jaipur, where flats average Rs 4,650 a sq ft, the cheapest entry on this list.",
+  "rate": {
+    "value": "Rs 4,650",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+6.34% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/mansarovar-jaipur"
+  },
+  "body": "<p>Mansarovar is one of Jaipur's biggest planned residential colonies, laid out in sectors south-west of the old city along the Ajmer road corridor. It is a middle-income market with schools, hospitals and markets inside the colony.</p><h2>What it costs</h2><p>Asking rates averaged Rs 4,650 a sq ft, up 6.34% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 46 lakh.</p><h2>What is there</h2><p>The Ajmer road and the ring road connect it to the rest of the city, and the metro's east-west line runs through Mansarovar. The airport is on the other side of the city.</p><h2>What to check before you buy</h2><p>Ask about the colony's building rules and the status of the plot's lease. Several Jaipur colonies have conditions on height and use that a resale buyer inherits.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/mansarovar-jaipur",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/jaipur-hill-view.webp",
+  "image_alt": "Jaipur's low-rise housing and the Aravalli hills, seen from a ridge above the city",
+  "image_credit": "Photo: Lamba y / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Hill_view_of_jpr.jpg",
+  "published_at": "2026-12-25T18:14:00+05:30",
+  "updated_at": "2026-12-25T18:14:00+05:30"
+}

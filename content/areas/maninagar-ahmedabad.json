@@ -1,0 +1,33 @@
+{
+  "slug": "maninagar-ahmedabad",
+  "name": "Maninagar",
+  "city": "ahmedabad",
+  "city_name": "Ahmedabad",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The eastern Ahmedabad neighbourhood around the railway station, where flats average Rs 5,350 a sq ft.",
+  "rate": {
+    "value": "Rs 5,350",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "the page gives no quarterly change",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/maninagar-ahmedabad"
+  },
+  "body": "<p>Maninagar is on the eastern side of the Sabarmati, built around its railway station and the older residential streets. It is a middle-income market with a settled population and very little new construction.</p><h2>What it costs</h2><p>Asking rates averaged Rs 5,350 a sq ft, according to Squareyards. A 1,000 sq ft flat is about Rs 53 lakh, which is roughly half the western belt's rate.</p><h2>What is there</h2><p>The railway station and the BRTS give it connections across the city, and the eastern ring road is close. The housing stock is older and the plots are smaller than in the west.</p><h2>What to check before you buy</h2><p>Check the title chain carefully in the older streets. Many buildings here sit on inherited land, and a clear title with a registered partition is worth more than a lower price.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/maninagar-ahmedabad",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/ahmedabad-inner-ring-road.webp",
+  "image_alt": "Buses and traffic on a divided Ahmedabad road, with apartment towers beyond",
+  "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Ahmedabad_Inner_Ring_Road_Skyline.jpg",
+  "published_at": "2026-12-25T18:06:00+05:30",
+  "updated_at": "2026-12-25T18:06:00+05:30"
+}

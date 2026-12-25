@@ -1,0 +1,33 @@
+{
+  "slug": "ambli-ahmedabad",
+  "name": "Ambli",
+  "city": "ahmedabad",
+  "city_name": "Ahmedabad",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The western Ahmedabad address next to Sindhu Bhavan Road, where flats average Rs 10,000 a sq ft, up 13% over the quarter.",
+  "rate": {
+    "value": "Rs 10,000",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+13.03% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/ambli-ahmedabad"
+  },
+  "body": "<p>Ambli sits in the western belt of Ahmedabad, next to Sindhu Bhavan Road and the Ambli-Bopal road. It is the address the city's new money moved to, and the high streets around it have followed the flats.</p><h2>What it costs</h2><p>Asking rates averaged Rs 10,000 a sq ft, up 13.03% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 1 crore, the top of Ahmedabad's apartment market.</p><h2>What is there</h2><p>The belt is served by the S.G. Highway and the Ambli-Bopal road, with the city's best restaurants and retail along Sindhu Bhavan Road. The metro does not reach it, and the area runs on cars.</p><h2>What to check before you buy</h2><p>Check the scheme's approved plan and the common area calculation. Ahmedabad's western schemes often sell on super built-up area, and the carpet area difference is where the price comparison changes.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/ambli-ahmedabad",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/ahmedabad-sg-highway.webp",
+  "image_alt": "Glass office towers along the S.G. Highway in Ahmedabad",
+  "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg",
+  "published_at": "2026-12-25T18:03:00+05:30",
+  "updated_at": "2026-12-25T18:03:00+05:30"
+}

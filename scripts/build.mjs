@@ -6,6 +6,7 @@ import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
+import { buildAreaPages } from "./area-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
 import { seasonActive, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, seasonNotFoundMark, seasonNavMark, SEASON_YEAR } from "./seasonal.mjs";
 import { seasonPageMeta, seasonPageBody } from "./season-page.mjs";
@@ -2668,9 +2669,11 @@ window.PPR_CONFIG = ${JSON.stringify(
     cities: (portalContent.categories.cities || []).length
   };
 
+  let cityAreaBlock = () => "";
   const portal = createPortal({
     cfg,
     S,
+    areaBlock: (slug) => cityAreaBlock(slug),
     content: portalContent,
     priorityBrands: CLIENT_BRANDS,
     articles,
@@ -2783,6 +2786,15 @@ window.PPR_CONFIG = ${JSON.stringify(
       const mod = new Date(a.updated_at || a.published_at || Date.now()).toISOString().split("T")[0];
       sitemapUrls.push({ path: `/news/${a.slug}/`, lastmod: mod });
     }
+  }
+
+  {
+    const built = buildAreaPages({
+      cfg, S, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml,
+      buildBreadcrumbJsonLd, contentDir: CONTENT_DIR,
+      cities: portalContent.categories.cities || []
+    });
+    if (built.cityAreaBlock) cityAreaBlock = built.cityAreaBlock;
   }
 
   for (const author of portal.authors) {
@@ -3176,11 +3188,11 @@ window.PPR_CONFIG = ${JSON.stringify(
     "/", "/news/", "/press-releases/", "/submit/", "/about/", "/guidelines/",
     "/photo-credits/", "/contact/", "/editorial-policy/", "/disclaimer/", "/privacy/", "/terms/",
     "/rera/", "/fact-sheets/", "/corrections/", "/desks/",
-    "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/",
+    "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/", "/areas/",
     "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/",
     ...(seasonActive() ? [seasonPageMeta().path] : [])
   ]);
-  const SITEMAP_SECTIONS = ["/press-release/", "/news/", "/rera/", "/category/", "/tag/"];
+  const SITEMAP_SECTIONS = ["/press-release/", "/news/", "/rera/", "/category/", "/tag/", "/area/"];
   const sitemapEntries = sitemapUrls
     .filter((item) => SITEMAP_PAGES.has(item.path) || SITEMAP_SECTIONS.some((prefix) => item.path.startsWith(prefix)))
     .map((item) => `  <url><loc>${escapeXml(toAbsoluteUrl(cfg.SITE_URL, item.path))}</loc><lastmod>${escapeXml(item.lastmod)}</lastmod></url>`)

@@ -1,0 +1,33 @@
+{
+  "slug": "sarjapur-road-bengaluru",
+  "name": "Sarjapur Road",
+  "city": "bengaluru",
+  "city_name": "Bengaluru",
+  "kind": "Corridor",
+  "status": "published",
+  "dek": "The south-east corridor of IT offices and gated communities, where flats average Rs 12,600 a sq ft.",
+  "rate": {
+    "value": "Rs 12,600",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+2.7% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/sarjapur-road-bangalore"
+  },
+  "body": "<p>Sarjapur Road runs south-east from Bengaluru's outer ring road towards the Karnataka-Tamil Nadu border, and it carries the densest cluster of gated communities and IT offices outside Whitefield.</p><h2>What it costs</h2><p>Asking rates averaged Rs 12,600 a sq ft, up 2.7% over the quarter, with average rent at Rs 39 a sq ft a month, according to Squareyards. A 1,000 sq ft flat is about Rs 1.26 crore.</p><h2>What is there</h2><p>The corridor's employment is the office belt on the Outer Ring Road at Bellandur and Marathahalli, which is a short drive in theory and a long one between 8 and 10 in the morning. Water supply is the standing constraint: the corridor depends on tankers in most buildings.</p><h2>What to check before you buy</h2><p>Ask where the water comes from and what it costs per tanker. In this corridor that monthly bill can be a significant share of the rent, and it is not in the brochure.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/sarjapur-road-bangalore",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/bengaluru-iskcon.webp",
+  "image_alt": "A Bengaluru landmark with the city beyond it",
+  "image_credit": "Photo: Raghavan2010 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:South_Bengaluru_Skyline_as_seen_from_ISKCON,_Banashankari.jpg",
+  "published_at": "2026-12-25T17:59:00+05:30",
+  "updated_at": "2026-12-25T17:59:00+05:30"
+}
