@@ -767,8 +767,8 @@ body.season-active .tag-pill:hover { border-color: #B08D57; color: #8A6A3B; }
        kicker leaves empty;
      - the ribbon rule, a crimson-and-gold band where the header's hairline
        was, with a highlight that travels along it slowly;
-     - the gift tag on a city hub: a punched hole, a string and a gold edge
-       on the page head.
+     - the tag on a city hub: a gold edge and a punched hole around the
+       kicker, so the label reads as a gift tag at any width.
    Every animation sits behind prefers-reduced-motion, and the whole block is
    scoped to body.season-active, so it leaves with the layer on 8 January. */
 
@@ -812,28 +812,15 @@ body.season-active .article-header::before {
   pointer-events: none;
 }
 
-/* A gift tag on a city hub: a punched hole on the left of the page head, a
-   short gold string running in from the margin, and the head's own edge. */
-body.season-active .np-pagehead { position: relative; padding-left: 18px; }
-body.season-active .np-pagehead::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 4px;
-  width: 9px;
-  height: 9px;
-  border: 1.5px solid #B08D57;
-  border-radius: 50%;
-  background: var(--bg);
-}
-body.season-active .np-pagehead::after {
-  content: "";
-  position: absolute;
-  left: 9px;
-  top: 8px;
-  width: 9px;
-  height: 1.5px;
-  background: #B08D57;
+/* The tag on a city hub, drawn around the kicker rather than beside it: a gold
+   edge, a punched hole at the left of the label and the label itself sitting
+   inside, so it reads as a tag at any width instead of as a stray mark. */
+body.season-active .np-pagehead .np-kicker {
+  border: 1px solid #B08D57;
+  border-top-width: 2px;
+  padding: 3px 10px 3px 19px;
+  background-image: radial-gradient(circle at 9px 50%, #FBF9F4 0 2.2px, #B08D57 2.3px 3.1px, transparent 3.2px);
+  background-repeat: no-repeat;
 }
 
 /* The presents and the ribbon move only when the reader allows motion. */
