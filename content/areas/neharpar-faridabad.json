@@ -1,0 +1,33 @@
+{
+  "slug": "neharpar-faridabad",
+  "name": "Neharpar (Greater Faridabad)",
+  "city": "delhi-ncr",
+  "city_name": "Delhi NCR",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "Faridabad's planned extension across the Agra canal, where flats average Rs 7,587 a sq ft.",
+  "rate": {
+    "value": "Rs 7,587",
+    "unit": "per sq ft asking, apartments",
+    "period": "July to September 2026",
+    "change": "+2% over the quarter",
+    "source_name": "Magicbricks, Faridabad rates",
+    "source_url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Faridabad"
+  },
+  "body": "<p>Neharpar, or Greater Faridabad, is the sector belt across the Agra canal from the old city. It was laid out by the Haryana Urban Development Authority and has taken most of Faridabad's group housing since 2010.</p><h2>What it costs</h2><p>Asking rates averaged Rs 7,587 a sq ft in the July to September 2026 quarter, up 2% over the quarter, according to Magicbricks. A 1,000 sq ft flat is about Rs 76 lakh, the cheapest entry into the Delhi NCR belt on this site.</p><h2>What is there</h2><p>The belt is served by the Violet Line's extension towards Ballabhgarh and by the Mathura Road corridor, with Faridabad's industrial areas providing local employment. Commuting to Delhi is by metro or by the NH-2 route.</p><h2>What to check before you buy</h2><p>Check the occupancy certificate and whether the sector has been transferred to the municipal corporation. Services in parts of Neharpar are still with the development authority, which changes who fixes a problem.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Magicbricks, Faridabad rates",
+      "url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Faridabad",
+      "date": "July to September 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/delhi-skyline-01.webp",
+  "image_alt": "The Delhi skyline seen across the city's rooftops",
+  "image_credit": "Photo: Fredericknoronha / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Delhi_skyline._01.jpg",
+  "published_at": "2026-12-25T17:52:00+05:30",
+  "updated_at": "2026-12-25T17:52:00+05:30"
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "panvel-navi-mumbai",
+  "name": "Panvel",
+  "city": "mumbai",
+  "city_name": "Mumbai",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The Navi Mumbai node around the new airport, where flats average Rs 15,350 a sq ft and the government's registered rate is Rs 11,650.",
+  "rate": {
+    "value": "Rs 15,350",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "-0.76% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/panvel"
+  },
+  "body": "<p>Panvel is the southern node of Navi Mumbai, at the junction of the Mumbai-Pune expressway and the Konkan coast. The Navi Mumbai International Airport, the Atal Setu and the Panvel-Karjat rail line are the three projects that have driven the market here.</p><h2>What it costs</h2><p>Asking rates averaged Rs 15,350 a sq ft, down 0.76% over the quarter, with the government's registered rate at Rs 11,650, according to Squareyards. A 700 sq ft two-bedroom is about Rs 1.07 crore at the asking rate.</p><h2>What is there</h2><p>Panvel is on the Harbour Line and the Central Railway's Karjat route, and the Atal Setu has cut the drive to Mumbai's eastern suburbs. The gap between the asking rate and the registered rate is the room a buyer has to negotiate.</p><h2>What to check before you buy</h2><p>Check the RERA registration for the specific project and the phase, and ask how far the building is from the airport boundary. The airport is the reason for the price, and the distance to it is the thing that varies most.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/panvel",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/mumbai-skyline-sail.webp",
+  "image_alt": "Mumbai's skyline with sail boats in the foreground",
+  "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_and_Sail_boats.jpg",
+  "published_at": "2026-12-25T17:56:00+05:30",
+  "updated_at": "2026-12-25T17:56:00+05:30"
+}

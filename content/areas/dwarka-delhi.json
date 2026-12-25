@@ -1,0 +1,33 @@
+{
+  "slug": "dwarka-delhi",
+  "name": "Dwarka",
+  "city": "delhi-ncr",
+  "city_name": "Delhi NCR",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "Delhi's planned sub-city on the airport side, where apartments average Rs 15,800 a sq ft and rates rose 1.5% over the quarter.",
+  "rate": {
+    "value": "Rs 15,800",
+    "unit": "per sq ft asking, apartments",
+    "period": "September 2026",
+    "change": "+1.5% over the quarter",
+    "source_name": "Squareyards, Delhi rates",
+    "source_url": "https://www.squareyards.com/property-rates-in-delhi"
+  },
+  "body": "<p>Dwarka is the sub-city built west of Delhi's airport, laid out in sectors with wide roads and a metro line of its own. It has the largest organised housing stock in Delhi, mostly co-operative group housing societies built between 1995 and 2015.</p><h2>What it costs</h2><p>Asking rates averaged Rs 15,800 a sq ft, up 1.5% over the quarter, according to Squareyards' Delhi rate page for the September 2026 quarter. A 1,000 sq ft flat is about Rs 1.58 crore.</p><h2>What is there</h2><p>The Blue Line runs through Dwarka, and the airport is a short drive. The expressway link at Dwarka connects it to Gurgaon's Dwarka Expressway corridor, which has become the more expensive side of the same road.</p><h2>What to check before you buy</h2><p>In a society building, ask for the share certificate, the maintenance dues and the society's registration. A flat with dues attached travels with them.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards, Delhi rates",
+      "url": "https://www.squareyards.com/property-rates-in-delhi",
+      "date": "September 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/delhi-skyline-01.webp",
+  "image_alt": "The Delhi skyline seen across the city's rooftops",
+  "image_credit": "Photo: Fredericknoronha / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Delhi_skyline._01.jpg",
+  "published_at": "2026-12-25T17:50:00+05:30",
+  "updated_at": "2026-12-25T17:50:00+05:30"
+}

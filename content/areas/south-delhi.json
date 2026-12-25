@@ -1,0 +1,33 @@
+{
+  "slug": "south-delhi",
+  "name": "South Delhi",
+  "city": "delhi-ncr",
+  "city_name": "Delhi NCR",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "Delhi's most expensive residential sub-market, where apartments average Rs 34,450 a sq ft after a 35.8% rise over the quarter.",
+  "rate": {
+    "value": "Rs 34,450",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+35.79% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/south-delhi"
+  },
+  "body": "<p>South Delhi covers the colonies from Greater Kailash and Saket across to Vasant Kunj and Hauz Khas. Most of the housing is builder floors and low-rise colonies rather than towers, and new supply comes from redevelopment of plots.</p><h2>What it costs</h2><p>Asking rates averaged Rs 34,450 a sq ft, up 35.79% over the quarter, according to Squareyards. A 1,000 sq ft floor is about Rs 3.4 crore at that rate, which is why the sub-market is dominated by buyers trading an existing property.</p><h2>What is there</h2><p>South Delhi's value is the built environment and the addresses: schools, hospitals, markets and the metro are all in place, and the airport is close. There is almost no land, so the supply is whatever gets rebuilt.</p><h2>What to check before you buy</h2><p>For a builder floor, check the sanction and completion documents for the floor, the ownership of the land beneath it, and whether the floor has its own electricity and water connection. A floor sold without these is a dispute waiting.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/south-delhi",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/delhi-skyline-01.webp",
+  "image_alt": "The Delhi skyline seen across the city's rooftops",
+  "image_credit": "Photo: Fredericknoronha / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Delhi_skyline._01.jpg",
+  "published_at": "2026-12-25T17:48:00+05:30",
+  "updated_at": "2026-12-25T17:48:00+05:30"
+}

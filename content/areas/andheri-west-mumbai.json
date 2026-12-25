@@ -1,0 +1,33 @@
+{
+  "slug": "andheri-west-mumbai",
+  "name": "Andheri West",
+  "city": "mumbai",
+  "city_name": "Mumbai",
+  "kind": "Suburb",
+  "status": "published",
+  "dek": "Mumbai's western suburb behind the airport, where flats average Rs 41,400 a sq ft and asking rates rose 3.6% over the quarter.",
+  "rate": {
+    "value": "Rs 41,400",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+3.55% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/andheri-west-mumbai"
+  },
+  "body": "<p>Andheri West runs from the railway line to the sea at Versova, and it holds the densest mix of housing, offices and studios in Mumbai's western suburbs. The airport and the metro lines that feed it are the anchors.</p><h2>What it costs</h2><p>Asking rates averaged Rs 41,400 a sq ft, up 3.55% over the quarter, according to Squareyards. A 500 sq ft one-bedroom is about Rs 2.07 crore at that rate, before stamp duty.</p><h2>What is there</h2><p>Andheri is on the Western Line, with the metro and the airport close by, which is why it is the most liquid rental market in the suburbs. New supply comes from redevelopment of old buildings rather than from open land.</p><h2>What to check before you buy</h2><p>For a redevelopment purchase, ask for the permanent alternative accommodation terms and the corpus the developer has funded. A redevelopment flat is a promise about a building that does not exist yet.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/andheri-west-mumbai",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/mumbai-skyline-sail.webp",
+  "image_alt": "Mumbai's skyline with sail boats in the foreground",
+  "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_and_Sail_boats.jpg",
+  "published_at": "2026-12-25T17:53:00+05:30",
+  "updated_at": "2026-12-25T17:53:00+05:30"
+}

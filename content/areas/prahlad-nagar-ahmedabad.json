@@ -1,0 +1,33 @@
+{
+  "slug": "prahlad-nagar-ahmedabad",
+  "name": "Prahlad Nagar",
+  "city": "ahmedabad",
+  "city_name": "Ahmedabad",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The office and apartment belt off S.G. Highway where flats average Rs 8,200 a sq ft, up 3.3% over the quarter.",
+  "rate": {
+    "value": "Rs 8,200",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+3.31% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/prahlad-nagar-ahmedabad"
+  },
+  "body": "<p>Prahlad Nagar is the western Ahmedabad neighbourhood built around the S.G. Highway office belt. It has a mix of apartment schemes, corporate offices and the retail that serves them.</p><h2>What it costs</h2><p>Asking rates averaged Rs 8,200 a sq ft, up 3.31% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 82 lakh.</p><h2>What is there</h2><p>The S.G. Highway gives it the quickest road access in the city, and the offices along the highway provide the tenant base. Ahmedabad's BRTS runs on the corridor, and the metro's north-south line is further east.</p><h2>What to check before you buy</h2><p>For an investment purchase, ask what the scheme's service charge covers and how many flats are owner-occupied. A building that is mostly rented has a different maintenance record from one that is not.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/prahlad-nagar-ahmedabad",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/ahmedabad-sg-highway.webp",
+  "image_alt": "Glass office towers along the S.G. Highway in Ahmedabad",
+  "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg",
+  "published_at": "2026-12-25T18:04:00+05:30",
+  "updated_at": "2026-12-25T18:04:00+05:30"
+}

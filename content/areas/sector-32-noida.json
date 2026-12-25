@@ -1,0 +1,33 @@
+{
+  "slug": "sector-32-noida",
+  "name": "Sector 32",
+  "city": "noida",
+  "city_name": "Noida",
+  "kind": "Sector",
+  "status": "published",
+  "dek": "Central Noida's oldest commercial and residential sector, where flats average Rs 17,350 a sq ft, up 9.8% over the quarter.",
+  "rate": {
+    "value": "Rs 17,350",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+9.82% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/sector-32-noida"
+  },
+  "body": "<p>Sector 32 is in the middle of Noida's original sectors, near the city centre and the Sector 32 commercial belt. It is a built-up sector where the housing stock is old by Noida standards and redevelopment is the story rather than new launch.</p><h2>What it costs</h2><p>Asking rates averaged Rs 17,350 a sq ft, up 9.82% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 1.73 crore, which is central Noida pricing.</p><h2>What is there</h2><p>The sector has the metro, the commercial belt and the older civic infrastructure around it. That is the trade: an older building in a location where everything works, against a newer building further out.</p><h2>What to check before you buy</h2><p>In an older building, check the structural condition and the lease or ownership status of the land. Several Noida sectors have plots on leasehold terms that affect a resale.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/sector-32-noida",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/noida-hilton-view.webp",
+  "image_alt": "An expressway interchange beside a river, seen from above in Noida",
+  "image_credit": "Photo: Edmund Gall / Wikimedia Commons, CC BY-SA 2.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:View_of_Noida_city_from_the_Hilton_Noida.jpg",
+  "published_at": "2026-12-25T17:47:00+05:30",
+  "updated_at": "2026-12-25T17:47:00+05:30"
+}

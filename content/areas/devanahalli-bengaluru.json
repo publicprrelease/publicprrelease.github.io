@@ -1,0 +1,33 @@
+{
+  "slug": "devanahalli-bengaluru",
+  "name": "Devanahalli",
+  "city": "bengaluru",
+  "city_name": "Bengaluru",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The northern airport belt where flats average Rs 10,350 a sq ft, up 7.75% over the quarter, the fastest rise on this list.",
+  "rate": {
+    "value": "Rs 10,350",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+7.75% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/devanahalli-bangalore"
+  },
+  "body": "<p>Devanahalli is the town north of Bengaluru around the international airport, and the belt around it has become the city's newest growth corridor. Most of the housing is recent or under construction.</p><h2>What it costs</h2><p>Asking rates averaged Rs 10,350 a sq ft, up 7.75% over the quarter, with the registered rate at Rs 6,250, according to Squareyards. A 1,000 sq ft flat is about Rs 1.04 crore.</p><h2>What is there</h2><p>The airport and the expressway to it are the anchor, with the proposed business park belt and the KIADB industrial areas around Devanahalli. The corridor is a bet on employment arriving; today most residents commute south.</p><h2>What to check before you buy</h2><p>Ask what has actually been built of the commercial and industrial projects announced around the airport, and check the RERA date for the phase you are buying. This is a corridor priced on a plan.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/devanahalli-bangalore",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/apartments-under-construction.webp",
+  "image_alt": "Apartment blocks under construction",
+  "image_credit": "Photo: Oviyan2014 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Under_construction_residential_Buildings.jpg",
+  "published_at": "2026-12-25T18:02:00+05:30",
+  "updated_at": "2026-12-25T18:02:00+05:30"
+}

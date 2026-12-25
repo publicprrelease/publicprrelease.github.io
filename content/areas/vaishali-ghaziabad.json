@@ -1,0 +1,33 @@
+{
+  "slug": "vaishali-ghaziabad",
+  "name": "Vaishali",
+  "city": "delhi-ncr",
+  "city_name": "Delhi NCR",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The Ghaziabad sector at the end of the Blue Line, where flats average Rs 10,373 a sq ft.",
+  "rate": {
+    "value": "Rs 10,373",
+    "unit": "per sq ft asking, apartments",
+    "period": "July to September 2026",
+    "change": "+5% over the quarter",
+    "source_name": "Magicbricks, Ghaziabad rates",
+    "source_url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Ghaziabad"
+  },
+  "body": "<p>Vaishali is in Ghaziabad, on the Delhi border, and it is the eastern terminus of the Blue Line. The sector was built out through the 2000s and is now a settled middle-income market with a metro terminus at its centre.</p><h2>What it costs</h2><p>Asking rates averaged Rs 10,373 a sq ft in the July to September 2026 quarter, up 5% over the quarter, according to Magicbricks. A 1,000 sq ft flat is about Rs 1.04 crore.</p><h2>What is there</h2><p>The Blue Line puts the whole of Delhi's central axis within a single train ride, which is the sector's main advantage over the newer Ghaziabad sectors further out. The trade-off is a building stock that is now 15 to 20 years old.</p><h2>What to check before you buy</h2><p>Ask about the society's structural audit and the status of its lift and water systems. In a building of that age, the repair bill is the hidden cost.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Magicbricks, Ghaziabad rates",
+      "url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Ghaziabad",
+      "date": "July to September 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/indirapuram.webp",
+  "image_alt": "Apartment blocks in Indirapuram, Ghaziabad",
+  "image_credit": "Photo: Mnstwr2418 / Wikimedia Commons, CC BY-SA 3.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Indirapuram.jpg",
+  "published_at": "2026-12-25T17:51:00+05:30",
+  "updated_at": "2026-12-25T17:51:00+05:30"
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "sector-24-golf-course-road-gurgaon",
+  "name": "Sector 24, Golf Course Road",
+  "city": "gurgaon",
+  "city_name": "Gurgaon",
+  "kind": "Sector",
+  "status": "published",
+  "dek": "A small sector off Golf Course Road where flats average Rs 22,101 a sq ft, among the highest asking rates in Gurgaon.",
+  "rate": {
+    "value": "Rs 22,101",
+    "unit": "per sq ft asking, apartments",
+    "period": "July to September 2026",
+    "change": "+5% over the quarter",
+    "source_name": "Magicbricks, Gurgaon rates",
+    "source_url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Gurgaon"
+  },
+  "body": "<p>Sector 24 sits off Golf Course Road, next to DLF's phases and close to the Sikanderpur interchange, which is where the Rapid Metro meets NH-48. It is a settled address with little new supply.</p><h2>What it costs</h2><p>Asking rates averaged Rs 22,101 a sq ft in the July to September 2026 quarter, up 5% over the quarter, according to Magicbricks. A 1,000 sq ft flat at that rate is about Rs 2.2 crore.</p><h2>What is there</h2><p>The sector's value is location: Golf Course Road, the Rapid Metro and NH-48 are all within a few minutes, and the office belt at Cyber City is a short drive. Almost everything on the market here is resale.</p><h2>What to check before you buy</h2><p>In a resale market, the age of the building and the state of the society's maintenance fund matter more than the address. Ask for the last three years of maintenance accounts and the sinking fund balance.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Magicbricks, Gurgaon rates",
+      "url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Gurgaon",
+      "date": "July to September 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/gurgaon-financial-district.webp",
+  "image_alt": "Towers under construction near the Financial District in Gurgaon",
+  "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Highrises_under_construction_near_Financial_district.jpg",
+  "published_at": "2026-12-25T17:43:00+05:30",
+  "updated_at": "2026-12-25T17:43:00+05:30"
+}

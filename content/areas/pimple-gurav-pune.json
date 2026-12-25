@@ -1,0 +1,33 @@
+{
+  "slug": "pimple-gurav-pune",
+  "name": "Pimple Gurav",
+  "city": "pune",
+  "city_name": "Pune",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The north-western suburb between the city and Pimpri-Chinchwad, where flats average Rs 8,969 a sq ft.",
+  "rate": {
+    "value": "Rs 8,969",
+    "unit": "per sq ft asking, apartments",
+    "period": "July to September 2026",
+    "change": "+5% over the quarter",
+    "source_name": "Magicbricks, Pune rates",
+    "source_url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Pune"
+  },
+  "body": "<p>Pimple Gurav sits on the road between Pune and Pimpri-Chinchwad, north-west of the city centre. It is a middle-income suburb with a mix of older societies and new schemes, and it serves both the city and the industrial belt.</p><h2>What it costs</h2><p>Asking rates averaged Rs 8,969 a sq ft in the July to September 2026 quarter, up 5% over the quarter, according to Magicbricks. A 1,000 sq ft flat is about Rs 90 lakh.</p><h2>What is there</h2><p>The old Mumbai-Pune road and the Nashik road run past it, and the metro's Line 1 reaches Pimpri-Chinchwad to the north. The airport is on the eastern side of the city, which makes this a cross-city commute.</p><h2>What to check before you buy</h2><p>Ask which municipal body the building falls under, Pune or Pimpri-Chinchwad. The two corporations have different property tax and building rules, and the boundary runs through this belt.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Magicbricks, Pune rates",
+      "url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Pune",
+      "date": "July to September 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/pune-camp-skyline.webp",
+  "image_alt": "Low-rise housing and tree cover in Pune's Camp area",
+  "image_credit": "Photo: Ganesh Dhamodkar / Wikimedia Commons, CC BY 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Skyline_of_Pune_Camp_Area.jpg",
+  "published_at": "2026-12-25T18:12:00+05:30",
+  "updated_at": "2026-12-25T18:12:00+05:30"
+}

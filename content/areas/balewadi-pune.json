@@ -1,0 +1,33 @@
+{
+  "slug": "balewadi-pune",
+  "name": "Balewadi",
+  "city": "pune",
+  "city_name": "Pune",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The western Pune address around the sports complex, where flats average Rs 16,700 a sq ft, up 9.2% over the quarter.",
+  "rate": {
+    "value": "Rs 16,700",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+9.15% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/balewadi-pune"
+  },
+  "body": "<p>Balewadi sits on Pune's western edge, around the Shree Shiv Chhatrapati Sports Complex, between Baner and Hinjewadi. It has become one of the city's premium addresses on the back of the IT belt next door.</p><h2>What it costs</h2><p>Asking rates averaged Rs 16,700 a sq ft, up 9.15% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 1.67 crore, which is the top of Pune's apartment market outside the central neighbourhoods.</p><h2>What is there</h2><p>The Mumbai-Bengaluru highway and the Baner road connect it to the city, and Hinjewadi's IT parks are a short drive. The metro's Line 3 runs along the highway corridor towards Hinjewadi.</p><h2>What to check before you buy</h2><p>Ask about the building's parking and the road access to the highway. The western belt's internal roads have not kept pace with the towers, and a project's approach road is part of what you are buying.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/balewadi-pune",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/pune-west-skyline.webp",
+  "image_alt": "The Pune skyline seen from the west of the city",
+  "image_credit": "Photo: Ujjawal.Gayakwad / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Pune_West_skyline_-_March_2017.jpg",
+  "published_at": "2026-12-25T18:08:00+05:30",
+  "updated_at": "2026-12-25T18:08:00+05:30"
+}

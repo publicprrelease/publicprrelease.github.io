@@ -1,0 +1,33 @@
+{
+  "slug": "ambegaon-pune",
+  "name": "Ambegaon",
+  "city": "pune",
+  "city_name": "Pune",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The southern Pune suburb on the Katraj road, where flats average Rs 8,700 a sq ft.",
+  "rate": {
+    "value": "Rs 8,700",
+    "unit": "per sq ft asking, apartments",
+    "period": "November 2026",
+    "change": "+2.44% over the quarter",
+    "source_name": "Squareyards locality page, November 2026",
+    "source_url": "https://www.squareyards.com/property-rates/ambegaon-pune"
+  },
+  "body": "<p>Ambegaon is on Pune's southern side, along the Katraj road towards the highway, and it is one of the city's more affordable established suburbs. The housing is a mix of societies and newer schemes.</p><h2>What it costs</h2><p>Asking rates averaged Rs 8,700 a sq ft in November 2026, up 2.44% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 87 lakh.</p><h2>What is there</h2><p>The Katraj road and the bypass connect it to the city and to the Mumbai-Bengaluru highway. The hills to the south limit how far the suburb can grow, which keeps the supply finite.</p><h2>What to check before you buy</h2><p>Ask about water supply and the drainage at the foot of the hills. The southern suburbs take the runoff, and a low-lying plot is a monsoon problem.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, November 2026",
+      "url": "https://www.squareyards.com/property-rates/ambegaon-pune",
+      "date": "November 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/pune-camp-skyline.webp",
+  "image_alt": "Low-rise housing and tree cover in Pune's Camp area",
+  "image_credit": "Photo: Ganesh Dhamodkar / Wikimedia Commons, CC BY 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Skyline_of_Pune_Camp_Area.jpg",
+  "published_at": "2026-12-25T18:10:00+05:30",
+  "updated_at": "2026-12-25T18:10:00+05:30"
+}

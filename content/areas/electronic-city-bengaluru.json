@@ -1,0 +1,33 @@
+{
+  "slug": "electronic-city-bengaluru",
+  "name": "Electronic City",
+  "city": "bengaluru",
+  "city_name": "Bengaluru",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The southern electronics belt where flats average Rs 9,300 a sq ft, the cheapest of Bengaluru's main employment corridors.",
+  "rate": {
+    "value": "Rs 9,300",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+3.46% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/electronic-city-bangalore"
+  },
+  "body": "<p>Electronic City is the township built around the electronics and IT parks on Bengaluru's southern edge, along the Hosur Road. It has its own office base, which makes it one of the few corridors where people can live close to work.</p><h2>What it costs</h2><p>Asking rates averaged Rs 9,300 a sq ft, up 3.46% over the quarter, with the registered rate at Rs 6,700 and rent at Rs 37 a sq ft a month, according to Squareyards. A 1,000 sq ft flat is about Rs 93 lakh.</p><h2>What is there</h2><p>The elevated expressway on Hosur Road connects it to the city, and a metro line to Electronic City is under construction. Until it opens, the commute to central Bengaluru is the corridor's main weakness.</p><h2>What to check before you buy</h2><p>Ask about the water source and the society's borewell status. Electronic City's dependence on groundwater is the reason several buildings charge for tankers separately.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/electronic-city-bangalore",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/apartments-under-construction.webp",
+  "image_alt": "Apartment blocks under construction",
+  "image_credit": "Photo: Oviyan2014 / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Under_construction_residential_Buildings.jpg",
+  "published_at": "2026-12-25T18:01:00+05:30",
+  "updated_at": "2026-12-25T18:01:00+05:30"
+}

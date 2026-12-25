@@ -1,0 +1,48 @@
+{
+  "slug": "dwarka-expressway-gurgaon",
+  "name": "Dwarka Expressway",
+  "city": "gurgaon",
+  "city_name": "Gurgaon",
+  "kind": "Corridor",
+  "status": "published",
+  "dek": "Gurugram's northern corridor along the expressway, where capital values have risen 59% since late 2023 and 10,770 homes are still unsold.",
+  "rate": {
+    "value": "Rs 17,449",
+    "unit": "per sq ft, corridor average, Jul-Sep 2026",
+    "period": "July to September 2026",
+    "source_name": "GHAR.tv Research",
+    "source_url": "https://www.ghar.tv/intelligence/dwarka-expressway-gurugram-premium-corridor-capital-values-rise-59-percent/artgi3775"
+  },
+  "body": "<p>The Dwarka Expressway corridor runs along the northern edge of Gurugram, from the Delhi border towards the Manesar belt, and it is where a large share of the city's new supply has gone up since 2020. The road itself, built as an expressway link to Dwarka in Delhi, is the reason the sectors along it exist as a market rather than as farmland.</p><h2>What has happened to prices</h2><p>Capital values rose 59 per cent between late 2023 and the July to September 2026 quarter, from an average of Rs 10,955 a sq ft to Rs 17,449, according to GHAR.tv Research. Growth in the latest quarter was 8.1 per cent year on year, slower than the earlier rally, and rents rose 11 per cent over the year, ahead of capital growth.</p><p>The corridor's most sought-after band is Rs 1.5 crore to Rs 3 crore, with the three-bedroom the preferred configuration. At the top end, homes above Rs 10 crore worth Rs 8,347 crore sold in 2025, against Rs 383 crore in 2024.</p><h2>What is for sale</h2><p>There were 10,770 unsold homes on the corridor at the time of the research, about 18 months of sales, with a shortage of stock below Rs 1 crore. New launches along the corridor in December included Signature Global's plan for three luxury projects in the March quarter and Max Estates' Estate 361, a 2025 launch that publishes no possession date on its page.</p>",
+  "connectivity": [
+    "The Dwarka Expressway connects the corridor to Dwarka in Delhi and to the Delhi airport, and runs on to the Manesar belt.",
+    "The corridor's sectors sit between the expressway and the older Golf Course Road market to the south-east."
+  ],
+  "launches": [
+    {
+      "text": "Signature Global says three luxury projects in the March quarter will carry it to a Rs 10,000 crore pre-sales target this financial year.",
+      "source_name": "Times of India",
+      "source_url": "https://timesofindia.indiatimes.com/",
+      "date": "24 December 2026"
+    },
+    {
+      "text": "Estate 361 by Max Estates is a 2025 launch on the corridor with four-bedroom homes and more than 2 lakh sq ft of amenities.",
+      "source_name": "Max Estates",
+      "source_url": "https://maxestates.in/",
+      "date": "December 2026"
+    }
+  ],
+  "sources": [
+    {
+      "name": "GHAR.tv Research",
+      "url": "https://www.ghar.tv/intelligence/dwarka-expressway-gurugram-premium-corridor-capital-values-rise-59-percent/artgi3775",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/dwarka-expressway.webp",
+  "image_alt": "The Dwarka Expressway with towers alongside it",
+  "image_credit": "Photo: Baba Ovian / Wikimedia Commons, CC BY-SA 3.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Dwarka_Expressway.jpg",
+  "published_at": "2026-12-25T17:20:00+05:30",
+  "updated_at": "2026-12-25T17:20:00+05:30"
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "sector-150-noida",
+  "name": "Sector 150",
+  "city": "noida",
+  "city_name": "Noida",
+  "kind": "Sector",
+  "status": "published",
+  "dek": "Noida's greenest large sector, along the expressway, where flats average Rs 12,450 a sq ft and asking rates rose 1.16% over the quarter.",
+  "rate": {
+    "value": "Rs 12,450",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "+1.16% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/sector-150-noida"
+  },
+  "body": "<p>Sector 150 sits on the Noida-Greater Noida Expressway, at the southern edge of Noida, and it was planned with a large green belt and low density. It is the sector most of Noida's premium launches have gone to since 2018.</p><h2>What it costs</h2><p>Asking rates averaged Rs 12,450 a sq ft, up 1.16% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 1.25 crore at that rate, which is below Sector 94 and well below central Noida.</p><h2>What is there</h2><p>The sector's access is the expressway, which puts it about 20 minutes from the Noida city centre end and about 40 from Delhi. The Noida Metro's Aqua Line runs along the expressway corridor. Schools and hospitals inside the sector are still thin, and residents drive for most services.</p><h2>What to check before you buy</h2><p>Ask what the developer's occupancy record is on earlier phases, and check the sector's registry status. A large sector with several promoters means the quality of delivery varies building by building.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/sector-150-noida",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/noida-sector78.webp",
+  "image_alt": "Apartment towers in Noida at night",
+  "image_credit": "Photo: Divyendu Raj Sharma / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Noida_Sector_78-76_Skyline_night_view.jpg",
+  "published_at": "2026-12-25T17:44:00+05:30",
+  "updated_at": "2026-12-25T17:44:00+05:30"
+}

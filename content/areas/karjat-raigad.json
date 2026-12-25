@@ -1,0 +1,33 @@
+{
+  "slug": "karjat-raigad",
+  "name": "Karjat",
+  "city": "mumbai",
+  "city_name": "Mumbai",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The Raigad town on the Mumbai-Pune line, where apartments average Rs 4,950 a sq ft and villas Rs 9,600.",
+  "rate": {
+    "value": "Rs 4,950",
+    "unit": "per sq ft asking, apartments (villas Rs 9,600)",
+    "period": "November 2026",
+    "change": "-20.77% for apartments over the period",
+    "source_name": "Squareyards locality page, November 2026",
+    "source_url": "https://www.squareyards.com/property-rates/karjat-navi-mumbai"
+  },
+  "body": "<p>Karjat sits in the hills of Raigad district on the Mumbai-Pune railway line, about two hours from Mumbai by train. The market here is weekend homes, plotted developments and resort-style villas rather than city housing.</p><h2>What it costs</h2><p>Apartments averaged Rs 4,950 a sq ft and villas Rs 9,600 in November 2026, with the apartment average down 20.77% and the villa average up 3.03%, according to Squareyards. Ready-to-move stock averaged Rs 8,500 a sq ft.</p><h2>What is there</h2><p>The town is on the Central Railway's Karjat route, with the Panvel-Karjat line under construction, and the Mumbai-Pune expressway passes nearby. The attraction is the hills and the monsoon, and the constraint is that almost nothing here is a primary home.</p><h2>What to check before you buy</h2><p>For a plotted development, check the title, the NA (non-agricultural) conversion and the RERA registration of the plotted project. Hill land in Raigad carries restrictions that a sales office will not volunteer.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, November 2026",
+      "url": "https://www.squareyards.com/property-rates/karjat-navi-mumbai",
+      "date": "November 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/karjat-hills.webp",
+  "image_alt": "The hills around Karjat in Raigad district",
+  "image_credit": "Photo: Udaykumar PR / Wikimedia Commons, CC BY 3.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Karjat_-_Murbad_Rd,_Neral,_Maharashtra_410101,_India_-_panoramio_(1).jpg",
+  "published_at": "2026-12-25T17:57:00+05:30",
+  "updated_at": "2026-12-25T17:57:00+05:30"
+}

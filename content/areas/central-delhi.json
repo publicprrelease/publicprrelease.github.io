@@ -1,0 +1,33 @@
+{
+  "slug": "central-delhi",
+  "name": "Central Delhi",
+  "city": "delhi-ncr",
+  "city_name": "Delhi NCR",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The Lutyens belt and the colonies around it, where apartments average Rs 22,950 a sq ft and asking rates fell 3.4% over the quarter.",
+  "rate": {
+    "value": "Rs 22,950",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "-3.39% over the quarter",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/central-delhi"
+  },
+  "body": "<p>Central Delhi runs from the Lutyens bungalow zone through Karol Bagh, Paharganj and the older colonies around Connaught Place. The housing stock is mixed: large bungalows, government quarters and dense commercial-residential streets.</p><h2>What it costs</h2><p>Asking rates averaged Rs 22,950 a sq ft, down 3.39% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 2.3 crore, though the range across the district is far wider than the average suggests.</p><h2>What is there</h2><p>Central Delhi is where the metro converges, and almost everything is within walking distance of a station. The trade-off is congestion and a building stock that is old and often mixed-use.</p><h2>What to check before you buy</h2><p>Check the land use and the sanctioned use of the property. A flat above a shop in a residential area may be trading on a use that is not sanctioned, which becomes a problem at resale or with a lender.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/central-delhi",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/old-delhi-jama.webp",
+  "image_alt": "Rooftops of old Delhi with taller buildings on the horizon",
+  "image_credit": "Photo: Vyacheslav Argenberg / Wikimedia Commons, CC BY 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Old_Delhi_city_skyline_from_Jama_Masjid,_Delhi,_India.jpg",
+  "published_at": "2026-12-25T17:49:00+05:30",
+  "updated_at": "2026-12-25T17:49:00+05:30"
+}

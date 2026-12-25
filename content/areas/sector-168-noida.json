@@ -1,0 +1,33 @@
+{
+  "slug": "sector-168-noida",
+  "name": "Sector 168",
+  "city": "noida",
+  "city_name": "Noida",
+  "kind": "Sector",
+  "status": "published",
+  "dek": "A newer sector on the expressway belt where flats average Rs 10,650 a sq ft, up 10.35% over the quarter.",
+  "rate": {
+    "value": "Rs 10,650",
+    "unit": "per sq ft asking, apartments",
+    "period": "November 2026",
+    "change": "+10.35% over the quarter",
+    "source_name": "Squareyards locality page, November 2026",
+    "source_url": "https://www.squareyards.com/property-rates/sector-168-noida"
+  },
+  "body": "<p>Sector 168 is one of the sectors added in Noida's later phase of development, along the Noida-Greater Noida Expressway. Most of its stock is under construction or recently delivered.</p><h2>What it costs</h2><p>Asking rates averaged Rs 10,650 a sq ft in November 2026, up 10.35% over the quarter, according to Squareyards. A 1,000 sq ft flat is about Rs 1.07 crore.</p><h2>What is there</h2><p>The sector's access is the expressway, and its neighbours are Sector 150 and the Jaypee Greens belt. Services inside the sector are still arriving, and the nearest established markets are a drive away.</p><h2>What to check before you buy</h2><p>For an under-construction purchase, the registered completion date on the UP-RERA record is the date that counts, not the one in the brochure. Check the promoter's other registered projects for delivery history.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, November 2026",
+      "url": "https://www.squareyards.com/property-rates/sector-168-noida",
+      "date": "November 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/greater-noida-expressway.webp",
+  "image_alt": "The Greater Noida expressway",
+  "image_credit": "Photo: ⌡K / Wikimedia Commons, CC BY-SA 2.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Greaternoida_expressway_Q2.jpg",
+  "published_at": "2026-12-25T17:46:00+05:30",
+  "updated_at": "2026-12-25T17:46:00+05:30"
+}

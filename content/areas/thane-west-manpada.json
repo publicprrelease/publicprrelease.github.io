@@ -1,0 +1,33 @@
+{
+  "slug": "thane-west-manpada",
+  "name": "Thane West (Manpada)",
+  "city": "mumbai",
+  "city_name": "Mumbai",
+  "kind": "Suburb",
+  "status": "published",
+  "dek": "The lake-side belt of Thane where flats average Rs 17,242 a sq ft, the mid-market alternative to Mumbai's suburbs.",
+  "rate": {
+    "value": "Rs 17,242",
+    "unit": "per sq ft asking, apartments",
+    "period": "July to September 2026",
+    "change": "+7% over the quarter",
+    "source_name": "Magicbricks, Thane rates",
+    "source_url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Thane"
+  },
+  "body": "<p>Manpada is in the western part of Thane, close to the lakes and the Ghodbunder Road corridor. Thane has become the first stop for Mumbai buyers priced out of the suburbs, and Manpada is one of its established residential pockets.</p><h2>What it costs</h2><p>Asking rates averaged Rs 17,242 a sq ft in the July to September 2026 quarter, up 7% over the quarter, according to Magicbricks. A 700 sq ft two-bedroom is about Rs 1.2 crore.</p><h2>What is there</h2><p>Thane is on the Central Line, and the Ghodbunder Road corridor connects it to the western suburbs and the Mumbai-Nashik highway. The metro's Thane line is being extended, which is the main infrastructure story for the belt.</p><h2>What to check before you buy</h2><p>Ask how the building gets water. Thane's supply is a mix of municipal lines and tankers, and a building dependent on tankers carries a monthly cost that a brochure leaves out.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Magicbricks, Thane rates",
+      "url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Thane",
+      "date": "July to September 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/mumbai-skyline-sail.webp",
+  "image_alt": "Mumbai's skyline with sail boats in the foreground",
+  "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_and_Sail_boats.jpg",
+  "published_at": "2026-12-25T17:55:00+05:30",
+  "updated_at": "2026-12-25T17:55:00+05:30"
+}

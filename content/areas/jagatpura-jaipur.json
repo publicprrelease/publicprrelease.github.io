@@ -1,0 +1,33 @@
+{
+  "slug": "jagatpura-jaipur",
+  "name": "Jagatpura",
+  "city": "jaipur",
+  "city_name": "Jaipur",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "The southern growth belt near the airport road, where flats average Rs 5,375 a sq ft.",
+  "rate": {
+    "value": "Rs 5,375",
+    "unit": "per sq ft asking, apartments",
+    "period": "July to September 2026",
+    "change": "+4% over the quarter",
+    "source_name": "Magicbricks, Jaipur rates",
+    "source_url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Jaipur"
+  },
+  "body": "<p>Jagatpura is on Jaipur's southern edge, along the Tonk road and close to the airport. It is where a large share of the city's new group housing and plotted supply has gone in the last decade.</p><h2>What it costs</h2><p>Asking rates averaged Rs 5,375 a sq ft in the July to September 2026 quarter, up 4% over the quarter, according to Magicbricks. A 1,000 sq ft flat is about Rs 54 lakh.</p><h2>What is there</h2><p>The airport and the Tonk road corridor are the access, and the area is close to the Sitapura industrial belt. The metro's extension towards the south is the infrastructure story to watch.</p><h2>What to check before you buy</h2><p>Check the RERA registration and the delivery record of the promoter, and look at how much of the surrounding land is still vacant. Jagatpura is being built out in phases, and a flat bought now can sit beside a construction site for years.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Magicbricks, Jaipur rates",
+      "url": "https://www.magicbricks.com/Property-Rates-Trends/ALL-RESIDENTIAL-rates-in-Jaipur",
+      "date": "July to September 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/jaipur-hill-view.webp",
+  "image_alt": "Jaipur's low-rise housing and the Aravalli hills, seen from a ridge above the city",
+  "image_credit": "Photo: Lamba y / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Hill_view_of_jpr.jpg",
+  "published_at": "2026-12-25T18:16:00+05:30",
+  "updated_at": "2026-12-25T18:16:00+05:30"
+}

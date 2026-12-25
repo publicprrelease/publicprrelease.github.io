@@ -1,0 +1,33 @@
+{
+  "slug": "c-scheme-jaipur",
+  "name": "C Scheme",
+  "city": "jaipur",
+  "city_name": "Jaipur",
+  "kind": "Sub-market",
+  "status": "published",
+  "dek": "Central Jaipur's most expensive address, where flats average Rs 13,300 a sq ft.",
+  "rate": {
+    "value": "Rs 13,300",
+    "unit": "per sq ft asking, apartments",
+    "period": "December 2026",
+    "change": "the page gives no quarterly change",
+    "source_name": "Squareyards locality page, December 2026",
+    "source_url": "https://www.squareyards.com/property-rates/c-scheme-jaipur"
+  },
+  "body": "<p>C Scheme is the old-money address in central Jaipur, laid out in the 1950s with wide roads and large plots, between Ashok Marg and the JLN Marg. It holds a mix of bungalows, low-rise apartments and offices.</p><h2>What it costs</h2><p>Asking rates averaged Rs 13,300 a sq ft, according to Squareyards. A 1,000 sq ft flat is about Rs 1.33 crore, the highest apartment rate of the Jaipur areas on this site.</p><h2>What is there</h2><p>The metro runs along the edge of the scheme, and the city's best schools, hospitals and retail are within a short drive. There is almost no new construction; the supply is resale and redevelopment.</p><h2>What to check before you buy</h2><p>Check the plot's sanctioned use and the building's age. In a scheme of this age, a redevelopment or a change-of-use application on the plot next door can change what your building is worth.</p>",
+  "connectivity": [],
+  "launches": [],
+  "sources": [
+    {
+      "name": "Squareyards locality page, December 2026",
+      "url": "https://www.squareyards.com/property-rates/c-scheme-jaipur",
+      "date": "December 2026"
+    }
+  ],
+  "image_url": "/assets/img/news/jaipur-hawa-mahal.webp",
+  "image_alt": "Hawa Mahal and the rooftops of the old city in Jaipur",
+  "image_credit": "Photo: TheLastCur8r / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Hawa_Mahal_skyline.jpg",
+  "published_at": "2026-12-25T18:15:00+05:30",
+  "updated_at": "2026-12-25T18:15:00+05:30"
+}
