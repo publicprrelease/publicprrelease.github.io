@@ -1,7 +1,7 @@
 // Extra site pages: blog index, author page, AI info, entity map (HTML + JSON), HTML sitemap.
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { CONTRIBUTOR, contributorAiInfoSection, contributorEntityRecord, contributorEntityHtml, renderContributorDesk } from "../src/content/contributor.mjs";
-import { DESK_NOTE } from "../src/content/desk-note.mjs";
+import { DESK_NOTE, deskSlides } from "../src/content/desk-note.mjs";
 import { seasonActive } from "./seasonal.mjs";
 
 const PAGE_LABELS = {
@@ -59,7 +59,7 @@ export function buildExtraPages(ctx) {
 <section class="section-block">
   <div class="section-head"><p class="cat-label">From the desk</p><h1 class="page-title">${esc(DESK_NOTE.title)}</h1></div>
   <p class="lead">${esc(DESK_NOTE.description)}</p>
-  <figure class="article-hero"><img src="${DESK_NOTE.image}" alt="${esc(DESK_NOTE.imageAlt)}" width="1200" height="675" fetchpriority="high"><figcaption class="image-credit">${esc(DESK_NOTE.credit)}</figcaption></figure>
+  ${deskSlides(esc)}
   ${DESK_NOTE.body.map((p) => `<p>${p}</p>`).join("\n  ")}
   <p class="source-line">${esc(DESK_NOTE.signoff)} <a href="/christmas-and-new-year/">Christmas and New Year in Indian real estate</a></p>
 </section>`
