@@ -2956,7 +2956,7 @@ window.PPR_CONFIG = ${JSON.stringify(
 </div>`
       })
     );
-    if (t.controlled && t.items.length + t.articles.length > 0) {
+    if (t.controlled && t.items.length > 0) {
       const latestMod = new Date(t.items[0].updated_at || t.items[0].published_at || t.items[0].submitted_at || Date.now())
         .toISOString()
         .split("T")[0];
