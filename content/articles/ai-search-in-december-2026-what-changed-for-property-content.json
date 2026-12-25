@@ -1,0 +1,76 @@
+{
+  "slug": "ai-search-in-december-2026-what-changed-for-property-content",
+  "title": "AI search in December 2026: what changed, and what it asks of a property page",
+  "dek": "Google began counting clicks from AI answers and opened the data to its API, published an official guide to ranking inside them, Cloudflare measured how much crawling is wasted, and OpenAI named what ChatGPT search weighs. No trick, but a different job for a project page.",
+  "category": "technology",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-25T11:45:00+05:30",
+  "updated_at": "2026-12-25T11:45:00+05:30",
+  "image_url": "/assets/img/news/data-centre-servers.webp",
+  "image_alt": "Rows of server racks in a data centre, cables running along the ceiling",
+  "image_credit": "Photo: BalticServers.com / Wikimedia Commons, CC BY-SA 3.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg",
+  "body": "<p>December is usually a quiet month for search. This one was not. In four weeks Google changed what it reports about AI answers, published an official guide to ranking inside them, and opened the data to its API; Cloudflare put numbers on how much crawling is wasted; OpenAI described, for the first time in a help page, what its search weighs. None of it is a trick that a property site can install. All of it changes what a project page has to do to be quoted.</p>\n\n<h2>Google started counting the clicks it used to hide</h2>\n<p>On 1 December, Google expanded its generative AI reporting in Search Console. Four things arrived at once: AI query groups with an impression share for each, clicks and click-through rate for content shown in AI Overviews and AI Mode, generative AI reporting for YouTube, Instagram, TikTok and X as \"platform properties\", and a single overview that adds website, social and video performance together.</p>\n<p>The query groups matter more than they look. Google says AI-driven searches are longer, more conversational and often one of a kind, so it will not expose individual queries on privacy grounds. Instead it groups them. A publisher who was told nothing about AI traffic in November can now see which clusters of questions his pages appear in, and how much of that cluster he holds. For a market where <a href=\"/news/ai-answers-take-one-in-seven-google-clicks-siege-media-study/\">AI answers already take one in seven clicks</a>, that is the first real measurement of the trade.</p>\n<p>On 9 December the same data reached the Search Console API through a new optional parameter, <code>scope=generativeAi</code>, returning clicks, impressions and CTR for the web, multimodal and Discover search types, with history back to 18 May 2026. Average position and query-level breakdowns are still excluded. In plain terms: an agency can now pull AI-answer performance into a dashboard by page and by country, instead of reading screenshots.</p>\n\n<h2>Google wrote the guide it spent a year saying was unnecessary</h2>\n<p>Also on 1 December, Google published a post titled \"How to be heard within the AI search conversation\", and a day later an official guide to optimising for generative AI features on Search. The message is deliberately unexciting: AI Overviews and AI Mode are built on the same ranking and quality systems as the ten blue links, so the SEO rules still hold.</p>\n<p>The details are the useful part. Google describes query fan-out, where one question becomes several related searches run in parallel, and retrieval-augmented generation, where pages from the index are pulled in to ground the answer. It notes that the average AI Mode query is about three times the length of a traditional search, and that the practice of improving a presence in these answers has no agreed name: AEO, GEO, AI SEO, all in use. It also says plainly that impressions, not just clicks, can be the goal, which is a different way of keeping score for a builder whose buyers ask an assistant before they ask a broker.</p>\n\n<h2>Cloudflare measured the crawl, and it is mostly repetition</h2>\n<p>Two Cloudflare posts in December are worth a site owner's time. On 8 December the company said it will turn on \"Share site and page insights\" for every site on its network, on every plan, from 15 January 2027, with a switch to opt out. In a pilot covering about 1% of its network, the signal helped OpenAI discover and index hundreds of millions of pages that were public but hard to find. For a small property site that is rarely linked, being easier to discover is the whole game.</p>\n<p>On 16 December Cloudflare published a measurement of wasted crawling. In the second half of November, 32% of requests from named crawlers were redundant, and so were 22% of the bytes sent back. Search crawlers were about twice as likely as training crawlers to repeat themselves, a third of requests against 17%. For HTML pages, 79% of those repeat requests reached the site's own server rather than being answered by Cloudflare's cache. And when a crawler came back within an hour, 64% of the time it found nothing new; across all intervals, three return visits in ten found the page unchanged.</p>\n<p>Cloudflare's own reading is not that crawlers are badly scheduled, but that they cannot tell in advance whether a page changed. That is a page-side problem as much as a crawler-side one: a price table or a RERA status that changes quietly, without a visible date, gives a crawler no reason to come back at the right moment.</p>\n\n<h2>Bots became the majority of page requests</h2>\n<p>Cloudflare's Radar year in review, published on 16 December, put the year in one line: about three in five HTML requests across its network came from bots, with human traffic still ahead across all content types combined. A property site's analytics panel, which counts only browsers that run its scripts, will never show this. It is happening anyway, and it is the traffic that decides whether the site is quoted.</p>\n\n<h2>OpenAI finally named its ranking factors</h2>\n<p>In the week before Christmas, OpenAI added a help page describing how ChatGPT search recommends and ranks results. It lists three factors: relevance to the subject of the search, recency, and intent, with a step-by-step guide ranking higher for \"how do I renew my passport\" than a form would. It says the assistant may turn a request into several queries, and that location and, when enabled, Memory can shape those queries, which means two people asking the same question can see different sources. It also says ChatGPT search may work with other search providers whose ranking systems can affect the order of links in the Sources panel.</p>\n<p>For anyone who has spent a year guessing, this is the first official list, and it is short. Recency and intent are both things a project page can actually satisfy: a current price, a current possession date, a clear answer to one question rather than a brochure that answers none.</p>\n\n<h2>India got app handoffs inside AI Mode</h2>\n<p>On 22 December, Google India began rolling out Connected Apps in AI Mode and the Gemini app, starting in English, with eight services including quick-commerce delivery from bigbasket, Swiggy Instamart and Zepto, home services from Urban Company, and Canva and Adobe. Grocery journeys run on the Universal Commerce Protocol. It is a consumer feature, not an SEO one, but it shows the direction: the answer is becoming a place where things get done, not only a place where things are read. A builder's site that cannot answer a plain question in text will not be part of that.</p>\n\n<h2>What this actually asks of a property page</h2>\n<p>Read together, the December changes point at unglamorous maintenance rather than optimisation tricks. Publish the fact and date it: the ready reckoner value, the RERA registration number, the current price band, the possession quarter. Keep one page per project rather than six pages that disagree, and watch <a href=\"/news/builders-scored-on-how-ai-answers-describe-them/\">how the answers describe the builder</a> as closely as how the site ranks. Let search crawlers in, and check that the ones you allow are actually served a page rather than a challenge. Then measure in the new reports instead of guessing, because from this month the numbers exist.</p>\n<p>None of that requires a new tool, and none of it can be bought. It is the same discipline the market has always rewarded, now applied to a reader who is a machine reading on someone's behalf.</p>\n<p class=\"source-line\"><strong>Sources:</strong> <a href=\"https://developers.google.com/search/blog/2026/12/search-generative-ai-insights\" target=\"_blank\" rel=\"noopener\">Google Search Central Blog</a>, 1 December 2026, <a href=\"https://developers.google.com/search/blog/2026/12/the-ai-search-conversation\" target=\"_blank\" rel=\"noopener\">Google Search Central Blog</a>, 1 December 2026, <a href=\"https://developers.google.com/search/docs/fundamentals/ai-optimization-guide\" target=\"_blank\" rel=\"noopener\">Google Search Central documentation</a>, 2 December 2026, <a href=\"https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms\" target=\"_blank\" rel=\"noopener\">Google Search Central Blog</a>, 9 December 2026, <a href=\"https://blog.cloudflare.com/ai-discovery/\" target=\"_blank\" rel=\"noopener\">Cloudflare Blog</a>, 8 December 2026, <a href=\"https://blog.cloudflare.com/crawler-waste-freshness/\" target=\"_blank\" rel=\"noopener\">Cloudflare Blog</a>, 16 December 2026, <a href=\"https://blog.cloudflare.com/radar-2026-year-in-review/\" target=\"_blank\" rel=\"noopener\">Cloudflare Blog</a>, 16 December 2026, <a href=\"https://help.openai.com/en/articles/20001763-chatgpt-search-recommendation-ranking-and-personalization\" target=\"_blank\" rel=\"noopener\">OpenAI Help Center</a>, 24 December 2026, <a href=\"https://blog.google/intl/en-in/products/bringing-connected-apps-to-ai-mode-in-search-and-the-gemini-app-in-india/\" target=\"_blank\" rel=\"noopener\">Google India Blog</a>, 22 December 2026.</p>",
+  "sources": [
+    {
+      "name": "Google Search Central Blog",
+      "url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights",
+      "date": "1 December 2026"
+    },
+    {
+      "name": "Google Search Central Blog",
+      "url": "https://developers.google.com/search/blog/2026/12/the-ai-search-conversation",
+      "date": "1 December 2026"
+    },
+    {
+      "name": "Google Search Central documentation",
+      "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+      "date": "2 December 2026"
+    },
+    {
+      "name": "Google Search Central Blog",
+      "url": "https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms",
+      "date": "9 December 2026"
+    },
+    {
+      "name": "Cloudflare Blog",
+      "url": "https://blog.cloudflare.com/ai-discovery/",
+      "date": "8 December 2026"
+    },
+    {
+      "name": "Cloudflare Blog",
+      "url": "https://blog.cloudflare.com/crawler-waste-freshness/",
+      "date": "16 December 2026"
+    },
+    {
+      "name": "Cloudflare Blog",
+      "url": "https://blog.cloudflare.com/radar-2026-year-in-review/",
+      "date": "16 December 2026"
+    },
+    {
+      "name": "OpenAI Help Center",
+      "url": "https://help.openai.com/en/articles/20001763-chatgpt-search-recommendation-ranking-and-personalization",
+      "date": "24 December 2026"
+    },
+    {
+      "name": "Google India Blog",
+      "url": "https://blog.google/intl/en-in/products/bringing-connected-apps-to-ai-mode-in-search-and-the-gemini-app-in-india/",
+      "date": "22 December 2026"
+    }
+  ],
+  "tags": [
+    "AI search",
+    "Google Search Console",
+    "AI crawlers",
+    "ChatGPT",
+    "Cloudflare",
+    "SEO"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "AI search in December 2026: what changed for property content",
+  "seo_description": "Search Console now reports AI clicks, Google published a guide to AI search, Cloudflare measured wasted crawling and OpenAI named ChatGPT's ranking factors. What it means for Indian real estate pages.",
+  "status": "published"
+}
