@@ -165,48 +165,59 @@ function spark(size, cls) {
   return `<svg class="${cls}" viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path fill="currentColor" d="${SPARK_PATH}"/></svg>`;
 }
 
-// Three wrapped presents, drawn rather than pasted: crimson, gold and navy
-// boxes with ribbon and bow. Decoration only, so it is hidden from readers.
+// Three wrapped presents, drawn rather than pasted: a tall crimson box, a wide
+// gold one and a small cream one in front, all standing on one baseline. Each
+// carries a ribbon that crosses both faces and a bow with two loops and two
+// tails, so the shape still reads when the set is only a hundred pixels wide.
+// Decoration only, so it is hidden from readers.
 function giftSet(cls) {
-  return `<svg class="__CLS__" viewBox="0 0 140 86" role="img" aria-label="Three wrapped presents">
-  <g>
-    <ellipse cx="34" cy="79" rx="30" ry="4" fill="rgba(18,38,67,0.10)"/>
-    <rect x="10" y="26" width="46" height="52" fill="#9B1C1C"/>
-    <rect x="7" y="18" width="52" height="14" fill="#7F1717"/>
-    <rect x="29" y="18" width="9" height="60" fill="#B08D57"/>
-    <path d="M33 18c-6-9-16-9-16-2 0 5 7 6 16 2z" fill="#B08D57"/>
-    <path d="M33 18c6-9 16-9 16-2 0 5-7 6-16 2z" fill="#B08D57"/>
-  </g>
-  <g>
-    <ellipse cx="101" cy="80" rx="34" ry="4" fill="rgba(18,38,67,0.10)"/>
-    <rect x="70" y="40" width="62" height="40" fill="#B08D57"/>
-    <rect x="66" y="32" width="70" height="13" fill="#C9A063"/>
-    <rect x="97" y="32" width="10" height="48" fill="#9B1C1C"/>
-    <path d="M102 32c-7-9-17-8-17-1 0 5 8 6 17 1z" fill="#9B1C1C"/>
-    <path d="M102 32c7-9 17-8 17-1 0 5-8 6-17 1z" fill="#9B1C1C"/>
-  </g>
-  <g>
-    <ellipse cx="63" cy="74" rx="18" ry="3" fill="rgba(18,38,67,0.10)"/>
-    <rect x="50" y="52" width="26" height="22" fill="#122643"/>
-    <rect x="48" y="47" width="30" height="8" fill="#122643"/>
-    <rect x="61" y="47" width="6" height="27" fill="#F7F2E6"/>
-  </g>
+  return `<svg class="__CLS__" viewBox="0 0 200 132" aria-hidden="true" focusable="false">
+  <ellipse cx="40" cy="128" rx="38" ry="4" fill="rgba(18,38,67,0.1)"/>
+  <ellipse cx="147" cy="128" rx="46" ry="4" fill="rgba(18,38,67,0.1)"/>
+  <ellipse cx="94" cy="128" rx="34" ry="3.5" fill="rgba(18,38,67,0.1)"/>
+
+  <rect x="4" y="40" width="68" height="86" fill="#9B1C1C"/>
+  <rect x="0" y="28" width="76" height="16" fill="#7F1717"/>
+  <rect x="32" y="28" width="13" height="98" fill="#B08D57"/>
+  <rect x="4" y="78" width="68" height="12" fill="#B08D57"/>
+  <path d="M35.9,27.5 L26,43.7 L31.4,41.3 L37.7,29.9 Z" fill="#B08D57"/>
+  <path d="M40.1,27.5 L50,43.7 L44.6,41.3 L38.3,29.9 Z" fill="#B08D57"/>
+  <path d="M38,26 C33.5,12.2 24.8,11.8 23,18.2 C25.1,25.7 32.9,27.5 38,26 Z" fill="#B08D57"/>
+  <path d="M38,26 C42.5,12.2 51.2,11.8 53,18.2 C50.9,25.7 43.1,27.5 38,26 Z" fill="#B08D57"/>
+  <circle cx="38" cy="26" r="3.9" fill="#B08D57"/>
+
+  <rect x="104" y="68" width="86" height="58" fill="#B08D57"/>
+  <rect x="100" y="56" width="94" height="16" fill="#C9A063"/>
+  <rect x="140" y="56" width="13" height="70" fill="#9B1C1C"/>
+  <rect x="104" y="92" width="86" height="12" fill="#9B1C1C"/>
+  <path d="M143.9,55.5 L134,71.7 L139.4,69.3 L145.7,57.9 Z" fill="#7F1717"/>
+  <path d="M148.1,55.5 L158,71.7 L152.6,69.3 L146.3,57.9 Z" fill="#7F1717"/>
+  <path d="M146,54 C141.5,40.2 132.8,39.8 131,46.2 C133.1,53.7 140.9,55.5 146,54 Z" fill="#9B1C1C"/>
+  <path d="M146,54 C150.5,40.2 159.2,39.8 161,46.2 C158.9,53.7 151.1,55.5 146,54 Z" fill="#9B1C1C"/>
+  <circle cx="146" cy="54" r="3.9" fill="#7F1717"/>
+
+  <rect x="62" y="86" width="64" height="40" fill="#F7F2E6" stroke="#B08D57" stroke-width="2.5"/>
+  <rect x="58" y="74" width="72" height="15" fill="#C9A063"/>
+  <rect x="88" y="74" width="11" height="52" fill="#9B1C1C"/>
+  <rect x="62" y="100" width="64" height="11" fill="#9B1C1C"/>
+  <path d="M91.5,73.1 L84.2,85 L88.2,83.2 L92.8,74.9 Z" fill="#7F1717"/>
+  <path d="M94.5,73.1 L101.8,85 L97.8,83.2 L93.2,74.9 Z" fill="#7F1717"/>
+  <path d="M93,72 C89.7,61.9 83.3,61.5 82,66.3 C83.5,71.8 89.3,73.1 93,72 Z" fill="#9B1C1C"/>
+  <path d="M93,72 C96.3,61.9 102.7,61.5 104,66.3 C102.5,71.8 96.7,73.1 93,72 Z" fill="#9B1C1C"/>
+  <circle cx="93" cy="72" r="2.9" fill="#7F1717"/>
 </svg>`.replace("__CLS__", cls);
 }
 
-// Santa in one colour, for the foot of every page: hat, beard, coat, belt,
-// mittens and boots, cut out of the panel behind him.
+// Santa in one colour for the foot of every page: a clear hat, a pom-pom that
+// reads as a circle at the tip, and a beard with the moustache and the eyes cut
+// clean out of it, so they show the panel behind him at any size.
 function santaMark(cls) {
   return `<svg class="__CLS__" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-  <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="2.2"/>
-  <g fill="currentColor">
-    <path d="M34 58c-2 16 6 30 16 30s18-14 16-30z"/>
-    <circle cx="50" cy="58" r="13"/>
-    <circle cx="37" cy="56" r="5"/>
-    <rect x="22" y="36" width="56" height="8" rx="4"/>
-    <path d="M28 38C28 20 42 10 58 12c12 2 18 12 18 26z"/>
-    <circle cx="80" cy="19" r="6"/>
-  </g>
+  <path d="M24,34 L46,34 L74,12 L64,7 Z" fill="currentColor"/>
+  <circle cx="78" cy="12" r="10" fill="currentColor"/>
+  <rect x="12" y="30" width="76" height="13" rx="5" fill="currentColor"/>
+  <path fill-rule="evenodd" d="M19,41 h62 v13 c0,25 -14,42 -31,42 S19,79 19,54 Z M27,60 C33,53 44,53 50,59 C56,53 67,53 73,60 C67,71 57,71 50,64 C43,71 33,71 27,60 Z M37,49 m-3.5,0 a3.5,2.7 0 1,0 7,0 a3.5,2.7 0 1,0 -9.2,0 M63,49 m-3.5,0 a3.5,2.7 0 1,0 7,0 a3.5,2.7 0 1,0 -9.2,0" fill="currentColor"/>
+  <path d="M50,48 c5,0 8,5 8,8 c0,4 -4,6 -8,6 c-4,0 -8,-2 -8,-6 c0,-3 3,-8 8,-8 Z" fill="currentColor"/>
 </svg>`.replace("__CLS__", cls);
 }
 
