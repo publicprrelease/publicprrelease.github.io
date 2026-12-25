@@ -1,6 +1,8 @@
 // Extra site pages: blog index, author page, AI info, entity map (HTML + JSON), HTML sitemap.
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { CONTRIBUTOR, contributorAiInfoSection, contributorEntityRecord, contributorEntityHtml, renderContributorDesk } from "../src/content/contributor.mjs";
+import { DESK_NOTE } from "../src/content/desk-note.mjs";
+import { seasonActive } from "./seasonal.mjs";
 
 const PAGE_LABELS = {
   "/": "Latest releases",
@@ -41,6 +43,30 @@ export function buildExtraPages(ctx) {
   }
   const cats = new Map();
   for (const r of real) cats.set(r.category, (cats.get(r.category) || 0) + 1);
+
+  // ---------- A note from the desk (season only) ----------
+  if (seasonActive()) {
+    const noteCrumbs = [{ name: "Home", path: "/" }, { name: "A note from the desk", path: DESK_NOTE.path }];
+    writeOut(
+      "from-the-desk/index.html",
+      renderLayout({
+        cfg,
+        title: DESK_NOTE.title,
+        description: DESK_NOTE.description,
+        canonicalPath: DESK_NOTE.path,
+        jsonLdBlocks: [buildBreadcrumbJsonLd(site, noteCrumbs)],
+        bodyHtml: `${renderBreadcrumbsHtml(noteCrumbs)}
+<section class="section-block">
+  <div class="section-head"><p class="cat-label">From the desk</p><h1 class="page-title">${esc(DESK_NOTE.title)}</h1></div>
+  <p class="lead">${esc(DESK_NOTE.description)}</p>
+  <figure class="article-hero"><img src="${DESK_NOTE.image}" alt="${esc(DESK_NOTE.imageAlt)}" width="1200" height="675" fetchpriority="high"><figcaption class="image-credit">${esc(DESK_NOTE.credit)}</figcaption></figure>
+  ${DESK_NOTE.body.map((p) => `<p>${p}</p>`).join("\n  ")}
+  <p class="source-line">${esc(DESK_NOTE.signoff)} <a href="/christmas-and-new-year/">Christmas and New Year in Indian real estate</a></p>
+</section>`
+      })
+    );
+    if (!sitemapUrls.some((u) => u.path === DESK_NOTE.path)) sitemapUrls.push({ path: DESK_NOTE.path, lastmod: today });
+  }
 
   // ---------- Blog index and author ----------
   const blogCrumbs = [{ name: "Home", path: "/" }, { name: "Blog", path: "/blog/" }];
