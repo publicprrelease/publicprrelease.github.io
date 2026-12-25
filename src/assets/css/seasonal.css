@@ -729,10 +729,10 @@ body.season-active .np-kicker { border-top-color: #B08D57; }
 /* The spark is the same four-point star drawn in the seasonal SVGs, as a mask
    so it takes the gold from the rule above it. Inline, so it sits on the
    kicker's own line and the story still starts where it did. */
-body.season-active .article-header .np-kicker,
-body.season-active .np-pagehead .np-kicker { padding-left: 13px; position: relative; }
-body.season-active .article-header .np-kicker::before,
-body.season-active .np-pagehead .np-kicker::before {
+/* Story pages only: a page head draws its tag around the kicker below, so the
+   spark would sit inside the punched hole and read as a stray mark. */
+body.season-active .article-header .np-kicker { padding-left: 13px; position: relative; }
+body.season-active .article-header .np-kicker::before {
   content: "";
   position: absolute;
   left: 0;
