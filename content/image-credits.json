@@ -379,5 +379,86 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "crop": "centre 16:9, 1600x900"
+  },
+  "ahmedabad-skyline": {
+    "file": "/assets/img/news/ahmedabad-skyline.webp",
+    "title": "File:SG Highway Skyline.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg",
+    "author": "Kushagra140",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "ahmedabad-inner-ring-road": {
+    "file": "/assets/img/news/ahmedabad-inner-ring-road.webp",
+    "title": "File:Ahmedabad Inner Ring Road Skyline.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ahmedabad_Inner_Ring_Road_Skyline.jpg",
+    "author": "Kushagra140",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "ahmedabad-sg-highway": {
+    "file": "/assets/img/news/ahmedabad-sg-highway.webp",
+    "title": "File:SG Highway Skyline.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg",
+    "author": "Kushagra140",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "pune-west-skyline": {
+    "file": "/assets/img/news/pune-west-skyline.webp",
+    "title": "File:Pune West skyline - March 2017.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pune_West_skyline_-_March_2017.jpg",
+    "author": "Ujjawal.Gayakwad",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "pune-camp-skyline": {
+    "file": "/assets/img/news/pune-camp-skyline.webp",
+    "title": "File:Skyline of Pune Camp Area.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Skyline_of_Pune_Camp_Area.jpg",
+    "author": "Ganesh Dhamodkar",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "pune-eastern-skyline": {
+    "file": "/assets/img/news/pune-eastern-skyline.webp",
+    "title": "File:Eastern Pune Skyline.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Eastern_Pune_Skyline.jpg",
+    "author": "Omkar Lalla",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "jaipur-hill-view": {
+    "file": "/assets/img/news/jaipur-hill-view.webp",
+    "title": "File:Hill view of jpr.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hill_view_of_jpr.jpg",
+    "author": "Lamba y",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "jaipur-panorama": {
+    "file": "/assets/img/news/jaipur-panorama.webp",
+    "title": "File:Jaipur, India, Panorama.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Jaipur,_India,_Panorama.jpg",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "jaipur-hawa-mahal": {
+    "file": "/assets/img/news/jaipur-hawa-mahal.webp",
+    "title": "File:Hawa Mahal skyline.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hawa_Mahal_skyline.jpg",
+    "author": "TheLastCur8r",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
   }
 }
