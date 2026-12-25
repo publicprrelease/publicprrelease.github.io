@@ -361,7 +361,7 @@ export function seasonFooter(S, { reports = 0, releases = 0, cities = 0, now = n
           ${figures.length ? `<p class="np-season-foot-figures">${figures
             .map((f) => `<span><strong>${f.value}</strong> ${S.escapeHtml(f.label)}</span>`)
             .join("")}<span class="np-season-foot-year">in ${SEASON.year}</span></p>` : ""}
-          <p class="np-season-foot-links"><a href="${SEASON.yearBlock.photo.pageHref}">Christmas and New Year in Indian real estate</a><span aria-hidden="true">&middot;</span><a href="/news/">All news</a></p>
+          <p class="np-season-foot-links"><a href="${SEASON.yearBlock.photo.pageHref}">Christmas and New Year in Indian real estate</a><span aria-hidden="true">&middot;</span><a href="/from-the-desk/">A note from the desk</a><span aria-hidden="true">&middot;</span><a href="/news/">All news</a></p>
         </div>
         ${phase === "newyear" ? "" : santaMark("np-season-santa")}
         <div class="np-season-foot-clock">
