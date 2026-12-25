@@ -133,6 +133,109 @@
     paint([pad(d), pad(h), pad(m), pad(s)]);
   }
 
+
+  // Treatment 2: points of light on the baubles and the tinsel. Each spark
+  // has its own cycle, so the tree twinkles rather than pulsing as one.
+  function twinkles() {
+    var canvas = document.querySelector("[data-season-fx]");
+    if (!canvas || reduced) return;
+    var ctx = canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return;
+    var host = canvas.parentNode;
+    var pic = host.querySelector("img") || host;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = 1, h = 1, sparks = [], raf = null, running = false, last = 0, t0 = 0;
+
+    function make() {
+      // Weighted low in the frame, where the baubles and the tinsel are.
+      var y = 0.34 + Math.pow(Math.random(), 0.7) * 0.62;
+      var x = 0.18 + Math.random() * 0.7;
+      return {
+        x: x, y: y,
+        r: 3.0 + Math.random() * 5.2,
+        period: 2.6 + Math.random() * 5.4,
+        phase: Math.random() * Math.PI * 2,
+        warm: Math.random()
+      };
+    }
+
+    function size() {
+      var rect = pic.getBoundingClientRect();
+      w = Math.max(1, Math.round(rect.width));
+      h = Math.max(1, Math.round(rect.height));
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var count = Math.max(16, Math.round((w * h) / 4200));
+      sparks = [];
+      for (var i = 0; i < count; i += 1) sparks.push(make());
+    }
+
+    function star(x, y, r, a, warm) {
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.2);
+      var core = warm > 0.35 ? "255, 244, 206" : "255, 250, 236";
+      g.addColorStop(0, "rgba(" + core + "," + (a * 0.95).toFixed(2) + ")");
+      g.addColorStop(0.45, "rgba(" + core + "," + (a * 0.35).toFixed(2) + ")");
+      g.addColorStop(1, "rgba(" + core + ",0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      // the two crossed rays that make it read as a sparkle rather than a dot
+      ctx.strokeStyle = "rgba(255, 250, 236," + (a * 0.8).toFixed(2) + ")";
+      ctx.lineWidth = Math.max(0.6, r * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(x - r * 1.5, y); ctx.lineTo(x + r * 1.5, y);
+      ctx.moveTo(x, y - r * 1.5); ctx.lineTo(x, y + r * 1.5);
+      ctx.stroke();
+    }
+
+    function frame(t) {
+      if (!running) return;
+      var dt = last ? Math.min(64, t - last) : 16;
+      last = t;
+      var time = (t - t0) / 1000;
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < sparks.length; i += 1) {
+        var s = sparks[i];
+        var wave = Math.sin((time / s.period) * Math.PI * 2 + s.phase);
+        var a = Math.max(0, wave);
+        a = a * a * a;
+        if (a < 0.02) continue;
+        star(s.x * w, s.y * h, s.r, a, s.warm);
+      }
+      raf = window.requestAnimationFrame(frame);
+    }
+
+    function start() {
+      if (running || reduced) return;
+      running = true; last = 0;
+      raf = window.requestAnimationFrame(function (t) { if (!t0) t0 = t; frame(t); });
+    }
+    function stop() { running = false; if (raf) window.cancelAnimationFrame(raf); raf = null; }
+
+    size();
+    var rt = null;
+    window.addEventListener("resize", function () {
+      if (rt) window.clearTimeout(rt);
+      rt = window.setTimeout(size, 200);
+    }, { passive: true });
+    if ("IntersectionObserver" in window) {
+      new window.IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i += 1) {
+          if (entries[i].isIntersecting) start(); else stop();
+        }
+      }, { threshold: 0.01 }).observe(pic);
+    } else { start(); }
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop(); else start();
+    });
+    if (mq && mq.addEventListener) {
+      mq.addEventListener("change", function (e) { if (e.matches) { reduced = true; stop(); ctx.clearRect(0, 0, w, h); } });
+    }
+  }
+  twinkles();
+
   tick();
   timer = setInterval(tick, 1000);
 })();
