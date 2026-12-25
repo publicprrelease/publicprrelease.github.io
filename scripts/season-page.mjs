@@ -10,6 +10,7 @@
 // true: build.mjs does not write the page once the window closes.
 
 import { SEASON, seasonCountdown } from "./seasonal.mjs";
+import { deskSlides } from "../src/content/desk-note.mjs";
 
 const story = (slug, label) => ({ href: `/news/${slug}/`, label });
 
@@ -116,6 +117,7 @@ export function seasonPageBody(S, { reports = 0, releases = 0, cities = CITIES.l
         <p>Everything on this page can be counted from the archive it sits in. Since January, the desk has filed ${reports} reports and published ${releases} client releases, across ${cities} city hubs and ${sections} sections, from RERA orders and launch prices to the rate decisions that set what a home loan costs.</p>
         <p>None of it is a forecast. The figures below the countdown on the home page are read from the same archive at build time, so the two cannot disagree.</p>
         <p>The desk has also written a short note for the end of the year, on what it read for you and why. <a href="/from-the-desk/">A note from the desk, at the end of 2026</a>.</p>
+        ${deskSlides(S.escapeHtml, { size: "compact", heading: "Christmas 2026 at the desk" })}
         ${cite(S, [
           { href: "/news/", label: `All ${reports} reports` },
           { href: "/press-releases/", label: `All ${releases} press releases` },
