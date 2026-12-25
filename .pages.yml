@@ -127,6 +127,18 @@ content:
         type: boolean
         default: false
         description: "Placeholder copy: shows a Sample banner and noindex. Turn it off when the real story lands."
+      - name: is_breaking
+        type: boolean
+        default: false
+        description: "Breaking: adds the Breaking label on cards and the timestamped banner at the top of the story. Use it only while the story is genuinely breaking, then turn it off."
+      - name: breaking_note
+        type: text
+        description: "One factual line for the banner: what is known, or what changed since it was published. No hype."
+      - name: breaking_updated_at
+        type: date
+        options:
+          time: true
+        description: "When the banner was last updated. Optional; the banner prints the time either way."
       - name: seo_title
         type: string
         description: "Optional. Overrides the title tag only."

@@ -1979,3 +1979,56 @@ time, .tabular, table, .np-index td, .np-index th, .mono, code, kbd { font-varia
   .np-latest-headline { font-size: 13px; }
   .np-condensed-nav { display: none; }
 }
+
+/* Breaking news treatment.
+   One flag on the story, one band at the top of a flagged story, and a label on
+   cards. Only rendered when a story carries is_breaking, so removing the flag
+   removes every trace of it. */
+.badge-breaking {
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.08rem 0.42rem;
+  text-decoration: none;
+}
+.kicker-breaking { color: var(--accent) !important; font-weight: 700; letter-spacing: 0.1em; }
+.breaking-band {
+  display: flex;
+  align-items: stretch;
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+  background: #fdf4f2;
+  margin: 0 0 1.15rem;
+}
+.breaking-flag {
+  display: flex;
+  align-items: center;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.55rem 0.85rem;
+  white-space: nowrap;
+}
+.breaking-body { padding: 0.5rem 0.9rem 0.55rem; min-width: 0; }
+.breaking-note { margin: 0; font-size: 0.92rem; line-height: 1.45; color: var(--ink); }
+.breaking-time {
+  margin: 0.22rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+@media (max-width: 560px) {
+  .breaking-band { flex-direction: column; }
+  .breaking-flag { justify-content: center; padding: 0.42rem 0.85rem; }
+  .breaking-body { padding: 0.55rem 0.85rem 0.6rem; }
+}

@@ -141,6 +141,7 @@ export function createPortal(ctx) {
   ${img ? `<a class="release-card-img" href="${articleUrl(a)}"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" loading="lazy" width="800" height="420"></a>` : ""}
   <div class="release-card-body">
     <div class="badge-row">
+      ${a.is_breaking ? '<span class="badge badge-breaking">Breaking</span>' : ""}
       <a class="badge badge-cat" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
       ${a.is_sample ? '<span class="badge badge-sample">Sample</span>' : ""}
       ${a.is_sponsored ? '<span class="badge badge-sponsored">Sponsored</span>' : ""}
@@ -160,7 +161,7 @@ export function createPortal(ctx) {
     return `<article class="news-row">
   ${index !== null ? `<span class="trending-rank" aria-hidden="true">${index}</span>` : ""}
   <div class="news-row-text">
-    <p class="kicker"><a href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>${a.is_sample ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Sample</span>' : ""}</p>
+    <p class="kicker">${a.is_breaking ? '<span class="kicker-label kicker-breaking">Breaking</span><span class="kicker-sep">&middot;</span>' : ""}<a href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>${a.is_sample ? '<span class="kicker-sep">&middot;</span><span class="kicker-label">Sample</span>' : ""}</p>
     <h3 class="news-row-title"><a href="${articleUrl(a)}">${S.escapeHtml(a.title)}</a></h3>
     <p class="news-row-meta">${S.escapeHtml((authorBySlug.get(a.author) || {}).name || "")} &middot; <time datetime="${S.escapeHtml(a.published_at)}">${S.escapeHtml(S.formatDate(a.published_at))}</time></p>
   </div>
@@ -519,6 +520,20 @@ export function createPortal(ctx) {
       isAccessibleForFree: true
     };
 
+    // Breaking flag: shown only on a story flagged is_breaking. The band carries the
+    // time of the latest update and, when the desk supplies one, a line saying what
+    // changed. Clearing is_breaking removes it from the page and every card.
+    const breakingAt = a.breaking_updated_at || modified;
+    const breakingBand = a.is_breaking
+      ? `<div class="breaking-band" role="status" aria-label="Breaking news">
+        <span class="breaking-flag">Breaking</span>
+        <div class="breaking-body">
+          ${a.breaking_note ? `<p class="breaking-note">${S.escapeHtml(a.breaking_note)}</p>` : ""}
+          <p class="breaking-time">${a.breaking_updated_at ? "Updated" : "Posted"} <time datetime="${S.escapeHtml(breakingAt)}">${S.escapeHtml(fmtStamp(breakingAt))}</time></p>
+        </div>
+      </div>`
+      : "";
+
     const sampleBanner = a.is_sample
       ? `<div class="sample-banner" role="note"><strong>Sample article.</strong> This is placeholder copy supplied with the redesign, not a report. Replace it before the site is announced.</div>`
       : "";
@@ -528,6 +543,7 @@ export function createPortal(ctx) {
   <div>
     ${sampleBanner}
     <article class="card article-card">
+      ${breakingBand}
       <header class="article-header">
         <a class="np-kicker" href="${categoryUrl(catSlug)}">${S.escapeHtml(catName)}</a>
         ${a.is_sponsored ? '<span class="np-meta"> &middot; Sponsored</span>' : ""}

@@ -460,5 +460,14 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "crop": "centre 16:9, 1600x900"
+  },
+  "bank-of-baroda-branch": {
+    "file": "/assets/img/news/bank-of-baroda-branch.webp",
+    "title": "File:Bank of Baroda Hootagalli.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bank_of_Baroda_Hootagalli.jpg",
+    "author": "PareeKatti24",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
   }
 }
