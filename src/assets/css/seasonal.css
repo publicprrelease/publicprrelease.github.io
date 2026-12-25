@@ -713,3 +713,150 @@ body.season-active .np-season-bar-link:hover { color: var(--accent); border-bott
 @media (max-width: 640px) {
   .np-slides--note .np-slides-track, .np-slides--compact .np-slides-track { max-width: 100%; }
 }
+
+
+/* Story pages and city hubs, dressed for the season ------------------------ */
+/* The strip at the top of every page, the foot panel and the mark at the end
+   of a story already carry the season. This block carries it into the page
+   itself: the section kicker takes a gold rule and a small drawn spark, the
+   major rule under a page head warms to the same gold, and the topic pills and
+   the date line on a city hub pick up the same tint. Type, border and colour
+   only. Nothing changes size, nothing moves, nothing new is downloaded, and
+   the whole block goes with the rest of the layer when the season is off. */
+
+body.season-active .np-kicker { border-top-color: #B08D57; }
+
+/* The spark is the same four-point star drawn in the seasonal SVGs, as a mask
+   so it takes the gold from the rule above it. Inline, so it sits on the
+   kicker's own line and the story still starts where it did. */
+body.season-active .article-header .np-kicker,
+body.season-active .np-pagehead .np-kicker { padding-left: 13px; position: relative; }
+body.season-active .article-header .np-kicker::before,
+body.season-active .np-pagehead .np-kicker::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 7px;
+  height: 7px;
+  background-color: #B08D57;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0l1.45 6.55L16 8l-6.55 1.45L8 16l-1.45-6.55L0 8l6.55-1.45z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0l1.45 6.55L16 8l-6.55 1.45L8 16l-1.45-6.55L0 8l6.55-1.45z'/%3E%3C/svg%3E");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* The rule under a page head, and the hairline above the city switcher. */
+body.season-active .np-pagehead + .np-rule--major { border-top-color: #B08D57; }
+body.season-active .np-switchcity { border-top-color: rgba(176, 141, 87, 0.65); }
+
+/* The date on each dispatch in a city hub, warmed a step, and the topic pills
+   at the foot of a story, edged in the season's gold instead of grey. */
+body.season-active .np-dispatch .np-meta { color: #7A6440; }
+body.season-active .tag-pill { border-color: rgba(176, 141, 87, 0.6); }
+body.season-active .tag-pill:hover { border-color: #B08D57; color: #8A6A3B; }
+
+
+
+/* The season inside a story and on a city hub ------------------------------ */
+/* Three pieces, all drawn in CSS or in one inline SVG, so nothing new is
+   downloaded and no element changes size or position:
+     - the presents, at the top right of a story's header, over the space the
+       kicker leaves empty;
+     - the ribbon rule, a crimson-and-gold band where the header's hairline
+       was, with a highlight that travels along it slowly;
+     - the gift tag on a city hub: a punched hole, a string and a gold edge
+       on the page head.
+   Every animation sits behind prefers-reduced-motion, and the whole block is
+   scoped to body.season-active, so it leaves with the layer on 8 January. */
+
+body.season-active .article-header { position: relative; }
+
+body.season-active .article-header::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 0;
+  width: 104px;
+  height: 69px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20132%2088%27%3E%3Cellipse%20cx%3D%2724%27%20cy%3D%2786%27%20rx%3D%2722%27%20ry%3D%272%27%20fill%3D%27%23122643%27%20opacity%3D%27.10%27%2F%3E%3Cellipse%20cx%3D%2772%27%20cy%3D%2786%27%20rx%3D%2724%27%20ry%3D%272%27%20fill%3D%27%23122643%27%20opacity%3D%27.10%27%2F%3E%3Cellipse%20cx%3D%27114%27%20cy%3D%2786%27%20rx%3D%2717%27%20ry%3D%272%27%20fill%3D%27%23122643%27%20opacity%3D%27.10%27%2F%3E%3Crect%20x%3D%272%27%20y%3D%2732%27%20width%3D%2740%27%20height%3D%2754%27%20fill%3D%27%239B1C1C%27%2F%3E%3Crect%20x%3D%270%27%20y%3D%2724%27%20width%3D%2744%27%20height%3D%2710%27%20fill%3D%27%237F1717%27%2F%3E%3Crect%20x%3D%2718%27%20y%3D%2724%27%20width%3D%278%27%20height%3D%2762%27%20fill%3D%27%23B08D57%27%2F%3E%3Crect%20x%3D%272%27%20y%3D%2756%27%20width%3D%2740%27%20height%3D%277%27%20fill%3D%27%23B08D57%27%2F%3E%3Ccircle%20cx%3D%2722%27%20cy%3D%2723%27%20r%3D%274.2%27%20fill%3D%27%23B08D57%27%2F%3E%3Crect%20x%3D%2750%27%20y%3D%2748%27%20width%3D%2744%27%20height%3D%2738%27%20fill%3D%27%23B08D57%27%2F%3E%3Crect%20x%3D%2747%27%20y%3D%2740%27%20width%3D%2750%27%20height%3D%279%27%20fill%3D%27%23C9A063%27%2F%3E%3Crect%20x%3D%2768%27%20y%3D%2740%27%20width%3D%278%27%20height%3D%2746%27%20fill%3D%27%239B1C1C%27%2F%3E%3Ccircle%20cx%3D%2772%27%20cy%3D%2739%27%20r%3D%274.2%27%20fill%3D%27%239B1C1C%27%2F%3E%3Crect%20x%3D%2798%27%20y%3D%2756%27%20width%3D%2732%27%20height%3D%2730%27%20fill%3D%27%23F7F2E6%27%20stroke%3D%27%23B08D57%27%20stroke-width%3D%272%27%2F%3E%3Crect%20x%3D%2795%27%20y%3D%2749%27%20width%3D%2738%27%20height%3D%278%27%20fill%3D%27%23C9A063%27%2F%3E%3Crect%20x%3D%27111%27%20y%3D%2749%27%20width%3D%277%27%20height%3D%2737%27%20fill%3D%27%239B1C1C%27%2F%3E%3Ccircle%20cx%3D%27114.5%27%20cy%3D%2748%27%20r%3D%273.6%27%20fill%3D%27%239B1C1C%27%2F%3E%3C%2Fsvg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: top right;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  /* No room beside a full-width title on a phone; the bar above carries it. */
+  body.season-active .article-header::after { display: none; }
+}
+
+/* The ribbon rule: the header keeps its gold hairline, and a 3px ribbon sits
+   directly under it. Absolutely placed, so the header's height is unchanged. */
+body.season-active .article-header { border-bottom-color: #B08D57; }
+body.season-active .article-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background-image: linear-gradient(90deg,
+    #9B1C1C 0%, #9B1C1C 22%, #B08D57 22%, #B08D57 34%,
+    #9B1C1C 34%, #9B1C1C 56%, #B08D57 56%, #B08D57 68%,
+    #9B1C1C 68%, #9B1C1C 100%);
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  opacity: .9;
+  pointer-events: none;
+}
+
+/* A gift tag on a city hub: a punched hole on the left of the page head, a
+   short gold string running in from the margin, and the head's own edge. */
+body.season-active .np-pagehead { position: relative; padding-left: 18px; }
+body.season-active .np-pagehead::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #B08D57;
+  border-radius: 50%;
+  background: var(--bg);
+}
+body.season-active .np-pagehead::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  width: 9px;
+  height: 1.5px;
+  background: #B08D57;
+}
+
+/* The presents and the ribbon move only when the reader allows motion. */
+@media (prefers-reduced-motion: no-preference) {
+  body.season-active .article-header::after {
+    animation: np-season-giftglow 7s ease-in-out infinite;
+  }
+  body.season-active .article-header::before {
+    animation: np-season-ribbon 14s linear infinite;
+  }
+  body.season-active .np-season-bar .np-season-spark {
+    animation: np-season-twinkle 6.5s ease-in-out infinite;
+  }
+  @keyframes np-season-giftglow {
+    0%, 100% { opacity: .88; filter: none; }
+    50% { opacity: 1; filter: drop-shadow(0 0 3px rgba(255, 226, 160, .55)); }
+  }
+  @keyframes np-season-ribbon {
+    0% { background-position: 0 0; }
+    100% { background-position: -200% 0; }
+  }
+  @keyframes np-season-twinkle {
+    0%, 100% { opacity: .42; }
+    50% { opacity: 1; }
+  }
+}
