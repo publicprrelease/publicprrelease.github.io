@@ -636,10 +636,10 @@ body.season-active .np-season-bar-link:hover { color: var(--accent); border-bott
 }
 
 /* --- Treatment 4: the lights, and the gifts ------------------------------ */
-/* Presents drawn as vector, not clip art: three boxes in the brand crimson,
-   gold and navy, ribboned and bowed, left at the foot of the greeting on the
-   same baseline as the countdown. */
-.np-season-gifts { display: block; align-self: flex-end; width: 126px; height: auto; margin: 4px 0 0; }
+/* Presents drawn as vector, not clip art: a crimson, a gold and a cream box
+   on one baseline, ribboned across both faces and bowed, at the foot of the
+   greeting on the same line as the countdown. */
+.np-season-gifts { display: block; align-self: flex-end; width: 148px; height: auto; margin: 4px 0 0; }
 @media (min-width: 901px) {
   .np-season-band-copy { position: relative; }
   .np-season-gifts { position: absolute; right: 0; bottom: 0; margin: 0; }
@@ -685,10 +685,10 @@ body.season-active .np-season-bar-link:hover { color: var(--accent); border-bott
 .np-season-end-rule::after { background: #FBF7EE; top: -2px; width: 9px; height: 9px; margin-left: -4.5px; }
 
 @media (max-width: 900px) {
-  .np-season-gifts { width: 98px; }
+  .np-season-gifts { width: 118px; }
   .np-season-santa { height: 78px; margin: 6px 0 0; align-self: flex-start; }
 }
 @media (max-width: 560px) {
-  .np-season-gifts { width: 88px; }
+  .np-season-gifts { width: 104px; }
   .np-season-santa { height: 64px; }
 }
