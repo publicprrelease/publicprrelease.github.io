@@ -1,0 +1,46 @@
+{
+  "slug": "apple-mac-mini-houston-assembly-industrial-and-data-centre-space",
+  "title": "Apple now assembles the Mac mini in Houston, and the property story is the floor it sits on",
+  "dek": "Apple's Houston site already shipped AI servers for its data centres; from this week it assembles Mac mini there too, in a factory that doubled the site's footprint. The read-through for property is land, power and sheds, and India's data centre pipeline is the local version of the same trade.",
+  "category": "technology",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-25T18:40:00+05:30",
+  "updated_at": "2026-12-25T18:40:00+05:30",
+  "image_url": "/assets/img/news/mac-mini-rear-ports.webp",
+  "image_alt": "The rear of a silver Mac mini desktop, showing its power socket, Ethernet, two Thunderbolt ports, HDMI, two USB-A ports and a headphone jack",
+  "image_credit": "Photo: Gerd Fahrenhorst / Wikimedia Commons, CC BY 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Mac_mini_2020_(M1)_Anschl%C3%BCsse.jpg",
+  "body": "<p>Apple said on 15 December that Mac mini final assembly has begun at its Houston site, with units reaching customers in the United States the following week. It is the first time the desktop has been assembled in the US, and the machine now ships from a campus that, less than a year after Apple picked the location, was already sending advanced AI servers to the company&rsquo;s data centres.</p>\n\n<h2>What Apple actually announced</h2>\n<p>The release is short and specific. Final assembly of Mac mini has started in Houston; the machines carry the M6 and M5 Pro chips; Apple calls the desktop &ldquo;the leading desktop for always-on agentic computing&rdquo;, which is marketing, but it is marketing aimed at buyers who intend to leave a machine running an AI agent all day. Components are sourced from around the world and assembled in Houston.</p>\n<p>The facility detail matters more than the product detail. The Mac mini factory was announced in February and is now operational, and Apple says it doubles the footprint of the Houston site. That site began shipping advanced AI servers for Apple&rsquo;s data centres before the desktop line started. Apple&rsquo;s Advanced Manufacturing Center opened at the same address in August, and students from Rice University and the University of Houston have already worked there alongside Apple engineers.</p>\n<p>Apple frames the money as already committed: the Houston work sits inside a $600 billion US commitment, and inside a plan to invest more than $60 billion in Texas between 2025 and 2028. Austin, with more than 10,000 staff, is its largest US campus outside Cupertino.</p>\n\n<h2>Why a desktop factory is a property story</h2>\n<p>A factory is a building, and a doubling of a site&rsquo;s footprint is floor area that has to be built, powered, cooled and leased or owned. That is the plain industrial real estate read. The more interesting one is what Apple chose to put on the same campus: assembly of a consumer desktop and assembly of AI servers for its own data centres, in one place.</p>\n<p>Those are usually separate land uses. Server manufacturing wants heavy power, loading docks and freight access; a small-device line wants clean floors, tooling and trained people. Putting both on one site is the pattern that has been building in the US since the CHIPS incentives: computing is being pulled back into physical buildings, and the buildings are clustering around power and skills rather than around the cheapest land.</p>\n<p>For anyone who owns industrial land, the practical question is not whether Apple is coming to their city. It is whether the same logic is moving their market: does the tenant need more power per square metre than the shed was built for, and is the local grid able to say yes.</p>\n\n<h2>The Indian version of the same trade</h2>\n<p>India is not seeing Apple desktop assembly move onshore, and this announcement does not change that. What India does have is the fastest-growing data centre pipeline in Asia, and the numbers are large enough to matter to anyone underwriting industrial or mixed-use land near Mumbai and Chennai.</p>\n<p>Cushman &amp; Wakefield, in a paper with Invest India, puts operational capacity at about 1.8 GW in the first half of 2026 and the identified pipeline at 5.6 GW by the end of 2030, with an acceleration case of about 8 GW if AI workloads are hosted in India at the pace the government would like. The same paper puts average construction cost at US$7.4 million per MW, and notes a proposed tax holiday to 2047 for eligible foreign cloud providers alongside state incentives.</p>\n<p>JLL&rsquo;s mid-year report reads the same market slightly differently on the base number and just as strongly on direction: 1.6 GW in mid-2026 rising to 6 GW by 2029, about US$110 billion of investment needed by then, first-half 2026 absorption of 101 MW, 82% of it pre-committed hyperscale capacity, and 85 MW of new supply delivered in the half with Mumbai taking 48% and Chennai 50% of it. Two firms, two base figures, one conclusion: the constraint is not demand.</p>\n<p>Note the difference between the two estimates rather than averaging them. A 1.6 GW and a 1.8 GW base for the same half-year is the kind of gap that comes from counting commissioned IT load differently, and it is a useful reminder that a capacity number in a press release is a claim about a method as much as about a market.</p>\n\n<h2>What to watch</h2>\n<p>Two things decide whether the Indian pipeline becomes buildings on schedule: power connections and approvals. JLL puts a 60% compound annual growth rate in supply since 2021, achieved with pre-fabricated steel and project blocks that have grown from 20 MW to more than 50 MW. That is a construction industry learning to build faster. It is not the same as a grid learning to connect faster.</p>\n<p>The Apple story is a useful comparison because it shows what a mature market does when it wants the physical layer close: it puts the factory, the training centre and the server line on one campus, and it counts the jobs. India&rsquo;s version is a hyperscaler committing to a campus in Navi Mumbai or Chennai and the state working out how to get it 300 MW. Same trade, different paperwork.</p>\n\n<p class=\"source-line\"><strong>Sources:</strong> <a href=\"https://www.apple.com/newsroom/2026/12/apple-begins-mac-mini-final-assembly-in-houston/\" target=\"_blank\" rel=\"noopener\">Apple Newsroom</a>, 15 December 2026, <a href=\"https://content.cushmanwakefield.com/api/public/content/Invest-India-Growth?v=c386649e\" target=\"_blank\" rel=\"noopener\">Cushman &amp; Wakefield and Invest India, &ldquo;India&rsquo;s data centre growth story&rdquo;</a>, 2026, <a href=\"https://www.jll.com/en-in/insights/market-dynamics/india-data-centers\" target=\"_blank\" rel=\"noopener\">JLL, India data centre 2026 mid-year report</a>, 31 August 2026.</p>",
+  "sources": [
+    {
+      "name": "Apple Newsroom, Mac mini final assembly in Houston",
+      "url": "https://www.apple.com/newsroom/2026/12/apple-begins-mac-mini-final-assembly-in-houston/",
+      "date": "15 December 2026"
+    },
+    {
+      "name": "Cushman & Wakefield and Invest India, India's data centre growth story",
+      "url": "https://content.cushmanwakefield.com/api/public/content/Invest-India-Growth?v=c386649e",
+      "date": "2026"
+    },
+    {
+      "name": "JLL, India data centre 2026 mid-year report",
+      "url": "https://www.jll.com/en-in/insights/market-dynamics/india-data-centers",
+      "date": "31 August 2026"
+    }
+  ],
+  "tags": [
+    "Apple",
+    "Manufacturing",
+    "Data centres",
+    "Industrial real estate",
+    "Houston",
+    "India"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "Apple Mac mini assembly starts in Houston: the property read",
+  "seo_description": "Apple began Mac mini final assembly in Houston on 15 December 2026, on a site that also ships AI servers. What onshored computing means for industrial land and data centre space, and the Indian version of the same trade.",
+  "status": "published"
+}
