@@ -1,0 +1,35 @@
+{
+  "slug": "sebi-caution-fractional-ownership-platforms-not-regulated",
+  "title": "SEBI warns that fractional property platforms sit outside its rules",
+  "dek": "A cautionary notice on 21 December names the gap plainly: platforms selling shares, units or tokens in property promise income and appreciation, but they are not registered, and a dispute has no route to SEBI. The same notice lists what a registered REIT or SM REIT has to do that these platforms do not.",
+  "category": "policy-rera",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-25T17:15:00+05:30",
+  "updated_at": "2026-12-25T17:15:00+05:30",
+  "image_url": "/assets/img/news/gurgaon-financial-district.webp",
+  "image_alt": "High-rise towers under construction near the Financial District in Gurugram",
+  "image_credit": "Photo: iMahesh / Wikimedia Commons, CC BY-SA 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Highrises_under_construction_near_Financial_district.jpg",
+  "body": "<p>On 21 December the Securities and Exchange Board of India published a two-page cautionary notice, Press Release No. 84/2026, about platforms that sell fractional ownership in real estate. It names no company. It describes a category, and then draws a line around its own remit.</p>\n\n<p>The category is specific: technology platforms and entities offering fractional ownership in property to the public, through the issuance of shares, units or digital tokens, while promising capital appreciation and regular income. SEBI's finding is that although these platforms deal in real estate, their activity does not come under the SEBI (Real Estate Investment Trusts) Regulations, 2014, and they are not regulated by SEBI. The consequence it spells out is the one a buyer feels last: if a problem or a dispute arises, investors will not have recourse to SEBI's grievance redressal mechanisms.</p>\n\n<h2>What a registered vehicle has to carry</h2>\n<p>The second half of the notice is the useful part, because it sets out what an investor gets when the vehicle is registered. SEBI lists six safeguards for REITs and SM REITs registered under its REIT Regulations: the assets are run by qualified managers; the properties are held by an independent trustee on behalf of investors; they are valued regularly by an independent valuer; investors receive regular information about the investment; the units are listed and traded on a stock exchange; and the vehicle cannot invest in vacant land, agricultural land or mortgages other than mortgage-backed securities.</p>\n<p>Read as a list, those six points describe the machinery a fractional platform may not have at all. An independent trustee and a periodic independent valuation are what turn a promised yield into something an investor can check. A listing is what gives an exit a price rather than a request to the operator. The bar on vacant and agricultural land is a limit on the assets a pooled vehicle can hold, and it is the kind of rule that only exists because someone thought about what goes wrong without it.</p>\n\n<h2>What a buyer can check before money moves</h2>\n<p>SEBI points investors to its own registers rather than to any marketing page. The list of registered REITs and the list of registered SM REITs sit on the SEBI website, and the notice links both. A platform that is not on either list is not thereby illegal; it is simply outside the framework the notice describes, which is exactly the position SEBI is warning about.</p>\n<p>That is a check a buyer can complete in a few minutes, and it is the only check in the notice. Everything else, from the track record of the operator to the exit terms in the agreement, is left where it was.</p>\n\n<h2>What the notice does not do</h2>\n<p>It does not name a platform, set a compliance deadline, or create a new rule. It does not say that fractional ownership is prohibited. It is a statement of where SEBI's authority ends, issued in a year when small-ticket property investing has been marketed hard to buyers who cannot buy a whole floor. For anyone who has been offered a share of a building with a promised return, the notice's value is that it separates two things that look alike on a landing page: a registered trust with a trustee and a listing, and a platform that has neither.</p>\n\n<p class=\"source-line\"><strong>Sources:</strong> <a href=\"https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/cautionary-notice-to-public-regarding-unregulated-platforms-offering-fractional-ownerships-in-real-estate_106391.html\" target=\"_blank\" rel=\"noopener\">SEBI, Press Release No. 84/2026, Cautionary Notice to Public regarding unregulated platforms offering fractional ownerships in real estate</a>, 21 December 2026.</p>",
+  "sources": [
+    {
+      "name": "SEBI, Press Release No. 84/2026",
+      "url": "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/cautionary-notice-to-public-regarding-unregulated-platforms-offering-fractional-ownerships-in-real-estate_106391.html",
+      "date": "21 December 2026"
+    }
+  ],
+  "tags": [
+    "SEBI",
+    "fractional ownership",
+    "SM REIT",
+    "REIT",
+    "property investment"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "SEBI cautions on fractional property platforms outside its rules",
+  "seo_description": "SEBI's 21 December notice says fractional ownership platforms are not registered and disputes have no route to SEBI, and lists the six safeguards a registered REIT or SM REIT carries instead.",
+  "status": "published"
+}
