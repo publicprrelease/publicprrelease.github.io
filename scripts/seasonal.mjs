@@ -165,6 +165,62 @@ function spark(size, cls) {
   return `<svg class="${cls}" viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path fill="currentColor" d="${SPARK_PATH}"/></svg>`;
 }
 
+// Three wrapped presents, drawn rather than pasted: a tall crimson box, a wide
+// gold one and a small cream one in front, all standing on one baseline. Each
+// carries a ribbon that crosses both faces and a bow with two loops and two
+// tails, so the shape still reads when the set is only a hundred pixels wide.
+// Decoration only, so it is hidden from readers.
+function giftSet(cls) {
+  return `<svg class="__CLS__" viewBox="0 0 200 132" aria-hidden="true" focusable="false">
+  <ellipse cx="40" cy="128" rx="38" ry="4" fill="rgba(18,38,67,0.1)"/>
+  <ellipse cx="147" cy="128" rx="46" ry="4" fill="rgba(18,38,67,0.1)"/>
+  <ellipse cx="94" cy="128" rx="34" ry="3.5" fill="rgba(18,38,67,0.1)"/>
+
+  <rect x="4" y="40" width="68" height="86" fill="#9B1C1C"/>
+  <rect x="0" y="28" width="76" height="16" fill="#7F1717"/>
+  <rect x="32" y="28" width="13" height="98" fill="#B08D57"/>
+  <rect x="4" y="78" width="68" height="12" fill="#B08D57"/>
+  <path d="M35.9,27.5 L26,43.7 L31.4,41.3 L37.7,29.9 Z" fill="#B08D57"/>
+  <path d="M40.1,27.5 L50,43.7 L44.6,41.3 L38.3,29.9 Z" fill="#B08D57"/>
+  <path d="M38,26 C33.5,12.2 24.8,11.8 23,18.2 C25.1,25.7 32.9,27.5 38,26 Z" fill="#B08D57"/>
+  <path d="M38,26 C42.5,12.2 51.2,11.8 53,18.2 C50.9,25.7 43.1,27.5 38,26 Z" fill="#B08D57"/>
+  <circle cx="38" cy="26" r="3.9" fill="#B08D57"/>
+
+  <rect x="104" y="68" width="86" height="58" fill="#B08D57"/>
+  <rect x="100" y="56" width="94" height="16" fill="#C9A063"/>
+  <rect x="140" y="56" width="13" height="70" fill="#9B1C1C"/>
+  <rect x="104" y="92" width="86" height="12" fill="#9B1C1C"/>
+  <path d="M143.9,55.5 L134,71.7 L139.4,69.3 L145.7,57.9 Z" fill="#7F1717"/>
+  <path d="M148.1,55.5 L158,71.7 L152.6,69.3 L146.3,57.9 Z" fill="#7F1717"/>
+  <path d="M146,54 C141.5,40.2 132.8,39.8 131,46.2 C133.1,53.7 140.9,55.5 146,54 Z" fill="#9B1C1C"/>
+  <path d="M146,54 C150.5,40.2 159.2,39.8 161,46.2 C158.9,53.7 151.1,55.5 146,54 Z" fill="#9B1C1C"/>
+  <circle cx="146" cy="54" r="3.9" fill="#7F1717"/>
+
+  <rect x="62" y="86" width="64" height="40" fill="#F7F2E6" stroke="#B08D57" stroke-width="2.5"/>
+  <rect x="58" y="74" width="72" height="15" fill="#C9A063"/>
+  <rect x="88" y="74" width="11" height="52" fill="#9B1C1C"/>
+  <rect x="62" y="100" width="64" height="11" fill="#9B1C1C"/>
+  <path d="M91.5,73.1 L84.2,85 L88.2,83.2 L92.8,74.9 Z" fill="#7F1717"/>
+  <path d="M94.5,73.1 L101.8,85 L97.8,83.2 L93.2,74.9 Z" fill="#7F1717"/>
+  <path d="M93,72 C89.7,61.9 83.3,61.5 82,66.3 C83.5,71.8 89.3,73.1 93,72 Z" fill="#9B1C1C"/>
+  <path d="M93,72 C96.3,61.9 102.7,61.5 104,66.3 C102.5,71.8 96.7,73.1 93,72 Z" fill="#9B1C1C"/>
+  <circle cx="93" cy="72" r="2.9" fill="#7F1717"/>
+</svg>`.replace("__CLS__", cls);
+}
+
+// Santa in one colour for the foot of every page: a clear hat, a pom-pom that
+// reads as a circle at the tip, and a beard with the moustache and the eyes cut
+// clean out of it, so they show the panel behind him at any size.
+function santaMark(cls) {
+  return `<svg class="__CLS__" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <path d="M24,34 L46,34 L74,12 L64,7 Z" fill="currentColor"/>
+  <circle cx="78" cy="12" r="10" fill="currentColor"/>
+  <rect x="12" y="30" width="76" height="13" rx="5" fill="currentColor"/>
+  <path fill-rule="evenodd" d="M19,41 h62 v13 c0,25 -14,42 -31,42 S19,79 19,54 Z M27,60 C33,53 44,53 50,59 C56,53 67,53 73,60 C67,71 57,71 50,64 C43,71 33,71 27,60 Z M37,49 m-3.5,0 a3.5,2.7 0 1,0 7,0 a3.5,2.7 0 1,0 -9.2,0 M63,49 m-3.5,0 a3.5,2.7 0 1,0 7,0 a3.5,2.7 0 1,0 -9.2,0" fill="currentColor"/>
+  <path d="M50,48 c5,0 8,5 8,8 c0,4 -4,6 -8,6 c-4,0 -8,-2 -8,-6 c0,-3 3,-8 8,-8 Z" fill="currentColor"/>
+</svg>`.replace("__CLS__", cls);
+}
+
 function yearOf() {
   return SEASON.newYearAt.slice(0, 4);
 }
@@ -195,7 +251,7 @@ export function seasonBand(S, now = new Date()) {
   return `<section class="np-season-band" data-season aria-labelledby="np-season-band-greet">
       <div class="np-wrap np-season-band-inner">
         <figure class="np-season-band-figure">
-          <span class="np-season-shot"><img class="np-season-band-img" src="${S.escapeHtml(photo.srcSmall)}" srcset="${S.escapeHtml(photo.srcSmall)} 800w, ${S.escapeHtml(photo.src)} 1200w" sizes="(max-width: 900px) 92vw, 44vw" width="${photo.width}" height="${photo.height}" alt="${S.escapeHtml(photo.alt)}" loading="lazy" decoding="async"><span class="np-season-sheen" aria-hidden="true"></span></span>
+          <span class="np-season-shot"><canvas class="np-season-fx" data-season-fx aria-hidden="true"></canvas><img class="np-season-band-img" src="${S.escapeHtml(photo.srcSmall)}" srcset="${S.escapeHtml(photo.srcSmall)} 800w, ${S.escapeHtml(photo.src)} 1200w" sizes="(max-width: 900px) 92vw, 44vw" width="${photo.width}" height="${photo.height}" alt="${S.escapeHtml(photo.alt)}" loading="lazy" decoding="async"><span class="np-season-sheen" aria-hidden="true"></span></span>
           <figcaption class="image-credit">Photo: <a href="${S.escapeHtml(photo.creditUrl)}" rel="noopener">${S.escapeHtml(photo.credit)}</a>, ${S.escapeHtml(photo.licence)}</figcaption>
         </figure>
         <div class="np-season-band-copy">
@@ -212,6 +268,7 @@ export function seasonBand(S, now = new Date()) {
                 )
                 .join("")}</span>
             </p>
+            ${giftSet("np-season-gifts")}
           </div>
         </div>
       </div>
@@ -306,6 +363,7 @@ export function seasonFooter(S, { reports = 0, releases = 0, cities = 0, now = n
             .join("")}<span class="np-season-foot-year">in ${SEASON.year}</span></p>` : ""}
           <p class="np-season-foot-links"><a href="${SEASON.yearBlock.photo.pageHref}">Christmas and New Year in Indian real estate</a><span aria-hidden="true">&middot;</span><a href="/news/">All news</a></p>
         </div>
+        ${phase === "newyear" ? "" : santaMark("np-season-santa")}
         <div class="np-season-foot-clock">
           ${phase === "newyear" ? `<p class="np-season-foot-label np-season-ny-label">${S.escapeHtml(SEASON.newYearClockLabel)}</p>` : `${clockLabel(S, "np-season-foot-label")}
           ${tiles(S, parts, "np-season-tiles--foot")}`}
@@ -359,6 +417,7 @@ export function seasonArticleMark(S, now = new Date()) {
   return `<div class="np-season-end" data-season>
         <span class="np-season-end-rule" aria-hidden="true"></span>
         <p class="np-season-end-text">${S.escapeHtml(SEASON.articleMark[phase])}</p>
+        <a class="np-season-end-link" href="${SEASON.yearBlock.photo.pageHref}">Christmas and New Year in Indian real estate</a>
       </div>`;
 }
 
@@ -366,6 +425,12 @@ export function seasonNotFoundMark(S, now = new Date()) {
   const phase = seasonPhase(now);
   if (phase === "off") return "";
   return `<p class="np-season-end-text np-season-end-text--404" data-season>${spark(11, "np-season-spark")}<span>${S.escapeHtml(SEASON.notFoundMark[phase])}</span></p>`;
+}
+
+// A small gold mark in the top bar, on every page, pointing at the season page.
+export function seasonNavMark(S, now = new Date()) {
+  if (seasonPhase(now) === "off") return "";
+  return `<a class="np-season-navmark" href="${SEASON.yearBlock.photo.pageHref}">${spark(9, "np-season-spark np-season-spark--cream")}<span>Christmas &amp; New Year ${SEASON_YEAR}</span></a>`;
 }
 
 export function seasonHeadTags() {

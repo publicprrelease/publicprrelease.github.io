@@ -7,7 +7,7 @@ import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
-import { seasonActive, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, seasonNotFoundMark, SEASON_YEAR } from "./seasonal.mjs";
+import { seasonActive, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, seasonNotFoundMark, seasonNavMark, SEASON_YEAR } from "./seasonal.mjs";
 import { seasonPageMeta, seasonPageBody } from "./season-page.mjs";
 
 // Release bodies arrive from submitters. Strip the SEO furniture they paste in
@@ -796,6 +796,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <span class="np-topbar-cities-label">City Hubs</span>
           ${cityNav.map((c) => `<a href="${c.href}">${c.label}</a>`).join("")}
         </nav>
+        ${seasonNavMark()}
         <button id="np-search-toggle" class="np-search-toggle" type="button" aria-expanded="false" aria-controls="np-search-field" aria-label="Open search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
         </button>
