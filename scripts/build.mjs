@@ -689,6 +689,9 @@ function renderLayout({
     { label: "Delhi NCR", href: "/category/delhi-ncr/" },
     { label: "Mumbai", href: "/category/mumbai/" },
     { label: "Bengaluru", href: "/category/bengaluru/" },
+    { label: "Ahmedabad", href: "/category/ahmedabad/" },
+    { label: "Pune", href: "/category/pune/" },
+    { label: "Jaipur", href: "/category/jaipur/" },
     { label: "Buying Tips", href: "/category/home-buying-tips/" }
   ];
   // One timestamp format across the site: 18 Dec 2026, 11:15 IST
@@ -723,7 +726,10 @@ function renderLayout({
     { label: "Noida", href: "/category/noida/" },
     { label: "Delhi NCR", href: "/category/delhi-ncr/" },
     { label: "Mumbai", href: "/category/mumbai/" },
-    { label: "Bengaluru", href: "/category/bengaluru/" }
+    { label: "Bengaluru", href: "/category/bengaluru/" },
+    { label: "Ahmedabad", href: "/category/ahmedabad/" },
+    { label: "Pune", href: "/category/pune/" },
+    { label: "Jaipur", href: "/category/jaipur/" }
   ];
   const mobileCityNavHtml = cityNav.map((c) => `<a href="${c.href}">${c.label}</a>`).join("");
 

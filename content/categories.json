@@ -34,7 +34,7 @@
       "slug": "city-guides",
       "name": "City Guides",
       "type": "hub",
-      "description": "Neighbourhood reporting for Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.",
+      "description": "Neighbourhood reporting for Gurgaon, Noida, Delhi NCR, Mumbai, Bengaluru, Ahmedabad, Pune and Jaipur.",
       "image": "/assets/img/news/old-delhi-jama.webp",
       "image_alt": "Rooftops of old Delhi with taller buildings on the horizon",
       "image_credit": "Photo: Vyacheslav Argenberg / Wikimedia Commons, CC BY 4.0",
@@ -171,6 +171,36 @@
       "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
       "image_credit_url": "https://commons.wikimedia.org/wiki/File:Bengaluru_Skyline_from_Tata_Promont.jpg",
       "description": "Launches, unsold stock and the corridors where Bengaluru is growing."
+    },
+    {
+      "slug": "ahmedabad",
+      "name": "Ahmedabad",
+      "parent": "city-guides",
+      "image": "/assets/img/news/ahmedabad-skyline.webp",
+      "image_alt": "A flyover curving through towers and apartment blocks in Ahmedabad",
+      "image_credit": "Photo: Kushagra140 / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg",
+      "description": "Gujarat's building code, the BRTS and Metro corridors, and what flats cost in the state's largest city."
+    },
+    {
+      "slug": "pune",
+      "name": "Pune",
+      "parent": "city-guides",
+      "image": "/assets/img/news/pune-west-skyline.webp",
+      "image_alt": "The Pune skyline seen from the west of the city, with towers and low-rise housing across the frame",
+      "image_credit": "Photo: Ujjawal.Gayakwad / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Pune_West_skyline_-_March_2017.jpg",
+      "description": "Hinjewadi, Kharadi and the ring road: launches, registrations, prices and the infrastructure reshaping Pune."
+    },
+    {
+      "slug": "jaipur",
+      "name": "Jaipur",
+      "parent": "city-guides",
+      "image": "/assets/img/news/jaipur-hill-view.webp",
+      "image_alt": "Jaipur's low-rise housing and the Aravalli hills, seen from a ridge above the city",
+      "image_credit": "Photo: Lamba y / Wikimedia Commons, CC BY-SA 4.0",
+      "image_credit_url": "https://commons.wikimedia.org/wiki/File:Hill_view_of_jpr.jpg",
+      "description": "JDA schemes, master plans and a price run that has led the RBI's house price index: Jaipur's plot and flat market."
     }
   ]
 }
