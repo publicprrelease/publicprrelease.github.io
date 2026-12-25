@@ -239,3 +239,35 @@
   tick();
   timer = setInterval(tick, 1000);
 })();
+
+// Christmas 2026 slides. The strip scrolls on its own; this only wires the
+// arrows and keeps the counter honest. Nothing here is needed to read it.
+(function () {
+  var strips = document.querySelectorAll("[data-slides]");
+  if (!strips.length) return;
+  Array.prototype.forEach.call(strips, function (strip) {
+    var track = strip.querySelector("[data-slides-track]");
+    var count = strip.querySelector("[data-slides-count]");
+    var prev = strip.querySelector("[data-slides-prev]");
+    var next = strip.querySelector("[data-slides-next]");
+    if (!track) return;
+    var slides = track.querySelectorAll(".np-slide");
+    function step(dir) {
+      var w = track.clientWidth + 12;
+      track.scrollBy({ left: dir * w, behavior: "smooth" });
+    }
+    function update() {
+      if (!count || !slides.length) return;
+      var w = track.clientWidth + 12;
+      var i = Math.min(slides.length, Math.max(1, Math.round(track.scrollLeft / w) + 1));
+      count.textContent = i + " / " + slides.length;
+    }
+    if (prev) prev.addEventListener("click", function () { step(-1); });
+    if (next) next.addEventListener("click", function () { step(1); });
+    track.addEventListener("scroll", function () {
+      window.clearTimeout(track._slideTimer);
+      track._slideTimer = window.setTimeout(update, 120);
+    });
+    update();
+  });
+})();
