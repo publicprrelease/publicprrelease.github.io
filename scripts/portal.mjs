@@ -134,6 +134,11 @@ export function createPortal(ctx) {
     return (sectionBySlug.get(slug) || cityBySlug.get(slug) || { name: slug }).name;
   }
 
+  // Breaking flag for list rows: the same flag as the story page, smaller.
+  function breakingFlag(a) {
+    return a && a.is_breaking ? '<span class="np-flag-breaking">Breaking</span>' : "";
+  }
+
   function articleCard(a, headingTag = "h3") {
     const author = authorBySlug.get(a.author) || authors[0] || { name: "NewsPRly Desk", slug: "newsprly-desk" };
     const img = a.image_url && S.isSafeAssetOrHttpUrl(a.image_url);
@@ -141,6 +146,7 @@ export function createPortal(ctx) {
   ${img ? `<a class="release-card-img" href="${articleUrl(a)}"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" loading="lazy" width="800" height="420"></a>` : ""}
   <div class="release-card-body">
     <div class="badge-row">
+      ${a.is_breaking ? '<span class="badge badge-breaking">Breaking</span>' : ""}
       <a class="badge badge-cat" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
       ${a.is_sample ? '<span class="badge badge-sample">Sample</span>' : ""}
       ${a.is_sponsored ? '<span class="badge badge-sponsored">Sponsored</span>' : ""}
@@ -285,7 +291,7 @@ export function createPortal(ctx) {
     const img = a.image_url && S.isSafeAssetOrHttpUrl(a.image_url);
     return `<li class="np-dispatch">
       <div>
-        <a class="np-kicker" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
+        ${breakingFlag(a)}<a class="np-kicker" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
         <p class="np-meta">${S.escapeHtml(fmtStamp(a.published_at))}</p>
       </div>
       <div class="np-dispatch-body">
@@ -380,7 +386,7 @@ export function createPortal(ctx) {
     const body = `<div class="np-wrap">
   <section class="np-lead" aria-label="Lead story">
     <div>
-      <a class="np-kicker" href="${categoryUrl(leadArticle.category)}">${S.escapeHtml(categoryLabel(leadArticle.category))}</a>
+      ${breakingFlag(leadArticle)}<a class="np-kicker" href="${categoryUrl(leadArticle.category)}">${S.escapeHtml(categoryLabel(leadArticle.category))}</a>
       <p class="np-meta">${S.escapeHtml(stampOf(leadArticle))}</p>
       <h1 class="np-lead-title"><a href="${articleUrl(leadArticle)}">${S.escapeHtml(leadArticle.title)}</a></h1>
       <p class="np-lead-dek">${S.escapeHtml(leadArticle.dek || "")}</p>
@@ -519,6 +525,20 @@ export function createPortal(ctx) {
       isAccessibleForFree: true
     };
 
+    // Breaking flag: shown only on a story flagged is_breaking. The band carries the
+    // time of the latest update and, when the desk supplies one, a line saying what
+    // changed. Clearing is_breaking removes it from the page and every card.
+    const breakingAt = a.breaking_updated_at || modified;
+    const breakingBand = a.is_breaking
+      ? `<div class="breaking-band" role="status" aria-label="Breaking news">
+        <span class="breaking-flag">Breaking</span>
+        <div class="breaking-body">
+          ${a.breaking_note ? `<p class="breaking-note">${S.escapeHtml(a.breaking_note)}</p>` : ""}
+          <p class="breaking-time">${a.breaking_updated_at ? "Updated" : "Posted"} <time datetime="${S.escapeHtml(breakingAt)}">${S.escapeHtml(fmtStamp(breakingAt))}</time></p>
+        </div>
+      </div>`
+      : "";
+
     const sampleBanner = a.is_sample
       ? `<div class="sample-banner" role="note"><strong>Sample article.</strong> This is placeholder copy supplied with the redesign, not a report. Replace it before the site is announced.</div>`
       : "";
@@ -528,6 +548,7 @@ export function createPortal(ctx) {
   <div>
     ${sampleBanner}
     <article class="card article-card">
+      ${breakingBand}
       <header class="article-header">
         <a class="np-kicker" href="${categoryUrl(catSlug)}">${S.escapeHtml(catName)}</a>
         ${a.is_sponsored ? '<span class="np-meta"> &middot; Sponsored</span>' : ""}
@@ -699,7 +720,7 @@ export function createPortal(ctx) {
     } else {
       main = `<ul class="np-dispatches">${items.length ? items.map((a) => `<li class="np-dispatch">
         <div>
-          <a class="np-kicker" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
+          ${breakingFlag(a)}<a class="np-kicker" href="${categoryUrl(a.category)}">${S.escapeHtml(categoryLabel(a.category))}</a>
           <p class="np-meta">${S.escapeHtml(fmtStamp(a.published_at))}</p>
         </div>
         <div class="np-dispatch-body">
