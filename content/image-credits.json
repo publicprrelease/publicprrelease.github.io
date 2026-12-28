@@ -424,5 +424,14 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "crop": "centre 16:9, 1600x900"
+  },
+  "marine-drive-tetrapods": {
+    "file": "/assets/img/news/marine-drive-tetrapods.webp",
+    "title": "File:MumbaiCaltroplikeSeashoreDefence.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:MumbaiCaltroplikeSeashoreDefence.JPG",
+    "author": "Kelisi",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "crop": "centre 16:9, 1600x900"
   }
 }
