@@ -513,3 +513,9 @@ input[type="text"], input[type="email"], input[type="search"], textarea, select 
 
 /* the --ny modifier re-declared a two-column grid; force the strip */
 .np-season-band--ny .np-season-band-inner, .np-season-band .np-season-band-inner { grid-template-columns: minmax(0, 1fr); }
+
+/* mobile season bar: keep the whole clock label, it fits */
+@media (max-width: 640px) {
+  .np-season-bar .np-season-clock-word { display: inline; }
+  .np-season-bar-label { font-size: 8.5px; letter-spacing: .06em; }
+}
