@@ -483,3 +483,33 @@ input[type="text"], input[type="email"], input[type="search"], textarea, select 
 /* compact season bar: mark scaled to the label */
 .np-season-bar .np-season-spark, .np-season-bar svg, .np-season-navmark svg, .np-topbar .np-season-navmark svg { width: 14px; height: 14px; }
 .np-season-bar-inner { padding-top: 8px; padding-bottom: 8px; }
+
+/* ---------- fourth pass: band as a strip, text at full width ---------- */
+.np-season-band-inner { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 15px var(--gutter) 16px; align-items: start; }
+.np-season-band-copy { max-width: none; }
+.np-season-band-greet { font-size: clamp(19px, 1.8vw, 25px); margin: 5px 0 5px; }
+.np-season-band-line { max-width: 74ch; font-size: 11.5px; line-height: 1.55; }
+.np-season-ny-figure, .np-season-firework { display: none; }
+.np-season-band-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .16em; }
+.np-season-band-eyebrow .np-season-spark, .np-season-band-eyebrow svg { width: 11px; height: 11px; opacity: 1; color: var(--pink); }
+.np-season-band-foot { justify-content: space-between; align-items: center; gap: 18px; margin-top: 9px; }
+.np-season-band-clock { justify-self: end; text-align: right; }
+
+/* ---------- fifth pass: strip balance ---------- */
+.np-season-band-inner { padding: 13px var(--gutter) 14px; }
+.np-season-band-greet { font-size: clamp(19px, 1.7vw, 23px); margin: 4px 0 4px; }
+.np-season-band-copy { align-items: stretch; }
+.np-season-band-foot { width: 100%; margin-top: 8px; }
+.np-season-band-clock { margin-left: auto; }
+
+@media (max-width: 640px) {
+  .np-season-band-foot { justify-content: flex-start; gap: 10px 14px; }
+  .np-season-band-inner a[href*="new-year"], .np-season-band-inner a[href*="season"] { width: auto; align-self: flex-start; }
+  .np-season-band-clock { margin-left: 0; }
+  .np-latest-inner { gap: 8px; }
+  .np-latest-time { display: none; }
+  .np-latest-headline { font-size: 11.5px; }
+}
+
+/* the --ny modifier re-declared a two-column grid; force the strip */
+.np-season-band--ny .np-season-band-inner, .np-season-band .np-season-band-inner { grid-template-columns: minmax(0, 1fr); }
