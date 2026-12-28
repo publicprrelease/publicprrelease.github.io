@@ -836,12 +836,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#122643">
+  <meta name="theme-color" content="#f2f1ec">
   <link rel="alternate" type="application/rss+xml" title="${S.escapeHtml(cfg.SITE_NAME)} RSS Feed" href="/rss.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"></noscript>
   <meta property="og:site_name" content="${S.escapeHtml(cfg.SITE_NAME)}">
   <meta property="og:type" content="${S.escapeHtml(ogType)}">
   <meta property="og:title" content="${S.escapeHtml(fullTitle)}">
@@ -857,6 +857,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="twitter:image" content="${S.escapeHtml(absImage)}">
   <link rel="stylesheet" href="/assets/css/main.css">
   ${seasonActive() ? seasonHeadTags() : ""}
+  <link rel="stylesheet" href="/assets/css/theme.css">
   ${ldScripts}
 </head>
 <body data-page="${S.escapeHtml(pageAttr)}"${categoryAttr ? ` data-category="${S.escapeHtml(categoryAttr)}"` : ""}${seasonActive() ? ` class="${seasonBodyClass()}"` : ""}>
@@ -889,7 +890,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="np-masthead">
       <div class="np-wrap np-masthead-inner">
         <div class="np-nameplate">
-          <a class="np-wordmark" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">${logoHtmlCream}</a>
+          <a class="np-wordmark" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home"><span class="wm-dots" aria-hidden="true"><i></i><i></i><i></i></span>${S.escapeHtml(cfg.SITE_NAME)}</a>
           <p class="np-strapline">Real Estate News and Press Release Distribution</p>
         </div>
         <a class="btn btn-accent np-submit" href="/submit/">Submit Free PR</a>
@@ -965,7 +966,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     ${seasonActive() ? seasonFooter(S, SEASON_FIGURES) : ""}
     <div class="np-wrap">
       <div class="footer-masthead">
-        <a class="footer-brand" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home">${footerMarkHtml}</a>
+        <a class="footer-brand" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home"><span class="wm-dots" aria-hidden="true"><i></i><i></i><i></i></span>${S.escapeHtml(cfg.SITE_NAME)}</a>
         <p class="footer-tagline">${S.escapeHtml(cfg.SITE_TAGLINE)}. News, city guides and company announcements for Indian property markets. Every press release names the organization that issued it.</p>
         <p class="footer-standing"><span>Editor-reviewed releases</span><span>Free to submit</span><span>Free to read</span></p>
       </div>
