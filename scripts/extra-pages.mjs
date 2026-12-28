@@ -26,7 +26,8 @@ const PAGE_LABELS = {
 };
 
 export function buildExtraPages(ctx) {
-  const { cfg, releases, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, escapeXml, S } = ctx;
+  const { cfg, releases, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, escapeXml, S, pageDate, siteLastmod } = ctx;
+  const pageStamp = (p) => (typeof pageDate === "function" ? pageDate(p, siteLastmod || today) : today);
   const esc = S.escapeHtml;
   const site = cfg.SITE_URL;
   const real = releases.filter((r) => !r.is_demo);
@@ -64,7 +65,7 @@ export function buildExtraPages(ctx) {
 </section>`
       })
     );
-    if (!sitemapUrls.some((u) => u.path === DESK_NOTE.path)) sitemapUrls.push({ path: DESK_NOTE.path, lastmod: today });
+    if (!sitemapUrls.some((u) => u.path === DESK_NOTE.path)) sitemapUrls.push({ path: DESK_NOTE.path, lastmod: pageStamp(DESK_NOTE.path) });
   }
 
   // ---------- Blog index and author ----------
@@ -218,11 +219,11 @@ ${contributorEntityHtml(esc)}  <h2>Page types</h2>
   // templates (footer link, About paragraph, guidelines link, sitemap.xml and
   // the llms files) are added by scripts/contributor-post.mjs after the build.
   renderContributorDesk({ cfg, S, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd });
-  if (!sitemapUrls.some((u) => u.path === CONTRIBUTOR.path)) sitemapUrls.push({ path: CONTRIBUTOR.path, lastmod: today });
+  if (!sitemapUrls.some((u) => u.path === CONTRIBUTOR.path)) sitemapUrls.push({ path: CONTRIBUTOR.path, lastmod: pageStamp(CONTRIBUTOR.path) });
 
   // ---------- Register new URLs, then HTML sitemap ----------
   for (const p of ["/blog/", "/author/editorial-desk/", "/ai-info/", "/entitymap/", "/sitemap/"]) {
-    if (!sitemapUrls.some((u) => u.path === p)) sitemapUrls.push({ path: p, lastmod: today });
+    if (!sitemapUrls.some((u) => u.path === p)) sitemapUrls.push({ path: p, lastmod: pageStamp(p) });
   }
   // /entitymap.json stays linked from the entity map page but is not a sitemap URL: Google does not index JSON files.
 

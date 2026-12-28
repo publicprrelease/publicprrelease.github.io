@@ -13,7 +13,16 @@ import path from "node:path";
 import { CONTRIBUTOR, DESK_EMAIL, contributorLlmsText } from "../src/content/contributor.mjs";
 
 const DIST = path.resolve(import.meta.dirname, "..", "dist");
-const SITE_URL = "https://publicprrelease.github.io";
+const SITE_URL = (() => {
+  try {
+    const code = fs.readFileSync(path.resolve(import.meta.dirname, "..", "config.js"), "utf8");
+    const found = code.match(/SITE_URL:\s*"([^"]+)"/);
+    if (found) return found[1].replace(/\/+$/, "");
+  } catch (err) {
+    /* fall through to the environment */
+  }
+  return String(process.env.SITE_URL || "https://publicprrelease.github.io").replace(/\/+$/, "");
+})();
 const TODAY = new Date().toISOString().split("T")[0];
 
 const readText = (rel) => fs.readFileSync(path.join(DIST, rel), "utf8");

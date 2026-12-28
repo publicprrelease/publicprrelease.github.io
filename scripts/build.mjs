@@ -87,6 +87,34 @@ const contentStamp = (() => {
 const siteLastmod = contentStamp;
 const newestArticleDate = contentStamp;
 const newestReleaseDate = contentStamp;
+
+// The public address of the site, used only when config.js is missing or blank.
+// config.js SITE_URL is the single value everything reads; SITE_URL in the build
+// environment overrides it, so a host change is one line and one deploy.
+const DEFAULT_SITE_URL = "https://publicprrelease.github.io";
+
+// Real "last changed" dates for pages that are not a single article or release.
+// A page that has not been edited keeps the date it was last edited, so the
+// sitemap never tells Google that the whole site changed on the day it was
+// rebuilt. Editing one of these pages means updating its date in the same commit.
+const PAGE_DATES = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "page-dates.json"), "utf8"));
+  } catch (err) {
+    return {};
+  }
+})();
+const pageDate = (urlPath, fallback) => {
+  const value = PAGE_DATES[urlPath];
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(value || "")) ? value : fallback;
+};
+const siteHostName = (url) => {
+  try {
+    return new URL(url).host;
+  } catch (err) {
+    return String(url || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  }
+};
 const CONFIG_PATH = path.join(ROOT_DIR, "config.js");
 
 // The single newest report, used by the LATEST line under the nav on every page.
@@ -176,7 +204,7 @@ function loadClientConfig() {
     SUPABASE_ANON_KEY: "",
     TURNSTILE_SITE_KEY: "",
     SUBMIT_ENDPOINT: "",
-    SITE_URL: "https://publicprrelease.github.io",
+    SITE_URL: DEFAULT_SITE_URL,
     SITE_NAME: "NewsPRly",
     SITE_TAGLINE: "Real Estate News & Free Press Release Distribution",
     SITE_DESCRIPTION: "Real estate news, city guides and free press release distribution for Indian property markets.",
@@ -200,6 +228,8 @@ function loadClientConfig() {
     }
   }
 
+  if (process.env.SITE_URL) fallback.SITE_URL = String(process.env.SITE_URL).trim();
+  fallback.SITE_URL = String(fallback.SITE_URL || DEFAULT_SITE_URL).trim().replace(/\/+$/, "");
   if (process.env.SUPABASE_URL) fallback.SUPABASE_URL = process.env.SUPABASE_URL.trim();
   if (process.env.SUPABASE_ANON_KEY) fallback.SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY.trim();
   if (process.env.TURNSTILE_SITE_KEY) fallback.TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY.trim();
@@ -407,14 +437,14 @@ async function fetchSupabaseData(cfg) {
 
   const relRes = await fetch(
     `${cfg.SUPABASE_URL}/rest/v1/releases?status=eq.approved&order=published_at.desc.nullslast`,
-    { headers }
+    { headers, signal: AbortSignal.timeout(10000) }
   );
   if (!relRes.ok) throw new Error(`Supabase releases fetch failed: ${relRes.status}`);
   const releases = await relRes.json();
 
   const promoRes = await fetch(
     `${cfg.SUPABASE_URL}/rest/v1/promotions?is_active=eq.true&order=created_at.desc`,
-    { headers }
+    { headers, signal: AbortSignal.timeout(10000) }
   );
   if (!promoRes.ok) throw new Error(`Supabase promotions fetch failed: ${promoRes.status}`);
   const promotions = await promoRes.json();
@@ -425,7 +455,7 @@ async function fetchSupabaseData(cfg) {
   try {
     const artRes = await fetch(
       `${cfg.SUPABASE_URL}/rest/v1/articles?status=eq.published&order=published_at.desc`,
-      { headers }
+      { headers, signal: AbortSignal.timeout(10000) }
     );
     if (artRes.ok) articles = await artRes.json();
   } catch (err) {
@@ -962,7 +992,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </nav>
 
       <div class="footer-bottom">
-        <p class="footer-disclosure">${S.escapeHtml(cfg.SITE_NAME)} (publicprrelease.github.io) publishes client-submitted corporate and developer press releases alongside independent journalism. All client releases are clearly labelled PRESS RELEASE, with the issuing organisation named in the header.</p>
+        <p class="footer-disclosure">${S.escapeHtml(cfg.SITE_NAME)} (${S.escapeHtml(siteHostName(cfg.SITE_URL))}) publishes client-submitted corporate and developer press releases alongside independent journalism. All client releases are clearly labelled PRESS RELEASE, with the issuing organisation named in the header.</p>
         <div class="footer-bottom-row">
           <p class="footer-publisher">Published by ${S.escapeHtml(cfg.SITE_NAME)}, an independent Indian real estate newsroom. Editor: ${S.escapeHtml(cfg.EDITOR_NAME)}.${cfg.CONTACT_EMAIL ? ` <a href="mailto:${S.escapeHtml(cfg.CONTACT_EMAIL)}">${S.escapeHtml(cfg.CONTACT_EMAIL)}</a>` : ""}${cfg.OFFICE_ADDRESS ? ` &middot; ${S.escapeHtml(cfg.OFFICE_ADDRESS)}` : ""}</p>
           <p class="footer-copyright">&copy; <span id="footer-year">${new Date().getUTCFullYear()}</span> ${S.escapeHtml(cfg.SITE_NAME)}. All rights reserved.</p>
@@ -2363,7 +2393,7 @@ async function fetchIntakeReleases(cfg) {
   const endpoint = String(cfg.SUBMIT_ENDPOINT || "").trim().replace(/\/+$/, "");
   if (!endpoint) return null;
   try {
-    const res = await fetch(`${endpoint}/published.json`, { headers: { accept: "application/json" } });
+    const res = await fetch(`${endpoint}/published.json`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const rows = Array.isArray(data.releases) ? data.releases : [];
@@ -2432,7 +2462,7 @@ async function fetchApprovedSubmissions(cfg) {
   if (!sheetId) return null;
   const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Approved`;
   try {
-    const res = await fetch(url, { headers: { accept: "text/csv" } });
+    const res = await fetch(url, { headers: { accept: "text/csv" }, signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = parseCsv(await res.text());
     if (!rows.length) return { releases: [] };
@@ -2510,7 +2540,7 @@ async function fetchApprovedSubmissions(cfg) {
 // Content edited in Pages CMS stays the source of truth for everything else, so the
 // two are merged by slug instead of one replacing the other. Without this, switching
 // Supabase on with an empty releases table would publish an empty wire.
-function mergeSources(contentSource, supabaseSource) {
+function mergeSources(contentSource, supabaseSource, cfg) {
   if (!contentSource && !supabaseSource) return null;
   const bySlug = new Map();
   for (const r of (contentSource && contentSource.releases) || []) {
@@ -2521,7 +2551,7 @@ function mergeSources(contentSource, supabaseSource) {
   }
   const stamp = (r) => new Date(r.published_at || r.submitted_at || r.updated_at || 0).getTime() || 0;
   const releases = Array.from(bySlug.values()).sort((a, b) => stamp(b) - stamp(a));
-  const siteHost = "publicprrelease.github.io";
+  const siteHost = siteHostName(cfg && cfg.SITE_URL);
   for (const r of releases) r.body = cleanReleaseBody(r.body, siteHost);
 
   const promotions = [];
@@ -2565,7 +2595,7 @@ async function build() {
       }
     : null;
 
-  source = mergeSources(contentSource, approvedSource);
+  source = mergeSources(contentSource, approvedSource, cfg);
   if (source) {
     const contentCount = (contentSource && contentSource.releases.length) || 0;
     const supaCount = (supabaseSource && supabaseSource.releases.length) || 0;
@@ -2653,19 +2683,19 @@ window.PPR_CONFIG = ${JSON.stringify(
     { path: "/", lastmod: siteLastmod },
     { path: "/news/", lastmod: newestArticleDate },
     { path: "/press-releases/", lastmod: newestReleaseDate },
-    { path: "/authors/", lastmod: siteLastmod },
-    { path: "/photo-credits/", lastmod: siteLastmod },
-    { path: "/categories/", lastmod: siteLastmod },
-    ...(cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? [{ path: "/submit/", lastmod: siteLastmod }] : []),
-    { path: "/about/", lastmod: siteLastmod },
-    { path: "/guidelines/", lastmod: siteLastmod },
-    { path: "/editorial-policy/", lastmod: siteLastmod },
-    { path: "/contact/", lastmod: siteLastmod },
-    { path: "/privacy/", lastmod: siteLastmod },
-    { path: "/terms/", lastmod: siteLastmod },
-    { path: "/disclaimer/", lastmod: siteLastmod },
-    { path: "/advertise/", lastmod: siteLastmod },
-    { path: "/tags/", lastmod: siteLastmod },
+    { path: "/authors/", lastmod: pageDate("/authors/", siteLastmod) },
+    { path: "/photo-credits/", lastmod: pageDate("/photo-credits/", siteLastmod) },
+    { path: "/categories/", lastmod: pageDate("/categories/", siteLastmod) },
+    ...(cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? [{ path: "/submit/", lastmod: pageDate("/submit/", siteLastmod) }] : []),
+    { path: "/about/", lastmod: pageDate("/about/", siteLastmod) },
+    { path: "/guidelines/", lastmod: pageDate("/guidelines/", siteLastmod) },
+    { path: "/editorial-policy/", lastmod: pageDate("/editorial-policy/", siteLastmod) },
+    { path: "/contact/", lastmod: pageDate("/contact/", siteLastmod) },
+    { path: "/privacy/", lastmod: pageDate("/privacy/", siteLastmod) },
+    { path: "/terms/", lastmod: pageDate("/terms/", siteLastmod) },
+    { path: "/disclaimer/", lastmod: pageDate("/disclaimer/", siteLastmod) },
+    { path: "/advertise/", lastmod: pageDate("/advertise/", siteLastmod) },
+    { path: "/tags/", lastmod: pageDate("/tags/", siteLastmod) },
     ...TRAFFIC_GUIDES.map((g) => ({ path: g.path, lastmod: g.updatedAt }))
   ];
 
@@ -2744,7 +2774,7 @@ window.PPR_CONFIG = ${JSON.stringify(
   writeOut("desks/index.html", portal.renderDesksPage());
   sitemapUrls.push({
     path: "/desks/",
-    lastmod: (articles[0] && String(articles[0].published_at || "").slice(0, 10)) || new Date().toISOString().slice(0, 10)
+    lastmod: pageDate("/desks/", (articles[0] && String(articles[0].published_at || "").slice(0, 10)) || new Date().toISOString().slice(0, 10))
   });
   const prIndexHtml = portal.renderPressReleaseIndex();
   writeOut("press-releases/index.html", prIndexHtml);
@@ -2828,7 +2858,7 @@ window.PPR_CONFIG = ${JSON.stringify(
   {
     const built = buildAreaPages({
       cfg, S, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml,
-      buildBreadcrumbJsonLd, contentDir: CONTENT_DIR,
+      buildBreadcrumbJsonLd, contentDir: CONTENT_DIR, pageDate,
       cities: portalContent.categories.cities || []
     });
     if (built.cityAreaBlock) cityAreaBlock = built.cityAreaBlock;
@@ -2836,7 +2866,7 @@ window.PPR_CONFIG = ${JSON.stringify(
 
   for (const author of portal.authors) {
     writeOut(`author/${author.slug}/index.html`, portal.renderAuthorPage(author));
-    sitemapUrls.push({ path: `/author/${author.slug}/`, lastmod: siteLastmod });
+    sitemapUrls.push({ path: `/author/${author.slug}/`, lastmod: pageDate(`/author/${author.slug}/`, siteLastmod) });
   }
 
   // 2. /newswire/ is indexed in its own right (22 impressions, position 18 in
@@ -2860,7 +2890,7 @@ window.PPR_CONFIG = ${JSON.stringify(
 <div class="cards-grid">${releases.slice(0, 6).map((r) => renderReleaseCard(r, "h2")).join("\n")}</div>`
       })
     );
-    sitemapUrls.push({ path: "/newswire/", lastmod: newestReleaseDate });
+    sitemapUrls.push({ path: "/newswire/", lastmod: pageDate("/newswire/", newestReleaseDate) });
   }
 
   // 3. Individual release pages. The canonical path comes from releasePath():
@@ -2905,10 +2935,22 @@ window.PPR_CONFIG = ${JSON.stringify(
     })
   );
 
+  // A section or city hub changes when something in it publishes, not when
+  // anything on the site publishes.
+  const newestInCategory = (slug) => {
+    const stamp = (v) => String(v || "").slice(0, 10);
+    const dates = [];
+    const article = articles.find((a) => a.category === slug);
+    if (article) dates.push(stamp(article.updated_at || article.published_at));
+    const release = releases.find((r) => S.slugify(r.category) === slug);
+    if (release) dates.push(stamp(release.updated_at || release.published_at || release.submitted_at));
+    return dates.filter(Boolean).sort().pop();
+  };
+
   for (const cat of [...portal.sections, ...portal.cities]) {
     writeOut(`category/${cat.slug}/index.html`, portal.renderCategoryPage(cat));
     const count = cat.type === "releases" ? releases.length : articleCounts[cat.slug] || 0;
-    if (count > 0) sitemapUrls.push({ path: `/category/${cat.slug}/`, lastmod: siteLastmod });
+    if (count > 0) sitemapUrls.push({ path: `/category/${cat.slug}/`, lastmod: newestInCategory(cat.slug) || siteLastmod });
   }
 
   const portalSlugs = new Set([...portal.sections.map((s) => s.slug), ...portal.cities.map((c) => c.slug)]);
@@ -2941,7 +2983,7 @@ window.PPR_CONFIG = ${JSON.stringify(
 </div>`
       })
     );
-    sitemapUrls.push({ path: `/category/${slug}/`, lastmod: siteLastmod });
+    sitemapUrls.push({ path: `/category/${slug}/`, lastmod: newestInCategory(slug) || siteLastmod });
   }
 
   // 5. Tags (noindex if < 5 non-demo releases; exclude empty/noindex from sitemap)
@@ -3246,8 +3288,8 @@ window.PPR_CONFIG = ${JSON.stringify(
   ];
   writeOut("search-index.json", JSON.stringify(searchIndex));
 
-  buildExtraPages({ cfg, releases, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, escapeXml, S });
-  buildDataPages({ cfg: { ...cfg, CONTENT_DATE: siteLastmod }, S, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, contentDir: CONTENT_DIR });
+  buildExtraPages({ cfg, releases, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, escapeXml, S, pageDate, siteLastmod });
+  buildDataPages({ cfg: { ...cfg, CONTENT_DATE: siteLastmod }, S, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, contentDir: CONTENT_DIR, pageDate });
 
   // Keep the sitemap focused on news, core pages, trust information and evergreen guides.
   // Category/tag archives, search, and other utility pages remain live and linked but
@@ -3379,6 +3421,7 @@ User-agent: cohere-ai
 Allow: /
 
 Sitemap: ${cfg.SITE_URL}/sitemap.xml
+Sitemap: ${cfg.SITE_URL}/news-sitemap.xml
 `
   );
 

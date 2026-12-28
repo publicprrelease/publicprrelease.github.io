@@ -20,10 +20,15 @@ export function loadAreas(contentDir) {
 }
 
 export function buildAreaPages(ctx) {
-  const { cfg, S, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, contentDir, cities } = ctx;
+  const { cfg, S, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, contentDir, cities, pageDate} = ctx;
   const areas = loadAreas(contentDir);
   if (!areas.length) return { areas };
-  const lastmod = cfg.CONTENT_DATE || new Date().toISOString().slice(0, 10);
+  // Area pages are edited one at a time, so each keeps the date it was last
+  // edited (content/page-dates.json). The group date is the day the set was
+  // written; a page with no entry of its own falls back to it.
+  const groupDate = cfg.CONTENT_DATE || new Date().toISOString().slice(0, 10);
+  const lastmod = typeof pageDate === "function" ? pageDate("/area/", groupDate) : groupDate;
+  const dateFor = (urlPath) => (typeof pageDate === "function" ? pageDate(urlPath, lastmod) : lastmod);
   const cityBySlug = new Map((cities || []).map((c) => [c.slug, c]));
   const areaUrl = (a) => `/area/${a.slug}/`;
   const byCity = new Map();
@@ -113,7 +118,7 @@ export function buildAreaPages(ctx) {
       ],
       bodyHtml: body
     }));
-    sitemapUrls.push({ path: areaUrl(a), lastmod });
+    sitemapUrls.push({ path: areaUrl(a), lastmod: dateFor(areaUrl(a)) });
   }
 
   // ---- the index of every area
@@ -143,7 +148,7 @@ export function buildAreaPages(ctx) {
 <p class="lead">Each page carries the asking rate with the period it covers and the page it came from, the connectivity that is documented, and the launches and approvals a named source reports. Areas without a sourced rate are not listed.</p>
 ${cityBlocks}`
   }));
-  sitemapUrls.push({ path: "/areas/", lastmod });
+  sitemapUrls.push({ path: "/areas/", lastmod: dateFor("/areas/") });
 
   // ---- a localities block for each city hub page
   const cityAreaBlock = (slug) => {

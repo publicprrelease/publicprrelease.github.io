@@ -39,7 +39,7 @@ const verifySteps = (r) => [
 ];
 
 export function buildDataPages(ctx) {
-  const { cfg, S, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, contentDir } = ctx;
+  const { cfg, S, sitemapUrls, writeOut, renderLayout, renderBreadcrumbsHtml, buildBreadcrumbJsonLd, contentDir, pageDate } = ctx;
 
   const readJson = (name, fallback) => {
     try {
@@ -66,7 +66,7 @@ ${body}
 </article>`
     });
     writeOut(`${urlPath.replace(/^\//, "")}index.html`, html);
-    sitemapUrls.push({ path: urlPath, lastmod });
+    sitemapUrls.push({ path: urlPath, lastmod: typeof pageDate === "function" ? pageDate(urlPath, lastmod) : lastmod });
   };
 
   const sheetRows = factsheets
