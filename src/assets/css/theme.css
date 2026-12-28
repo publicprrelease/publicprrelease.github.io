@@ -404,3 +404,82 @@ input[type="text"], input[type="email"], input[type="search"], textarea, select 
 /* sidebar rows already carry their own arrow */
 .sidebar-card ul li::after { content: none; }
 .sidebar-card ul li .arrow, .sidebar-card ul li svg { color: var(--mute); opacity: .8; }
+
+/* ---------- third pass: fit the furniture to our content ---------- */
+/* nav: text items with a dot marker, no pill block */
+.np-nav-inner { min-height: 0; padding-top: 4px; padding-bottom: 0; align-items: center; justify-content: space-between; gap: 2px; }
+.np-nav-inner a {
+  background: transparent; border-radius: 0; border-bottom: 0;
+  padding: 14px 10px; font-size: 12px; letter-spacing: .08em;
+  display: inline-flex; align-items: center; gap: 7px; position: static;
+}
+.np-nav-inner a[aria-current="page"], .np-nav-inner a.is-active {
+  background: transparent; color: var(--ink); border-bottom: 0;
+}
+.np-nav-inner a[aria-current="page"]::before, .np-nav-inner a.is-active::before {
+  content: ""; width: 7px; height: 7px; border-radius: 999px; background: var(--pink); display: inline-block;
+}
+.np-nav-inner a:hover { color: var(--pink-text); background: transparent; }
+.np-nav-inner a:first-child { padding-left: 0; }
+.np-nav-inner a:last-child { padding-right: 0; }
+
+/* season band: one compact row, ornament scaled to the text */
+.np-season-band { border-top: 0; border-bottom: 0; }
+.np-season-band-inner {
+  grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px;
+  padding-top: 16px; padding-bottom: 16px; position: relative;
+}
+.np-season-band-greet { font-size: clamp(18px, 1.7vw, 24px); margin: 4px 0 4px; letter-spacing: -.02em; }
+.np-season-band-eyebrow { margin: 0 0 4px; font-size: 10px; }
+.np-season-band-line, .np-season-band-copy { font-size: 11.5px; line-height: 1.5; max-width: 58ch; margin: 0; }
+.np-season-band-foot { flex-direction: row; align-items: center; gap: 14px; margin-top: 10px; }
+.np-season-band-inner a[href*="new-year"], .np-season-band-inner a[href*="season"] {
+  padding: 7px 13px; font-size: 12px; background: var(--pink); color: var(--ink);
+}
+.np-season-firework, .np-season-spark { width: 54px; height: 54px; opacity: .55; }
+.np-season-band-clock { gap: 8px; }
+.np-season-band-digits { font-size: 22px; }
+.np-season-band-label, .np-season-band-clock-label { font-size: 9px; }
+
+/* latest ticker: flush band, nothing clipped */
+.np-latest { border: 0; margin: 0; }
+.np-latest-inner { padding: 11px var(--gutter); align-items: center; gap: 12px; }
+.np-latest-mark { padding: 3px 9px; font-size: 10px; }
+
+/* tighter vertical rhythm */
+.np-lead { padding-top: 22px; gap: 32px; }
+.np-module-head { margin: 30px 0 14px; padding-top: 10px; }
+.np-dispatch { padding: 18px 0; }
+.np-rule, .np-rule--major { margin: 24px 0; }
+.article-header { padding-top: 14px; }
+.article-title, .np-article-title { margin: 8px 0 12px; }
+.article-body h2 { margin: 1.9rem 0 .7rem; }
+.section-hero, .article-hero { margin-bottom: 18px; }
+
+@media (max-width: 999px) {
+  .np-nav { display: none; }
+}
+@media (max-width: 640px) {
+  .np-season-band-inner { grid-template-columns: 1fr; gap: 10px; padding-top: 14px; padding-bottom: 14px; }
+  .np-season-firework, .np-season-spark { display: none; }
+  .np-season-band-greet { font-size: 19px; }
+  .np-season-band-clock { justify-self: start; }
+  .np-latest-inner { padding: 9px var(--gutter); }
+}
+
+/* season band: small marks inline, clock on one line */
+.np-season-band-eyebrow .np-season-spark, .np-season-band-eyebrow svg, .np-season-band-eyebrow .np-season-spark--crimson { width: 12px; height: 12px; opacity: 1; }
+.np-season-band-clock { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 10px; white-space: nowrap; }
+.np-season-band-clock > *, .np-season-band-label { white-space: nowrap; }
+.np-season-band-digits { display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+.np-season-band-inner a[href*="new-year"], .np-season-band-inner a[href*="season"] { white-space: nowrap; }
+.np-season-band { overflow: hidden; }
+
+@media (max-width: 640px) {
+  .np-season-band-foot { flex-wrap: wrap; row-gap: 8px; }
+  .np-season-band-clock { flex: 1 1 100%; }
+}
+
+/* compact season bar: mark scaled to the label */
+.np-season-bar .np-season-spark, .np-season-bar svg, .np-season-navmark svg, .np-topbar .np-season-navmark svg { width: 14px; height: 14px; }
+.np-season-bar-inner { padding-top: 8px; padding-bottom: 8px; }
