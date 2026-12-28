@@ -3463,7 +3463,7 @@ Sitemap: ${cfg.SITE_URL}/sitemap.xml
 
   const llmsCities = portal.cities.map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/): ${c.description || ""}`);
   const llmsSeason = seasonActive()
-    ? `## Seasonal\n- [New Year 2027 in Indian real estate](${cfg.SITE_URL}${seasonPageMeta().path}): the week that closes the year, what the festive season did to launches and site visits, the desk's year in figures, and the year ahead in Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.\n\n`
+    ? `## Seasonal\n- [New Year 2027 in Indian real estate](${cfg.SITE_URL}${seasonPageMeta().path}): the week that closes the year, what the festive season did to launches and site visits, the desk's year in figures, and the year ahead in Gurgaon, Noida, Delhi NCR, Mumbai, Bengaluru, Pune, Jaipur and Ahmedabad.\n\n`
     : "";
   writeOut(
     "llms.txt",

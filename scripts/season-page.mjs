@@ -62,7 +62,7 @@ export function seasonPageMeta() {
     out: "new-year-2027/index.html",
     title: "New Year 2027 in Indian real estate",
     description:
-      "The week that closes the year, the desk's year in figures, and what the five cities we cover are carrying into 2027: Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.",
+      "The week that closes the year, the desk's year in figures, and what the eight cities we cover are carrying into 2027: Gurgaon, Noida, Delhi NCR, Mumbai, Bengaluru, Pune, Jaipur and Ahmedabad.",
     ogImage: "/assets/img/og-default.png"
   };
 }
@@ -73,7 +73,7 @@ export function seasonPageBody(S, { reports = 0, releases = 0, cities = CITIES.l
   <header class="np-season-page-head">
     <p class="np-kicker">${SEASON.newYearEyebrow}</p>
     <h1 class="np-season-page-title">New Year 2027 in Indian real estate</h1>
-    <p class="np-season-page-dek">The week that closes the year, the desk&rsquo;s year in figures, and what the five cities we cover are carrying into January.</p>
+    <p class="np-season-page-dek">The week that closes the year, the desk&rsquo;s year in figures, and what the eight cities we cover are carrying into January.</p>
     ${seasonCountdown(S, now)}
   </header>
 
@@ -94,9 +94,10 @@ export function seasonPageBody(S, { reports = 0, releases = 0, cities = CITIES.l
         <h2>What the festive season did to launches and site visits</h2>
         <p>The funnel into a booking is thin at the best of times. Six developer marketing heads told exchange4media that 70-80% of raw digital leads can fall away before a site visit, that no-shows run at 30-40%, and that lead to booking runs at 1-1.5%, even as digital spend grows 20-30% a year.</p>
         <p>Fresh supply slowed while value held. Nuvama Research found sales value in the top seven cities up 7% year on year in October, with new launches down nearly a quarter.</p>
+        <p>The quarter since has been weaker. PropEquity counted sales down 8% across nine cities between October and December, at 1,02,818 homes against 1,12,096 a year earlier, with fresh supply down 16%.</p>
         <p>What moved was what was priced and timed right. Max Estates sold all 131 homes in the first phase of The Bungalows in Sector 59, Gurugram, for Rs 2,319 crore, from a development that will hold 243 residences worth about Rs 4,000 crore. Hero Homes sold more than 700 flats across Mohali and Greater Noida for Rs 1,400 crore, out of 1,248 units. ORA Land sold out the first phase of BluBay in Karjat, 150 plots for Rs 145 crore.</p>
         <p>Against that, the stock on the market keeps growing: NoBroker&rsquo;s 2026 report counts 8.7 lakh homes available across six cities, up from 7.5 lakh in 2025, with resale at 63% of what is on offer. A festive sell-out and a buyer&rsquo;s market are running in the same quarter, and which one a project meets depends on its price and its paperwork.</p>
-        ${cite(S, [st.funnel, st.october, st.bungalows, st.heroHomes, st.blubay, st.stock])}
+        ${cite(S, [st.funnel, st.october, st.bungalows, st.heroHomes, st.blubay, st.stock, { href: "/news/nine-cities-home-sales-fall-8-per-cent-december-quarter/", label: "Home sales fall 8% across nine cities in the December quarter, Delhi NCR down 22%" }])}
       </section>
 
       <section>
@@ -112,7 +113,7 @@ export function seasonPageBody(S, { reports = 0, releases = 0, cities = CITIES.l
       </section>
 
       <section>
-        <h2>The year ahead in the five cities</h2>
+        <h2>The year ahead in the cities we cover</h2>
         <h3>Gurgaon</h3>
         <p>Signature Global says three luxury projects in the March quarter will carry it to a Rs 10,000 crore pre-sales target for the year, after Rs 3,800 crore in the first half, with Rs 12,000 crore of launches planned by March. It has also won 190 acres in west Delhi with a Rs 1,284 crore bid, more than ten times the reserve price, and puts the development value at Rs 20,000-22,000 crore.</p>
         ${cite(S, [st.signatureLaunches, st.signatureLand])}
@@ -128,6 +129,13 @@ export function seasonPageBody(S, { reports = 0, releases = 0, cities = CITIES.l
         <h3>Bengaluru</h3>
         <p>35 projects registered with K-RERA in November, holding 4,650 homes, down from 51 registrations in October, with one Brigade project in Bengaluru East accounting for nearly two in five of the month&rsquo;s homes. Knight Frank&rsquo;s September-quarter data shows the pressure behind that: 18,393 launches against 15,172 sales, unsold flats up 21%, and a clearance time of 5.5 quarters.</p>
         ${cite(S, [st.bengaluruRera, st.bengaluruUnsold])}
+        <h3>Pune, Jaipur and Ahmedabad</h3>
+        <p>Pune's civic body has set a 31 January deadline for the transit route's project report and already holds 58% of the land it needs, while Jaipur's development authority has marked 170 buildings for the Sanganer elevated road and cut the width it is building to 80 feet. Ahmedabad's hub carries the city's year in building rules, from the CGCR negative list to single-window approvals.</p>
+        ${cite(S, [
+          { href: "/news/pune-hcmtr-dpr-deadline-ring-road-land-acquisition/", label: "Pune sets a 31 January deadline for the HCMTR report as ring-road land buying speeds up" },
+          { href: "/news/jaipur-jda-170-structures-sanganer-elevated-road/", label: "JDA marks 170 buildings for the Sanganer elevated road, with demolition due this week" },
+          { href: "/category/ahmedabad/", label: "Ahmedabad: the latest reports" }
+        ])}
       </section>
 
       <section>
