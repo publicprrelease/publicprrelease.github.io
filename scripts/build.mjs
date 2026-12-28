@@ -497,6 +497,37 @@ function copyAssets() {
   walk(srcAssets, destAssets);
 }
 
+// Cutting a headline or a summary: at a word boundary, never inside a figure,
+// and never leaving a preposition dangling. "at a Rs 1,200" with "crore" cut
+// off reads as an amount a hundred times smaller than the one written.
+const stripTail = (text) => String(text).replace(/[\s,;:.|/\\\-\u2013\u2014]+$/, "");
+const DANGLING = /\s+(?:at|of|to|with|worth|above|below|from|for|and|a|an|the|its|is|are|in|on|by)$/i;
+const FIGURE_AT_END = /(?:^|\s)(?:Rs\.?|INR|US\$|\$|\u20ac|\u00a3)?\s?[\d,]+(?:\.\d+)?$/;
+const CURRENCY_FIGURE_AT_END = /(?:^|\s)(?:Rs\.?|INR|US\$|\$|\u20ac|\u00a3)\s?[\d,]+(?:\.\d+)?$/;
+const UNIT_NEXT = /^(?:crores?|lakhs?|billions?|millions?|trillions?|thousands?|sq\.?\s?(?:ft|yd|m)\b|square\s+(?:feet|foot|metres?|meters?|yards?)|metres?|meters?|km\b|kilometres?|kilometers?|acres?|hectares?|per\s?cent|percent|bhk|storeys?|floors?|units?|homes?|plots?|flats?|guests?|stars?|points?|extensions?|plugins?|modules?|projects?|sites?|cities|city|developers?|keywords?|pages?|listings?|features?|apps?|themes?|stores?|merchants?|reports?|awards?|partners?|templates?|articles?|stories|stories|days?|months?|years?|weeks?|hours?|minutes?)/i;
+const RANGE_NEXT = /^(?:to|and|or|\u2013|-)\s*[\d$\u20ac\u00a3]/i;
+function clampAtWord(value, max) {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  let out = stripTail(space > max * 0.6 ? cut.slice(0, space) : cut);
+  // A figure whose unit, or the other end of its range, was cut off goes too.
+  // Loop, because removing a dangling "to" or "From" can expose one.
+  for (let pass = 0; pass < 4; pass += 1) {
+    const before = out;
+    while (DANGLING.test(out)) out = stripTail(out.replace(DANGLING, ""));
+    if (FIGURE_AT_END.test(out)) {
+      const after = text.slice(out.length).replace(/^[\s,;:.\-\u2013\u2014]+/, "");
+      if (CURRENCY_FIGURE_AT_END.test(out) || UNIT_NEXT.test(after) || RANGE_NEXT.test(after)) {
+        out = stripTail(out.replace(FIGURE_AT_END, ""));
+      }
+    }
+    if (out === before) break;
+  }
+  return out;
+}
+
 // A moved URL keeps working: canonical to the new address, instant redirect,
 // and a plain link for anyone with scripts off.
 function renderRedirectPage(cfg, targetPath, label) {
@@ -509,7 +540,7 @@ function renderRedirectPage(cfg, targetPath, label) {
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="${url}">
   <meta http-equiv="refresh" content="0; url=${targetPath}">
-  <title>Moved: ${S.escapeHtml(String(label || "").slice(0, 48))}</title>
+  <title>Moved: ${S.escapeHtml(clampAtWord(String(label || ""), 48))}</title>
   <script>location.replace(${JSON.stringify(targetPath)} + location.search + location.hash);</script>
 </head>
 <body><p>This page has moved to <a href="${targetPath}">${url}</a>.</p></body>
@@ -670,22 +701,19 @@ function renderLayout({
   const canonicalUrl = toAbsoluteUrl(cfg.SITE_URL, canonicalPath);
   const absImage = toAbsoluteUrl(cfg.SITE_URL, ogImage);
   const isDefaultOgImage = ogImage === "/assets/img/og-default.png";
-  const clampText = (value, max) => {
-    const text = String(value || "").replace(/\s+/g, " ").trim();
-    if (text.length <= max) return text;
-    const cut = text.slice(0, max);
-    const space = cut.lastIndexOf(" ");
-    return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-\u2013\u2014]+$/, "");
-  };
-  const fullTitle = clampText(
-    title === cfg.SITE_NAME
+  // The brand goes on the end only when the whole thing fits. A title that needs
+  // the room keeps it: a bare "|" or a cut brand is worse than no brand, and
+  // Google shows the site name above the title anyway.
+  const brandSuffix = ` | ${cfg.SITE_NAME}`;
+  const titleText = String(title || "").trim();
+  const titleWithBrand =
+    titleText === cfg.SITE_NAME
       ? `${cfg.SITE_NAME} | Real Estate News & Press Releases`
-      : String(title).includes(cfg.SITE_NAME)
-        ? title
-        : `${title} | ${cfg.SITE_NAME}`,
-    60
-  );
-  const metaDescription = clampText(description, 155);
+      : titleText.includes(cfg.SITE_NAME)
+        ? titleText
+        : `${titleText}${brandSuffix}`;
+  const fullTitle = titleWithBrand.length <= 60 ? titleWithBrand : clampAtWord(titleText, 60);
+  const metaDescription = clampAtWord(description, 155);
 
   const ldScripts = jsonLdBlocks
     .map((block) => `<script type="application/ld+json">${JSON.stringify(block)}</script>`)
