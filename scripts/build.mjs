@@ -7,7 +7,7 @@ import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
 import { buildAreaPages, loadAreas } from "./area-pages.mjs";
-import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
+import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, releasePath, LEGACY_RELEASE_SLUGS, ARROW, ARROW_BACK } from "./portal.mjs";
 import { seasonActive, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, seasonNotFoundMark, seasonNavMark, SEASON_YEAR } from "./seasonal.mjs";
 import { seasonPageMeta, seasonPageBody } from "./season-page.mjs";
 
@@ -20,6 +20,9 @@ function cleanReleaseBody(html, siteHost) {
   out = out.replace(/<p[^>]*>\s*(?:<em>)?\s*Keywords?\s*:[\s\S]*?<\/p>/gi, "");
   out = out.replace(/<p[^>]*>\s*(?:#[^\s<#]+\s*)+<\/p>/gi, "");
   out = out.replace(/href="(?:https?:\/\/(?:www\.)?[^"/]+)?\/releases\//g, 'href="/press-release/');
+  for (const slug of LEGACY_RELEASE_SLUGS) {
+    out = out.split(`href="/press-release/${slug}/"`).join(`href="/releases/${slug}/"`);
+  }
   out = out.replace(/<a\b([^>]*)>/gi, (tag, attrs) => {
     const hrefMatch = attrs.match(/href="([^"]+)"/i);
     if (!hrefMatch) return tag;
@@ -985,7 +988,7 @@ function renderReleaseCard(r, headingTag = "h3") {
   const compSlug = r.company_slug || S.slugify(r.company);
   const imgHtml =
     r.image_url && S.isSafeAssetOrHttpUrl(r.image_url)
-      ? `<a class="release-card-img" href="/press-release/${encodeURIComponent(r.slug)}/"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.image_alt || r.title)}" loading="lazy" width="800" height="420"></a>`
+      ? `<a class="release-card-img" href="${releasePath(r)}"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.image_alt || r.title)}" loading="lazy" width="800" height="420"></a>`
       : "";
   const dateIso = r.published_at || r.submitted_at || "";
 
@@ -997,7 +1000,7 @@ function renderReleaseCard(r, headingTag = "h3") {
       ${r.is_demo ? '<span class="badge badge-demo">Demo</span>' : ""}
       ${isClientIssuer(r.company) ? '<span class="badge badge-client">Client</span>' : ""}
     </div>
-    <${headingTag} class="release-card-title"><a href="/press-release/${encodeURIComponent(r.slug)}/">${S.escapeHtml(r.title)}</a></${headingTag}>
+    <${headingTag} class="release-card-title"><a href="${releasePath(r)}">${S.escapeHtml(r.title)}</a></${headingTag}>
     <p class="release-summary-clamp">${S.escapeHtml(r.summary)}</p>
     <div class="release-meta" style="align-items:center;">
       <span class="issuer-row">${renderIssuerBadge(r)}<a href="/company/${encodeURIComponent(compSlug)}/">${S.escapeHtml(r.company)}</a></span>
@@ -1028,7 +1031,7 @@ function renderSidebar(categoryCounts, activePromos, { release = null, category 
   </div>` : ""}
   ${moreFrom.length ? `<div class="card sidebar-card">
     <h2>More from ${S.escapeHtml(moreFromCompany)}</h2>
-    <ul class="cat-list">${moreFrom.map((o) => `<li><a href="/press-release/${encodeURIComponent(o.slug)}/"><span>${S.escapeHtml(o.title)}</span></a></li>`).join("")}</ul>
+    <ul class="cat-list">${moreFrom.map((o) => `<li><a href="${releasePath(o)}"><span>${S.escapeHtml(o.title)}</span></a></li>`).join("")}</ul>
   </div>` : ""}
   <div data-promo-slot="sidebar_card">
     ${sidebarPromo ? renderPromoBlock(sidebarPromo, "sidebar_card") : ""}
@@ -1108,7 +1111,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos, ar
   const datelineText = r.dateline ? `${r.dateline}, ${formattedPublished}` : formattedPublished;
   const aboutText = r.company_about || `${r.company} distributes official announcements via ${cfg.SITE_NAME}.`;
   const editorName = r.reviewed_by || cfg.EDITOR_NAME;
-  const canonicalUrl = toAbsoluteUrl(cfg.SITE_URL, `/press-release/${r.slug}/`);
+  const canonicalUrl = toAbsoluteUrl(cfg.SITE_URL, releasePath(r));
   const encodedUrl = encodeURIComponent(canonicalUrl);
   const encodedTitle = encodeURIComponent(r.title);
 
@@ -1151,7 +1154,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos, ar
     ? `<section class="section-block" aria-label="All ${S.escapeHtml(brandName)} releases">
   <div class="section-head"><h2>All ${S.escapeHtml(brandName)} releases</h2>${hasWebsite ? `<a href="${S.escapeHtml(r.website)}" target="_blank" rel="${websiteRel}">${S.escapeHtml(brandSiteHost)} ${ARROW}</a>` : `<a href="/company/${encodeURIComponent(compSlug)}/">Every release ${ARROW}</a>`}</div>
   <ul class="cat-list">
-    ${clusterPeers.map((peer) => `<li><a href="/press-release/${encodeURIComponent(peer.slug)}/"><span>${S.escapeHtml(peer.title)}</span><span>${S.escapeHtml(S.formatDate(peer.published_at || peer.submitted_at || ""))}</span></a></li>`).join("\n    ")}
+    ${clusterPeers.map((peer) => `<li><a href="${releasePath(peer)}"><span>${S.escapeHtml(peer.title)}</span><span>${S.escapeHtml(S.formatDate(peer.published_at || peer.submitted_at || ""))}</span></a></li>`).join("\n    ")}
   </ul>
 </section>`
     : "";
@@ -1168,7 +1171,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos, ar
   const crumbs = [
     { name: "Home", path: "/" },
     { name: "Press Releases", path: "/press-releases/" },
-    { name: r.title, path: `/press-release/${r.slug}/` }
+    { name: r.title, path: releasePath(r) }
   ];
   // The visible trail keeps the headline short: the full title is on the next line
   // anyway, and an untruncated 100-character trail runs off the column.
@@ -1367,7 +1370,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos, ar
     cfg,
     title: r.title,
     description: r.summary,
-    canonicalPath: `/press-release/${r.slug}/`,
+    canonicalPath: releasePath(r),
     ogType: "article",
     ogImage: r.image_url || "/assets/img/og-default.png",
     robots: r.is_demo ? "noindex, nofollow" : "index, follow",
@@ -2835,17 +2838,42 @@ window.PPR_CONFIG = ${JSON.stringify(
     sitemapUrls.push({ path: `/author/${author.slug}/`, lastmod: siteLastmod });
   }
 
-  // 2. The old newswire URL is indexed; keep it pointing at the new list.
-  writeOut("newswire/index.html", renderRedirectPage(cfg, "/press-releases/", "Press Releases"));
+  // 2. /newswire/ is indexed in its own right (22 impressions, position 18 in
+  // the 28 days to 26 December), so it stays a live page: the newest releases
+  // on the wire, with the full list at /press-releases/.
+  {
+    const newswireCrumbs = [{ name: "Home", path: "/" }, { name: "Newswire", path: "/newswire/" }];
+    writeOut(
+      "newswire/index.html",
+      renderLayout({
+        cfg,
+        title: "Newswire: the latest press releases",
+        description: `The newest company announcements on the ${cfg.SITE_NAME} wire, published as filed and labelled with the issuer named. Free to file, read by an editor before it goes live.`,
+        canonicalPath: "/newswire/",
+        jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, newswireCrumbs)],
+        exitPromo,
+        bodyHtml: `${renderBreadcrumbsHtml(newswireCrumbs)}
+<div class="section-head"><h1>Newswire</h1><span>${releases.length} release${releases.length === 1 ? "" : "s"} on the wire</span></div>
+<p class="lead">Company announcements published as filed and labelled, with the issuing organization named. An editor reads every submission before it goes live. Filing is free.</p>
+<p style="margin:0 0 1.5rem;"><a class="btn btn-accent btn-sm" href="/submit/">Submit a press release</a> <a class="btn btn-sm" href="/press-releases/">Every release on the wire</a></p>
+<div class="cards-grid">${releases.slice(0, 6).map((r) => renderReleaseCard(r, "h2")).join("\n")}</div>`
+      })
+    );
+    sitemapUrls.push({ path: "/newswire/", lastmod: newestReleaseDate });
+  }
 
-  // 3. Individual release pages. Canonical URL is /press-release/<slug>/; the
-  // old /releases/<slug>/ URLs are indexed, so each one becomes a redirect.
+  // 3. Individual release pages. The canonical path comes from releasePath():
+  // /press-release/<slug>/ for most, and /releases/<slug>/ for the four URLs
+  // Google indexed before the move, which stay live where they were indexed.
+  // The other path is kept working as a redirect to the canonical one.
   for (const r of releases) {
-    writeOut(`press-release/${r.slug}/index.html`, renderReleasePage(cfg, r, releases, categoryCounts, activePromos, siteAreas));
-    writeOut(`releases/${r.slug}/index.html`, renderRedirectPage(cfg, `/press-release/${r.slug}/`, r.title));
+    const livePath = releasePath(r);
+    const aliasPath = livePath.startsWith("/releases/") ? `/press-release/${r.slug}/` : `/releases/${r.slug}/`;
+    writeOut(`${livePath.replace(/^\//, "")}index.html`, renderReleasePage(cfg, r, releases, categoryCounts, activePromos, siteAreas));
+    writeOut(`${aliasPath.replace(/^\//, "")}index.html`, renderRedirectPage(cfg, livePath, r.title));
     if (!r.is_demo) {
       const mod = new Date(r.updated_at || r.published_at || r.submitted_at || Date.now()).toISOString().split("T")[0];
-      sitemapUrls.push({ path: `/press-release/${r.slug}/`, lastmod: mod });
+      sitemapUrls.push({ path: livePath, lastmod: mod });
     }
   }
 
@@ -3222,11 +3250,11 @@ window.PPR_CONFIG = ${JSON.stringify(
     "/photo-credits/", "/contact/", "/editorial-policy/", "/disclaimer/", "/privacy/", "/terms/",
     "/rera/", "/fact-sheets/", "/corrections/", "/desks/",
     "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/", "/areas/",
-    "/categories/", "/tags/",
+    "/categories/", "/tags/", "/newswire/",
     "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/",
     ...(seasonActive() ? [seasonPageMeta().path] : [])
   ]);
-  const SITEMAP_SECTIONS = ["/press-release/", "/news/", "/rera/", "/category/", "/tag/", "/area/"];
+  const SITEMAP_SECTIONS = ["/press-release/", "/releases/", "/news/", "/rera/", "/category/", "/tag/", "/area/"];
   const sitemapEntries = sitemapUrls
     .filter((item) => SITEMAP_PAGES.has(item.path) || SITEMAP_SECTIONS.some((prefix) => item.path.startsWith(prefix)))
     .map((item) => `  <url><loc>${escapeXml(toAbsoluteUrl(cfg.SITE_URL, item.path))}</loc><lastmod>${escapeXml(item.lastmod)}</lastmod></url>`)
@@ -3424,7 +3452,7 @@ Sitemap: ${cfg.SITE_URL}/sitemap.xml
   const llmsArticles = articles.map((a) => `- [${a.title}](${cfg.SITE_URL}/news/${a.slug}/): ${a.dek} (${portal.categoryLabel(a.category)})`);
   const llmsReleases = releases
     .filter((r) => !r.is_demo)
-    .map((r) => `- [${r.title}](${cfg.SITE_URL}/press-release/${r.slug}/): ${r.summary} (${r.company}, ${r.category})`);
+    .map((r) => `- [${r.title}](${cfg.SITE_URL}${releasePath(r)}): ${r.summary} (${r.company}, ${r.category})`);
 
   const llmsCities = portal.cities.map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/): ${c.description || ""}`);
   const llmsSeason = seasonActive()
@@ -3527,7 +3555,7 @@ Generated: ${buildDate}. Contents: ${articles.length} news articles, then ${full
 
   const llmsFullBody = fullReleases
     .map((r) => {
-      const url = toAbsoluteUrl(cfg.SITE_URL, `/press-release/${r.slug}/`);
+      const url = toAbsoluteUrl(cfg.SITE_URL, releasePath(r));
       const published = String(r.published_at || r.submitted_at || "").slice(0, 10);
       const contact = [r.media_contact_name, r.media_contact_role, r.media_contact_phone, r.media_contact_email || r.contact_email]
         .map((v) => (v || "").trim())

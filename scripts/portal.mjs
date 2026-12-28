@@ -49,8 +49,27 @@ export function authorUrl(slug) {
 export function categoryUrl(slug) {
   return `/category/${encodeURIComponent(slug)}/`;
 }
+// Four releases were indexed at /releases/<slug>/ before the wire moved to
+// /press-release/ on 11 December 2026. Google still ranks those URLs (the
+// market-value ranking sat at position 8 with 84 impressions in the 28 days to
+// 26 December), so they keep the path they were indexed at and the newer path
+// redirects to them instead.
+export const LEGACY_RELEASE_SLUGS = new Set([
+  "listed-developers-india-market-value-ranking",
+  "blubay-project-overview",
+  "blubay-about-karjat",
+  "max-estate-360"
+]);
+
+export function releasePath(r) {
+  const slug = String((r && r.slug) || "");
+  return LEGACY_RELEASE_SLUGS.has(slug)
+    ? `/releases/${encodeURIComponent(slug)}/`
+    : `/press-release/${encodeURIComponent(slug)}/`;
+}
+
 export function releaseUrl(r) {
-  return `/press-release/${encodeURIComponent(r.slug)}/`;
+  return releasePath(r);
 }
 
 export function readingTime(html, S) {
@@ -489,14 +508,32 @@ export function createPortal(ctx) {
       }
     };
 
+    // The homepage carries the queries it actually ranks for: in the 28 days to
+    // 26 December it sat at positions 5 to 20 for free-press-release and
+    // public-release searches, and at 5.1 overall. The title leads with that
+    // intent; the description keeps the newsroom and the city coverage, so the
+    // page still says what the site is. The publisher's name stays in the
+    // Organization node: a brand is an identity, not a page title.
+    const homeTitle = "Free press release submission, editor reviewed";
+    const homeDescription = "Free press release submission, read by an editor before it publishes. The desk reports property news in Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.";
+    const webPageJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: homeTitle,
+      description: homeDescription,
+      url: `${cfg.SITE_URL}/`,
+      isPartOf: { "@type": "WebSite", name: cfg.SITE_NAME, url: cfg.SITE_URL },
+      about: { "@type": "Organization", name: cfg.SITE_NAME, url: cfg.SITE_URL }
+    };
+
     return ctx.renderLayout({
       cfg,
-      title: cfg.SITE_NAME,
-      description: cfg.SITE_DESCRIPTION,
+      title: homeTitle,
+      description: homeDescription,
       canonicalPath: "/",
       pageAttr: "home",
       navActive: "home",
-      jsonLdBlocks: [orgJsonLd, webSiteJsonLd, ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
+      jsonLdBlocks: [orgJsonLd, webSiteJsonLd, webPageJsonLd, ctx.buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs)],
       exitPromo: ctx.pickPromo(ctx.activePromos, "exit_intent"),
       popupPromo: ctx.pickPromo(ctx.activePromos, "exit_intent") || ctx.pickPromo(ctx.activePromos, "sidebar_card"),
       bodyHtml: body
