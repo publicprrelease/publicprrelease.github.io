@@ -532,10 +532,13 @@ function clampAtWord(value, max) {
   return out;
 }
 
-// A moved URL keeps working: canonical to the new address, instant redirect,
-// and a plain link for anyone with scripts off.
+// A moved URL keeps working: canonical to the new address, an instant
+// client-side redirect, and a plain link for anyone with scripts off.
+// No meta refresh: Bing reports it as a warning on every page that carries it,
+// and the script already moves every browser that runs JS.
 function renderRedirectPage(cfg, targetPath, label) {
   const url = toAbsoluteUrl(cfg.SITE_URL, targetPath);
+  const heading = "This page has moved";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -543,11 +546,12 @@ function renderRedirectPage(cfg, targetPath, label) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="${url}">
-  <meta http-equiv="refresh" content="0; url=${targetPath}">
+  <meta name="description" content="${S.escapeHtml(`${heading}. The page now lives at ${url}`)}">
   <title>Moved: ${S.escapeHtml(clampAtWord(String(label || ""), 48))}</title>
   <script>location.replace(${JSON.stringify(targetPath)} + location.search + location.hash);</script>
 </head>
-<body><p>This page has moved to <a href="${targetPath}">${url}</a>.</p></body>
+<body><h1>${heading}</h1>
+<p>The page you asked for now lives at <a href="${targetPath}">${url}</a>.</p></body>
 </html>`;
 }
 
@@ -2885,6 +2889,31 @@ window.PPR_CONFIG = ${JSON.stringify(
       const mod = new Date(a.updated_at || a.published_at || Date.now()).toISOString().split("T")[0];
       sitemapUrls.push({ path: `/news/${a.slug}/`, lastmod: mod });
     }
+  }
+
+  // 2c. Retired articles. The files are gone from content/articles, but the
+  // addresses were published and are still in search indexes and in links
+  // pointing at the site, so each one forwards instead of 404ing. A slug that
+  // comes back to content/articles is skipped here and the real page wins.
+  const RETIRED_ARTICLES = [
+    { slug: "a-note-from-the-desk-at-the-end-of-2026", label: "A note from the desk, at the end of 2026", target: "/from-the-desk/" },
+    { slug: "sample-bengaluru-corridor-comparison", label: "Bengaluru corridor comparison", target: "/news/" },
+    { slug: "sample-commercial-tower-golf-course-extension", label: "Commercial tower on Golf Course Extension Road", target: "/news/" },
+    { slug: "sample-delhi-ncr-rental-yields-2026", label: "Delhi NCR rental yields", target: "/news/" },
+    { slug: "sample-gurgaon-resale-prices-flat-third-quarter", label: "Gurgaon resale prices", target: "/news/" },
+    { slug: "sample-haryana-circle-rate-revision", label: "Haryana circle rate revision", target: "/news/" },
+    { slug: "sample-how-to-read-oc-and-cc", label: "Reading an occupancy certificate", target: "/news/" },
+    { slug: "sample-mumbai-redevelopment-waiting-period", label: "Mumbai redevelopment waiting period", target: "/news/" },
+    { slug: "sample-new-launch-sector-79-gurgaon", label: "New launch in Sector 79 Gurgaon", target: "/news/" },
+    { slug: "sample-noida-expressway-absorption-outpaces-supply", label: "Noida Expressway absorption", target: "/news/" },
+    { slug: "sample-rera-refund-order-booking-amount", label: "RERA refund order", target: "/news/" },
+    { slug: "sample-ten-checks-before-booking-amount", label: "Ten checks before a booking amount", target: "/news/" },
+    { slug: "sample-where-to-buy-gurgaon-under-1-5-crore", label: "Where to buy in Gurgaon under Rs 1.5 crore", target: "/news/" },
+    { slug: "sample-where-to-buy-noida-under-1-crore", label: "Where to buy in Noida under Rs 1 crore", target: "/news/" }
+  ];
+  for (const gone of RETIRED_ARTICLES) {
+    if (articles.some((a) => a.slug === gone.slug)) continue;
+    writeOut(`news/${gone.slug}/index.html`, renderRedirectPage(cfg, gone.target, gone.label));
   }
 
   {
