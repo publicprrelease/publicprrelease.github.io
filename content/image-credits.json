@@ -406,5 +406,23 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "crop": "centre 16:9, 1600x900"
+  },
+  "pune-west-skyline": {
+    "file": "/assets/img/news/pune-west-skyline.webp",
+    "title": "File:Pune West skyline - March 2017.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pune_West_skyline_-_March_2017.jpg",
+    "author": "Ujjawal.Gayakwad",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "jaipur-hill-view": {
+    "file": "/assets/img/news/jaipur-hill-view.webp",
+    "title": "File:Hill view of jpr.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hill_view_of_jpr.jpg",
+    "author": "Lamba y",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
   }
 }
