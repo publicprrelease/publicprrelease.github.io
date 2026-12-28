@@ -59,7 +59,7 @@ export function readingTime(html, S) {
 }
 
 export function createPortal(ctx) {
-  const { cfg, S, content, areaBlock } = ctx;
+  const { cfg, S, content, areaBlock, areas = [] } = ctx;
   const sections = content.categories.sections || [];
   const cities = content.categories.cities || [];
   const authors = content.authors || [];
@@ -414,6 +414,33 @@ export function createPortal(ctx) {
     </tbody>
   </table>
 
+  ${
+    areas.length
+      ? `<div class="np-module-head"><h2>Area Guides</h2><a class="np-module-link" href="/areas/">All ${areas.length} areas ${ARROW}</a></div>
+  <p class="np-meta" style="margin:0 0 10px;">One page per locality: the asking rate with the period it covers, the launches a named source reports, and what to check before you buy.</p>
+  <table class="np-index">
+    <thead><tr><th scope="col">City</th><th scope="col">Area guides</th></tr></thead>
+    <tbody>${(() => {
+      const byCity = new Map();
+      for (const a of areas) {
+        const list = byCity.get(a.city) || [];
+        list.push(a);
+        byCity.set(a.city, list);
+      }
+      return cities
+        .filter((c) => byCity.has(c.slug))
+        .map((c) => {
+          const list = byCity.get(c.slug).slice().sort((x, y) => String(x.name).localeCompare(String(y.name)));
+          return `<tr><td><a href="${categoryUrl(c.slug)}">${S.escapeHtml(c.name)}</a></td><td>${list
+            .map((a) => `<a href="/area/${a.slug}/">${S.escapeHtml(a.name)}</a>`)
+            .join(", ")}</td></tr>`;
+        })
+        .join("\n      ");
+    })()}</tbody>
+  </table>`
+      : ""
+  }
+
   <div class="np-module-head"><h2>Developer Watch</h2><span class="np-meta">Reporting on developers we cover, not advertising</span></div>
   <div class="np-watch-grid">
     <div class="np-watch-item">
@@ -496,6 +523,17 @@ export function createPortal(ctx) {
       .sort((x, y) => y.score - x.score)
       .slice(0, 3)
       .map((x) => x.o);
+    // The locality this story is filed from: the area named in its tags, or the
+    // areas in its city. Only areas that exist on the wire are linked.
+    const tagSet = new Set((a.tags || []).map((t) => String(t).toLowerCase()));
+    const namedAnywhere = (areas || []).filter((x) => tagSet.has(String(x.name || "").toLowerCase()));
+    const cityAreas = (areas || []).filter((x) => x.city === a.category);
+    const areaPicks = (namedAnywhere.length ? namedAnywhere : cityAreas).slice(0, 3);
+    const areaLinks = areaPicks.length
+      ? `<p class="np-meta area-link-row">Locality guide${areaPicks.length > 1 ? "s" : ""}: ${areaPicks
+          .map((x) => `<a href="/area/${x.slug}/">${S.escapeHtml(x.name)}</a>`)
+          .join(" &middot; ")} &middot; <a href="/areas/">All areas we cover</a></p>`
+      : "";
     const canonicalUrl = ctx.toAbsoluteUrl(cfg.SITE_URL, articleUrl(a));
     const encodedUrl = encodeURIComponent(canonicalUrl);
     const encodedTitle = encodeURIComponent(a.title);
@@ -561,6 +599,7 @@ export function createPortal(ctx) {
       <div data-promo-slot="in_article" hidden></div>
       <div id="release-article-body" class="article-body">${S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false, siteUrl: cfg.SITE_URL })}</div>
       ${(a.tags || []).length ? `<div class="tag-row" aria-label="Topics">${a.tags.map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`).join("")}</div>` : ""}
+      ${areaLinks}
       ${seasonArticleMark(S)}
       <div class="share-bar" aria-label="Share this article">
         <span class="share-label">Share:</span>

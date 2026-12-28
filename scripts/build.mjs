@@ -6,7 +6,7 @@ import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
-import { buildAreaPages } from "./area-pages.mjs";
+import { buildAreaPages, loadAreas } from "./area-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, ARROW, ARROW_BACK } from "./portal.mjs";
 import { seasonActive, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, seasonNotFoundMark, seasonNavMark, SEASON_YEAR } from "./seasonal.mjs";
 import { seasonPageMeta, seasonPageBody } from "./season-page.mjs";
@@ -1049,7 +1049,7 @@ function brandSlugOf(release) {
   return BRAND_ALIASES[slug] || slug;
 }
 
-function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
+function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos, areas = []) {
   const catSlug = S.slugify(r.category);
   const compSlug = r.company_slug || S.slugify(r.company);
 
@@ -1088,6 +1088,18 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
       ? `<div class="tag-group"><span class="tag-group-label">Keywords</span><div class="tag-row">${grouped.keywords.map(pill).join("")}</div></div>`
       : ""
   ].join("");
+
+  // The locality a release is about, where the wire has a guide for it. Matched
+  // on the area name appearing in the headline or the tags, never inferred.
+  const releaseHaystack = `${r.title || ""} ${(r.tags || []).join(" ")}`.toLowerCase();
+  const releaseAreas = areas
+    .filter((x) => String(x.name || "").length > 3 && releaseHaystack.includes(String(x.name).toLowerCase()))
+    .slice(0, 3);
+  const releaseAreaLinks = releaseAreas.length
+    ? `<p class="np-meta area-link-row">Locality guide${releaseAreas.length > 1 ? "s" : ""}: ${releaseAreas
+        .map((x) => `<a href="/area/${x.slug}/">${S.escapeHtml(x.name)}</a>`)
+        .join(" &middot; ")} &middot; <a href="/areas/">All areas we cover</a></p>`
+    : "";
 
   const publishedIso = r.published_at || r.submitted_at || new Date().toISOString();
   const modifiedIso = r.updated_at || publishedIso;
@@ -1299,6 +1311,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos) {
       </div>
       ${issuerSummaryHtml}
       ${tagsHtml ? `<div class="tag-row" aria-label="Topics">${tagsHtml}</div>` : ""}
+      ${releaseAreaLinks}
       <p class="policy-note">Reviewed under our <a href="/editorial-policy/">Editorial Policy</a>${formattedUpdated !== formattedPublished ? `. Last updated <time datetime="${S.escapeHtml(modifiedIso)}">${S.escapeHtml(formattedUpdated)}</time>` : ""}. Statements remain the responsibility of the issuing organization.</p>
       <div class="share-bar" aria-label="Share this release">
         <span class="share-label">Share:</span>
@@ -1423,8 +1436,8 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
     "submit/index.html",
     renderLayout({
       cfg,
-      title: "Submit Free Press Release",
-      description: "Submit your press release in 3 quick steps. Free distribution, editor-reviewed, no account required.",
+      title: "Submit a PR free: press release submission",
+      description: "Submit a press release free and an editor reads it before it publishes. Three steps, no account, no fee, one release per company every 30 days.",
       canonicalPath: "/submit/",
       robots: cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? "index, follow" : "noindex, follow",
       navActive: "submit",
@@ -1673,6 +1686,22 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
     <h3>Images and links</h3>
     <p>One wide lead image you own. Two outbound links in the body at most, both nofollow unless an editor grants otherwise.</p>
     <a href="/editorial-policy/">Editorial policy</a>
+  </div>
+</section>
+
+<section class="section-block" aria-label="Submission and approval questions">
+  <div class="section-head"><h2>Submission and approval</h2><span>What happens after you press submit</span></div>
+  <div class="prose-card">
+    <h3>Is submitting a press release free?</h3>
+    <p>Yes. There is no fee, no account and no software. Each organization can publish one release every 30 days.</p>
+    <h3>How long does approval take?</h3>
+    <p>An editor reads every submission and normally publishes within one business day. A release sits as pending until it is approved, and nothing is published automatically.</p>
+    <h3>What does the editor check?</h3>
+    <p>That the release is legible, attributed to a named organization, carries a media contact who can answer the same day, and stays inside what we publish: Indian real estate, business, technology and finance. Approval means it meets those standards. It is not an endorsement of the claims, and figures and quotes remain the issuer's responsibility.</p>
+    <h3>Do links in my release count for SEO?</h3>
+    <p>Outbound links are nofollow and marked sponsored unless an editor grants otherwise, with two in the body at most. The value of a release here is the published, attributed record, not a link.</p>
+    <h3>What if something is wrong after it publishes?</h3>
+    <p>Ask for a factual correction at any time. A published release shows its original date and the date of the last update, so a reader can see what changed.</p>
   </div>
 </section>`
     })
@@ -2043,8 +2072,8 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
       path: "/about/",
       out: "about/index.html",
       nav: "about",
-      title: `About ${cfg.SITE_NAME}`,
-      desc: `Learn how ${cfg.SITE_NAME} provides free, editor-reviewed press release distribution.`,
+      title: `${cfg.SITE_NAME}: a free, editor-reviewed press release wire`,
+      desc: `What ${cfg.SITE_NAME} publishes, who reviews every submission before it goes live, and how free press release distribution works on an Indian real estate wire.`,
       body: `<h1 class="page-title">About ${S.escapeHtml(cfg.SITE_NAME)}</h1>
 <p class="lead">${S.escapeHtml(cfg.SITE_NAME)} is a news wire covering Indian real estate. It publishes market news, policy reporting, city guides and property-sector announcements for readers and journalists.</p>
 <h2>Coverage</h2>
@@ -2064,8 +2093,8 @@ ${renderDeskContact(cfg)}
       path: "/guidelines/",
       out: "guidelines/index.html",
       nav: "guidelines",
-      title: "Submission Guidelines",
-      desc: "Formatting rules, character limits (60-110 headline, 150-300 summary), link policy, and prohibited topics.",
+      title: "Press release submission guidelines",
+      desc: "Formatting rules for a free press release submission: headline and summary lengths, link and image policy, prohibited topics, and what the editor checks before approval.",
       body: `<h1 class="page-title">Submission Guidelines</h1>
 <p class="lead">These are the standards an editor applies. A release that follows them is normally live within one business day.</p>
 <h2>1. Lengths and format</h2>
@@ -2638,6 +2667,9 @@ window.PPR_CONFIG = ${JSON.stringify(
 
   // 1. Homepage and the news portal pages (NewsPRly)
   const portalContent = loadPortalContent(CONTENT_DIR);
+  // Locality pages are loaded here so stories and releases can link to the
+  // area guide that covers them.
+  const siteAreas = loadAreas(CONTENT_DIR);
   const articles = (() => {
     const merged = new Map();
     for (const a of portalContent.articles) merged.set(a.slug, a);
@@ -2674,6 +2706,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     cfg,
     S,
     areaBlock: (slug) => cityAreaBlock(slug),
+    areas: siteAreas,
     content: portalContent,
     priorityBrands: CLIENT_BRANDS,
     articles,
@@ -2808,7 +2841,7 @@ window.PPR_CONFIG = ${JSON.stringify(
   // 3. Individual release pages. Canonical URL is /press-release/<slug>/; the
   // old /releases/<slug>/ URLs are indexed, so each one becomes a redirect.
   for (const r of releases) {
-    writeOut(`press-release/${r.slug}/index.html`, renderReleasePage(cfg, r, releases, categoryCounts, activePromos));
+    writeOut(`press-release/${r.slug}/index.html`, renderReleasePage(cfg, r, releases, categoryCounts, activePromos, siteAreas));
     writeOut(`releases/${r.slug}/index.html`, renderRedirectPage(cfg, `/press-release/${r.slug}/`, r.title));
     if (!r.is_demo) {
       const mod = new Date(r.updated_at || r.published_at || r.submitted_at || Date.now()).toISOString().split("T")[0];
@@ -2827,8 +2860,8 @@ window.PPR_CONFIG = ${JSON.stringify(
     "categories/index.html",
     renderLayout({
       cfg,
-      title: "Sections",
-      description: `Every section on ${cfg.SITE_NAME}: market news, launches, policy, city guides, buying advice and press releases.`,
+      title: "All sections and city hubs",
+      description: `Every section on ${cfg.SITE_NAME} plus the city hubs: market news, launches, policy, city guides, buying advice and press releases for eight Indian cities.`,
       canonicalPath: "/categories/",
       navActive: "categories",
       jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, catsDirCrumbs)],
@@ -3189,6 +3222,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     "/photo-credits/", "/contact/", "/editorial-policy/", "/disclaimer/", "/privacy/", "/terms/",
     "/rera/", "/fact-sheets/", "/corrections/", "/desks/",
     "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/", "/areas/",
+    "/categories/", "/tags/",
     "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/",
     ...(seasonActive() ? [seasonPageMeta().path] : [])
   ]);
