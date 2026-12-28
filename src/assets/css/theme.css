@@ -400,3 +400,7 @@ input[type="text"], input[type="email"], input[type="search"], textarea, select 
   .np-submit { padding: 9px 12px; font-size: 12px; white-space: nowrap; }
   .np-masthead .hamburger-btn { width: 36px; height: 36px; padding: 0; flex: 0 0 auto; }
 }
+
+/* sidebar rows already carry their own arrow */
+.sidebar-card ul li::after { content: none; }
+.sidebar-card ul li .arrow, .sidebar-card ul li svg { color: var(--mute); opacity: .8; }
