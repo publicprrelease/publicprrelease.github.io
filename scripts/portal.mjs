@@ -433,7 +433,6 @@ export function createPortal(ctx) {
     ${leadImg
       ? `<figure class="np-lead-figure">
       <img src="${S.escapeHtml(leadImg)}" alt="${S.escapeHtml(leadArticle.image_alt || leadArticle.title)}" width="760" height="428" fetchpriority="high">
-      ${leadArticle.image_credit ? `<figcaption class="np-credit">${S.escapeHtml(leadArticle.image_credit)}</figcaption>` : ""}
     </figure>`
       : ""}
   </section>
@@ -656,7 +655,7 @@ export function createPortal(ctx) {
         <p class="np-byline">By <a href="${authorUrl(author.slug)}">${S.escapeHtml(author.name)}</a>${/desk/i.test(author.name) ? "" : ` &middot; ${S.escapeHtml(cfg.SITE_NAME)} Desk`}</p>
         <p class="np-meta"><time datetime="${S.escapeHtml(published)}">${S.escapeHtml(fmtStamp(published))}</time>${fmtStamp(modified) !== fmtStamp(published) ? ` &middot; Updated <time datetime="${S.escapeHtml(modified)}">${S.escapeHtml(fmtStamp(modified))}</time>` : ""} &middot; ${readingTime(a.body, S)} min read</p>
       </header>
-      ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high">${a.image_credit ? `<figcaption class="image-credit">${creditHtml(a.image_credit, a.image_credit_url)}</figcaption>` : ""}</figure>` : ""}
+      ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high"></figure>` : ""}
       <div data-promo-slot="in_article" hidden></div>
       <div id="release-article-body" class="article-body">${S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false, siteUrl: cfg.SITE_URL })}</div>
       ${(a.tags || []).length ? `<div class="tag-row" aria-label="Topics">${a.tags.map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`).join("")}</div>` : ""}
@@ -839,7 +838,7 @@ export function createPortal(ctx) {
     </div>`
       : "";
     const hero = cat.image && S.isSafeAssetOrHttpUrl(cat.image)
-      ? `<figure class="section-hero"><img src="${S.escapeHtml(cat.image)}" alt="${S.escapeHtml(cat.image_alt || cat.name)}" width="1600" height="900" fetchpriority="high">${cat.image_credit ? `<figcaption class="image-credit">${creditHtml(cat.image_credit, cat.image_credit_url)}</figcaption>` : ""}</figure>`
+      ? `<figure class="section-hero"><img src="${S.escapeHtml(cat.image)}" alt="${S.escapeHtml(cat.image_alt || cat.name)}" width="1600" height="900" fetchpriority="high"></figure>`
       : "";
     // Policy and RERA is where a reader looks for the regulator, so the three
     // state pages are linked from the section itself, not only from /rera/.
@@ -1024,7 +1023,7 @@ export function createPortal(ctx) {
     const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
 <article class="card prose-card">
   <h1 class="page-title">Photo credits</h1>
-  <p class="lead">Every image used on ${S.escapeHtml(cfg.SITE_NAME)} is listed here with its source, and with its author and licence where a licence applies. The same credit appears under the picture itself. Photographs from Wikimedia Commons are reused under the licence shown, cropped to 16:9 and converted to WebP. Project images are published by the developer named in the credit and are used as supplied.</p>
+  <p class="lead">Every image used on ${S.escapeHtml(cfg.SITE_NAME)} is listed here with its source, and with its author and licence where a licence applies. Credits are published on this page rather than under each picture. Photographs from Wikimedia Commons are reused under the licence shown, cropped to 16:9 and converted to WebP. Project images are published by the developer named in the credit and are used as supplied.</p>
   <table class="credit-table">
     <thead><tr><th>Photograph</th><th>Author</th><th>Licence</th><th>File</th></tr></thead>
     <tbody>${rows}</tbody>

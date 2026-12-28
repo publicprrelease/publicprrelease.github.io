@@ -1141,7 +1141,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos, ar
 
   const heroImg =
     r.image_url && S.isSafeAssetOrHttpUrl(r.image_url)
-      ? `<figure class="article-hero"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.image_alt || r.title)}" width="800" height="420" fetchpriority="high">${r.image_credit ? `<figcaption class="image-credit">${S.escapeHtml(r.image_credit)}</figcaption>` : ""}</figure>`
+      ? `<figure class="article-hero"><img src="${S.escapeHtml(r.image_url)}" alt="${S.escapeHtml(r.image_alt || r.title)}" width="800" height="420" fetchpriority="high"></figure>`
       : "";
 
   const pill = (t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`;

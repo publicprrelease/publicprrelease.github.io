@@ -37,10 +37,8 @@ export function buildAreaPages(ctx) {
     byCity.get(a.city).push(a);
   }
 
-  const creditHtml = (credit, url) =>
-    credit
-      ? `<figcaption class="image-credit">${url ? `<a href="${S.escapeHtml(url)}" target="_blank" rel="noopener nofollow">${S.escapeHtml(credit)}</a>` : S.escapeHtml(credit)}</figcaption>`
-      : "";
+  // Photo credits live on /photo-credits/, not under each picture.
+  const creditHtml = () => "";
 
   const rateBlock = (a) =>
     a.rate && a.rate.value
