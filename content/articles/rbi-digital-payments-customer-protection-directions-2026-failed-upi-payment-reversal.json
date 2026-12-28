@@ -1,0 +1,77 @@
+{
+  "slug": "rbi-digital-payments-customer-protection-directions-2026-failed-upi-payment-reversal",
+  "title": "A failed UPI payment to a builder now reverses in a day, and the fraud rules change on 1 January",
+  "dek": "The RBI's payment protection directions took effect on 24 December. The rules that decide who pays when money is stolen start on 1 January and come from a different instrument. Here is what the widely shared summary got right, and the three things it got wrong.",
+  "category": "banking",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-28T15:35:00+05:30",
+  "updated_at": "2026-12-28T15:35:00+05:30",
+  "image_url": "/assets/img/news/rbi-mumbai-hq.webp",
+  "image_alt": "The Reserve Bank of India's Mumbai headquarters, seen from the street",
+  "image_credit": "Photo: DesiBoy101 / Wikimedia Commons, CC BY 4.0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Reserve_Bank_of_India,_Mumbai_HQ_in_September_2024.jpg",
+  "seo_title": "Failed UPI payments reverse in a day under RBI's new rules",
+  "seo_description": "RBI's payment directions took effect on 24 December: failed UPI transfers reverse by T+1 with Rs 100 a day. From 1 January, fraud liability rules change.",
+  "tags": [
+    "Banking",
+    "Payments"
+  ],
+  "is_featured": false,
+  "is_trending": false,
+  "is_sample": false,
+  "is_sponsored": false,
+  "status": "published",
+  "sources": [
+    {
+      "name": "Reserve Bank of India, Digital Payments - Customer Protection Directions, 2026",
+      "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13807",
+      "date": "24 December 2026"
+    },
+    {
+      "name": "Reserve Bank of India, Commercial Banks - Responsible Business Conduct Third Amendment Directions, 2026",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13543",
+      "date": "24 June 2026"
+    },
+    {
+      "name": "ETBFSI",
+      "url": "https://bfsi.economictimes.indiatimes.com/articles/at-least-9-banks-report-cyber-incidents-in-december-6-temporarily-suspend-digital-services/137104098",
+      "date": "28 December 2026"
+    },
+    {
+      "name": "The Indian Express",
+      "url": "https://indianexpress.com/article/cities/pune/bank-of-maharashtra-92-crore-cyber-heist-tmpos-id-breached-maker-checker-bcci-mrrda-sumeet-facilities-11017103/",
+      "date": "22 December 2026"
+    },
+    {
+      "name": "Mint",
+      "url": "https://www.livemint.com/industry/banking/bank-of-maharashtra-s-rs-92-crore-fraud-two-major-accounts-one-linked-to-govt-scheme-targeted-what-we-know-so-far-11797738241128.html",
+      "date": "20 December 2026"
+    },
+    {
+      "name": "Mint",
+      "url": "https://www.livemint.com/money/personal-finance/banking-cyber-attack-in-india-list-of-banks-hit-by-so-far-is-your-bank-affected-check-here-tips-to-keep-money-safe-11798177252846.html",
+      "date": "25 December 2026"
+    },
+    {
+      "name": "NDTV",
+      "url": "https://www.ndtv.com/business-news/bank-of-maharashtra-cyber-fraud-entire-rs-92-5-crore-stolen-restored-no-loss-to-state-bcci-12493412",
+      "date": "21 December 2026"
+    },
+    {
+      "name": "CNBC-TV18",
+      "url": "https://www.cnbctv18.com/business/bank-of-maharashtra-breach-rbi-steps-up-cyber-alert-urges-banks-to-plug-software-vulnerabilities-20059721.htm",
+      "date": "23 December 2026"
+    },
+    {
+      "name": "Moneycontrol",
+      "url": "https://www.moneycontrol.com/news/business/banks/rbi-asks-banks-to-strengthen-cyber-defences-hire-specialists-amid-rising-attacks-14105939.html",
+      "date": "17 December 2026"
+    },
+    {
+      "name": "The Real Estate (Regulation and Development) Act, 2016",
+      "url": "https://www.indiacode.nic.in/indiacode/bitstream/123456789/2158/1/A201616.pdf",
+      "date": "2016"
+    }
+  ],
+  "body": "<p>On 24 December the Reserve Bank of India issued the <a href=\"https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13807\" target=\"_blank\" rel=\"noopener\">Digital Payments - Customer Protection Directions, 2026</a>, effective immediately and replacing four earlier circulars. For anyone paying a booking amount, the useful clause is the table in paragraph 4. If a UPI transfer leaves your account and the beneficiary account is not credited, the beneficiary bank has to reverse it by T+1, and pay Rs 100 a day for every day beyond that, credited to you without your filing a claim.</p>\n<p>That last part is in paragraph 4.8: compensation is to be paid suo moto, without waiting for a complaint. The same table sets the clock for other payment types. Cash not dispensed at an ATM is reversed within T+5. Card-to-card transfers, IMPS, NACH, Aadhaar Payment Bridge and prepaid wallets sit at T+1. A UPI payment to a merchant where the confirmation does not reach the merchant is T+5, which covers the QR code at a site office more than a transfer to a builder's collection account. All of it applies to domestic transactions only, where both ends are in India.</p>\n<h2>Two other things a buyer gets</h2>\n<p>The directions require every payment system operator to run an online dispute resolution system, and require third-party app providers to let you lodge and track a dispute inside the same app you paid with, integrated with that system, with a unique reference number (paragraphs 5.2, 5.5). Until now that depended on the app.</p>\n<p>Paragraph 6.1 requires every entity authorised under the Payment and Settlement Systems Act, including wallets, smart cards and white-label ATM operators, to carry the name of the RBI-authorised company prominently in its advertising, website and forms. It is a small thing, but it tells you whether the brand on the QR code is the regulated entity or a reseller in front of it.</p>\n<h2>The December frauds behind the noise</h2>\n<p>The directions landed in a month of bank incidents. <a href=\"https://bfsi.economictimes.indiatimes.com/articles/at-least-9-banks-report-cyber-incidents-in-december-6-temporarily-suspend-digital-services/137104098\" target=\"_blank\" rel=\"noopener\">ETBFSI</a> counted at least nine banks reporting cyber incidents in December as of 28 December, six of which temporarily suspended digital services. The largest was Bank of Maharashtra.</p>\n<p>The bank disclosed a fraud of Rs 92.54 crore carried out through 1,113 unauthorised transactions between 14 and 17 December, from three corporate accounts, with the money sent to beneficiaries across 57 banks (<a href=\"https://bfsi.economictimes.indiatimes.com/articles/at-least-9-banks-report-cyber-incidents-in-december-6-temporarily-suspend-digital-services/137104098\" target=\"_blank\" rel=\"noopener\">ETBFSI</a>). <a href=\"https://www.livemint.com/industry/banking/bank-of-maharashtra-s-rs-92-crore-fraud-two-major-accounts-one-linked-to-govt-scheme-targeted-what-we-know-so-far-11797738241128.html\" target=\"_blank\" rel=\"noopener\">Mint</a> reported the two largest accounts as the BCCI, at Rs 3.5 crore, and the state's Chief Minister Gram Sadak Yojana, at about Rs 88 crore. The first red flag was an email on the afternoon of 17 December from a Pune corporate client, Sumeet Facilities, about an unauthorised debit of Rs 4.5 lakh, according to the <a href=\"https://indianexpress.com/article/cities/pune/bank-of-maharashtra-92-crore-cyber-heist-tmpos-id-breached-maker-checker-bcci-mrrda-sumeet-facilities-11017103/\" target=\"_blank\" rel=\"noopener\">Indian Express</a>, which reported that the maker-checker system had been breached.</p>\n<p>Two details matter for the reader. The bank restored the full Rs 92.54 crore, so the customers and the state agencies ended up whole (<a href=\"https://www.ndtv.com/business-news/bank-of-maharashtra-cyber-fraud-entire-rs-92-5-crore-stolen-restored-no-loss-to-state-bcci-12493412\" target=\"_blank\" rel=\"noopener\">NDTV</a>). And the fraud was caught by a customer reading his own statement, not by the bank's monitoring.</p>\n<h2>What the viral summary got right, and what it got wrong</h2>\n<p>A LinkedIn roundup of the month's incidents has been going round, mixing the payment directions with the fraud liability rules. Three of its claims need correcting.</p>\n<p>First, the count. Six banks was the tally on 25 December; it is nine now, and not all nine were breaches with money moved. Kotak Mahindra Bank, on 14 December, and Punjab &amp; Sind Bank, on 22 December, reported no financial loss. Indian Bank's incident was a bot attack that took internet banking offline for a while (<a href=\"https://www.livemint.com/money/personal-finance/banking-cyber-attack-in-india-list-of-banks-hit-by-so-far-is-your-bank-affected-check-here-tips-to-keep-money-safe-11798177252846.html\" target=\"_blank\" rel=\"noopener\">Mint</a>). And the 57 banks in the Bank of Maharashtra case is where the money was sent, not 57 banks that were breached.</p>\n<p>Second, the 22 vulnerabilities. The figure is real, but it comes from a confidential RBI advisory dated 20 December, which <a href=\"https://www.cnbctv18.com/business/bank-of-maharashtra-breach-rbi-steps-up-cyber-alert-urges-banks-to-plug-software-vulnerabilities-20059721.htm\" target=\"_blank\" rel=\"noopener\">CNBC-TV18</a> reviewed along with two others, not from a published circular. The RBI has not put the advisory on its website. The vulnerabilities are ones the US agency CISA lists as actively exploited. The same reporting does not support the claim that the RBI ordered 24x7 specialist cyber teams and a shared industry fraud database: <a href=\"https://www.moneycontrol.com/news/business/banks/rbi-asks-banks-to-strengthen-cyber-defences-hire-specialists-amid-rising-attacks-14105939.html\" target=\"_blank\" rel=\"noopener\">Moneycontrol</a> reported that the RBI asked banks at a 14 December meeting to build specialised teams, and that industry-wide databases were under discussion, not mandated.</p>\n<p>Third, and the one most likely to mislead a buyer, the paragraphs numbered 76D and 76M are not in the 24 December directions at all. They sit in the <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13543\" target=\"_blank\" rel=\"noopener\">Commercial Banks - Responsible Business Conduct (Third Amendment) Directions, 2026</a>, issued on 24 June and applying to electronic banking transactions made on or after 1 January 2027. Paragraph 76D makes an instant SMS alert mandatory above Rs 500 and leaves anything up to Rs 500 to the bank's own policy, without charge. Paragraph 76M gives zero liability where a customer reports a third-party breach within five calendar days. Report later and liability follows the bank's policy.</p>\n<p>There is a fourth provision in that instrument worth knowing, which the summary left out. Paragraph 76T offers a one-time compensation of 85% of the net loss or Rs 25,000, whichever is less, for a genuine victim who has lost up to Rs 50,000, provided the fraud is reported to the bank and on the National Cyber Crime Reporting Portal or the 1930 helpline within five calendar days. It is once in a lifetime, and it is small.</p>\n<h2>Why escrow matters more than the app</h2>\n<p>A payment that fails and reverses costs you a few days and earns you a hundred rupees a day. A payment that reaches a fraudster's account never enters escrow, and no reversal rule brings it back quickly. Under <a href=\"https://www.indiacode.nic.in/indiacode/bitstream/123456789/2158/1/A201616.pdf\" target=\"_blank\" rel=\"noopener\">section 4(2)(l)(D) of the RERA Act</a>, a developer has to deposit 70% of the money realised from allottees in a separate scheduled-bank account, drawn down only in proportion to construction completed. That account, named in the agreement and disclosed on the project's RERA registration, is the one a buyer should be paying into.</p>\n<p>Run the compensation number against a real booking amount. A Rs 10 lakh payment delayed ten days beyond the T+1 limit earns Rs 1,000. It is a nudge to the bank, not a remedy for the buyer. The protection is the reversal, and the protection against a wrong recipient is checking the account before you send.</p>\n<h2>What to do with this</h2>\n<p>Pay into the account named in the agreement, not one sent later over WhatsApp or email, however plausible the message. Match the account name and number to the RERA disclosure. Keep the UTR. If a payment fails, the clock now runs on the bank rather than on your follow-up.</p>\n<p>From 1 January, if money is taken by fraud, report it to the bank and on 1930 or the National Cyber Crime Reporting Portal within five calendar days, because that is what preserves zero liability under paragraph 76M. Missing the window does not end the complaint, but it hands the liability decision to the bank's policy.</p>\n<p>What to watch: whether the reversals actually happen without a customer chasing them, and whether the in-app dispute systems arrive in the apps people use. Both are promises on paper until a few thousand failed payments test them.</p>"
+}

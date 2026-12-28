@@ -505,5 +505,14 @@
     "license": "CC0",
     "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "crop": "resized 16:9, 1600x900"
+  },
+  "rbi-mumbai-hq": {
+    "file": "/assets/img/news/rbi-mumbai-hq.webp",
+    "title": "File:Reserve Bank of India, Mumbai HQ in September 2024.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Reserve_Bank_of_India,_Mumbai_HQ_in_September_2024.jpg",
+    "author": "DesiBoy101",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "crop": "centre 16:9, 1600x900"
   }
 }
