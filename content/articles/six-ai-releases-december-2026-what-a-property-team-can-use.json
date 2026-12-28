@@ -1,0 +1,60 @@
+{
+  "slug": "six-ai-releases-december-2026-what-a-property-team-can-use",
+  "title": "Six AI releases in one holiday week, and the four a property team can use now",
+  "dek": "OpenAI put meeting notes and sound generation into ChatGPT, Anthropic shipped Opus 5.6 and Sonnet 5.6, Mistral released four audio models, and Claude can now design something to 3D print. Here is what each one is actually for on a site, in a sales office or on a listing shoot.",
+  "category": "technology",
+  "author": "newsprly-desk",
+  "published_at": "2026-12-28T14:45:00+05:30",
+  "updated_at": "2026-12-28T14:45:00+05:30",
+  "image_url": "/assets/img/news/laptop-on-desk.webp",
+  "image_alt": "A laptop open on a desk, with a notebook and pen beside it",
+  "image_credit": "Photo: Aleksi Tappura / Wikimedia Commons, CC0",
+  "image_credit_url": "https://commons.wikimedia.org/wiki/File:Laptop_on_a_desk_(Unsplash).jpg",
+  "body": "<p>Four companies shipped in the week before Christmas, and a roundup of the releases has been going round since. We checked each claim against the vendor's own notes. Two do not survive in the form they were shared, and the rest are narrower than they sound, which is usually a good sign.</p>\n<h2>1. Meeting notes, but only on a Mac and only on business plans</h2>\n<p>OpenAI's release note of 22 December says a ChatGPT dot can follow along in a meeting, with everyone's permission, transcribe it and produce notes and action items. It uses the computer's audio, so it does not join the call as a participant, and the notes are stored in ChatGPT Space.</p>\n<p>The limits matter: Business and Enterprise only, macOS desktop app only, and on Enterprise an administrator has to switch it on. A team on Windows or on personal accounts cannot use it yet.</p>\n<p>For a site office, the useful part is the follow-up. The dot can draft the thing you promised in the meeting, so a buyer's \"send me the revised cost sheet by Friday\" turns into a draft you edit rather than a note you forget. The part to get right is consent, because recording a buyer conversation without telling them is a legal problem before it is a software problem.</p>\n<h2>2. Opus 5.6 and Sonnet 5.6, and Sonnet is now free</h2>\n<p>Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6 on 21 December. Opus 5.6 is priced the same as Opus 5.5, and Sonnet 5.6 is now the default model on the Free plan on claude.ai. The company also doubled usage limits for eligible paid plans from 21 December to 3 January.</p>\n<p>The property-relevant improvement is spatial and visual: Anthropic says Opus 5.6 is better at reading dense charts and documents, producing 3D models, building simulations and visualisations, and front-end web work. That is the work a developer's team does constantly and badly: a sanctioned plan, a RERA filing, a cost sheet, a brochure layout. A model that reads a drawing more accurately is worth more here than one that writes a better caption.</p>\n<h2>3. Projects that run tasks in parallel, not projects that talk to each other</h2>\n<p>The version of this circulating says Claude projects can now exchange information with each other. That is not what Anthropic documents. What the new version of projects does, in public beta on Team and Enterprise plans, is take one instruction and run a separate thread for each piece of work in parallel, with the threads sharing the project's instructions, its memory and its files.</p>\n<p>New projects are private to the person who creates them and are not shared with members, and the feature is not available to organisations on HIPAA settings, zero data retention or customer-managed encryption keys.</p>\n<p>For a launch team the shape is still useful: one project per project, carrying the price list, the floor plans, the approved language and the disclaimers, with threads for the brochure copy, the RERA summary and the email sequence all working from the same documents instead of three people's different versions.</p>\n<h2>4. Sound, for walkthroughs and site films</h2>\n<p>OpenAI added sound generation to ChatGPT and Codex on 23 December: sound effects, ambience, instrumental music and speech, layered from a text prompt in stereo. It is rolling out to all paid plans on web and desktop, needs higher reasoning turned on in ChatGPT, and is not in the API yet.</p>\n<p>There are limits worth knowing before a shoot. No songs, lyrics or singing, no generating music in a named artist's style, no voice cloning, and no editing of audio you upload. It creates new audio from a description, it does not clean up a recording.</p>\n<p>For a listing video or a walkthrough, that covers the practical gap: rain on a balcony, traffic on the road outside, a room tone that is not silence. It will not replace a voice artist for the narration a developer wants in a particular tone.</p>\n<h2>5. Voxtral 3.1, for the calls a sales office actually takes</h2>\n<p>Mistral released four audio models in public preview on 21 December. Two transcribe offline, at 54 languages, at $0.0035 and $0.004 a minute. One streams in real time with sub-500 millisecond latency across 46 languages and dialects at $0.008 a minute. One does speech in 39 languages and more than 50 dialects with 43 preset voices, and supports voice cloning.</p>\n<p>The price is the story for a brokerage. Transcription at under half a cent a minute makes it economic to record and search every inbound buyer call, in Marathi, Hindi and English, and to find the hundred calls that asked about possession dates. The same applies to site-visit notes, and to the handover calls a developer's CRM team makes in the last week of a quarter.</p>\n<h2>6. 3D Builds, for the fittings nobody can buy</h2>\n<p>Claude 3D Builds, in beta on Pro, Max and Ultra plans, takes a description, or a photo or sketch, and produces a 3D model you can edit by clicking on a part, measure, cut open, and export for printing. It includes a physics scene to test how a design behaves, and stress tests that estimate whether a part will bend.</p>\n<p>Anthropic is careful about what those tests mean: they are estimates, they check one part at a time, and a design that passes can still fail. Treat it as a way to make a jig, a bracket, a sample fitting or a model of a joinery detail, not as a substitute for an engineer signing off a structural element.</p>\n<h2>What it adds up to</h2>\n<p>None of this changes what a flat costs. It changes the paperwork and the follow-up: meetings that produce their own action list, drawings read properly, a launch's documents in one place, sound on a site film, and every buyer call searchable. The two claims that did not survive are a reminder that applies to AI news as much as to a builder's brochure: go to the source, and read the availability line.</p>\n<p class=\"source-line\"><strong>Sources:</strong> <a href=\"https://help.openai.com/en/articles/6825453-chatgpt-release-notes\" target=\"_blank\" rel=\"noopener\">OpenAI ChatGPT release notes</a>, 22 and 23 December 2026, and <a href=\"https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex\" target=\"_blank\" rel=\"noopener\">Generating sound in ChatGPT and Codex</a>; <a href=\"https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6\" target=\"_blank\" rel=\"noopener\">Anthropic</a>, 21 December 2026, on Opus 5.6 and Sonnet 5.6; <a href=\"https://support.claude.com/en/articles/18672918-turn-on-the-new-version-of-projects-for-your-team-or-enterprise-organization\" target=\"_blank\" rel=\"noopener\">Claude Help Center</a> on the new version of projects; <a href=\"https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family/\" target=\"_blank\" rel=\"noopener\">Mistral AI documentation</a>, 21 December 2026, on Voxtral 3.1; <a href=\"https://support.claude.com/en/articles/19151300-get-started-with-claude-3d-builds\" target=\"_blank\" rel=\"noopener\">Claude Help Center</a> on 3D Builds.</p>",
+  "sources": [
+    {
+      "name": "OpenAI ChatGPT release notes",
+      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+      "date": "22 and 23 December 2026"
+    },
+    {
+      "name": "OpenAI Help Center, Generating sound in ChatGPT and Codex",
+      "url": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
+      "date": "24 December 2026"
+    },
+    {
+      "name": "Anthropic, Claude Opus 5.6 and Claude Sonnet 5.6",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "date": "21 December 2026"
+    },
+    {
+      "name": "Claude Help Center, new version of projects",
+      "url": "https://support.claude.com/en/articles/18672918-turn-on-the-new-version-of-projects-for-your-team-or-enterprise-organization",
+      "date": "December 2026"
+    },
+    {
+      "name": "Mistral AI documentation, Voxtral 3.1",
+      "url": "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family/",
+      "date": "21 December 2026"
+    },
+    {
+      "name": "Claude Help Center, Get started with Claude 3D Builds",
+      "url": "https://support.claude.com/en/articles/19151300-get-started-with-claude-3d-builds",
+      "date": "December 2026"
+    }
+  ],
+  "tags": [
+    "AI",
+    "OpenAI",
+    "Anthropic",
+    "Mistral",
+    "Property technology"
+  ],
+  "is_featured": false,
+  "is_trending": true,
+  "is_sponsored": false,
+  "is_sample": false,
+  "seo_title": "Six AI releases in December 2026 and what a property team can use",
+  "seo_description": "Meeting notes in ChatGPT, Claude Opus 5.6 and Sonnet 5.6, Voxtral 3.1 audio models and 3D Builds, checked against the vendors' own release notes.",
+  "status": "published"
+}
