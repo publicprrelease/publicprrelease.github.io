@@ -1,16 +1,17 @@
-// The season's own page: /christmas-and-new-year/
+// The season's own page: /new-year-2027/
 //
-// A real page, not a band: its own URL, its own hero photograph, and sections
-// that hold up on a property news site. Every market claim here points at a
-// story already published on this site, or at a named source given with the
-// claim. Counts come from the build, so the figures cannot drift from the
-// archive they describe.
+// A real page, not a band: its own URL, its own sections, and every market
+// claim here pointing at a story already published on this site, or at a named
+// source given with the claim. Counts come from the build, so the figures
+// cannot drift from the archive they describe.
 //
+// It began the season as a Christmas page. The Christmas trim came down on
+// 28 December and the page was reframed around the year turning, so the URL
+// moved with it; /christmas-and-new-year/ redirects here while the layer is up.
 // Like the rest of the seasonal layer it only exists while `seasonActive()` is
 // true: build.mjs does not write the page once the window closes.
 
 import { SEASON, seasonCountdown } from "./seasonal.mjs";
-import { deskSlides } from "../src/content/desk-note.mjs";
 
 const story = (slug, label) => ({ href: `/news/${slug}/`, label });
 
@@ -36,11 +37,6 @@ export const SEASON_STORIES = {
   telangana: story("telangana-reat-statewide-watch-pre-launch-sales", "Telangana tribunal orders a statewide watch on pre-launch sales")
 };
 
-const CHRISTMAS_INDIA_SOURCE = {
-  label: "Wikipedia, Observance of Christmas by country: India",
-  href: "https://en.wikipedia.org/wiki/Observance_of_Christmas_by_country#India"
-};
-
 const CITIES = [
   { name: "Gurgaon", slug: "gurgaon" },
   { name: "Noida", slug: "noida" },
@@ -60,33 +56,24 @@ function cite(S, items) {
   </div>`;
 }
 
-function photoCredit(S, photo) {
-  return `Photo: <a href="${S.escapeHtml(photo.creditUrl)}" target="_blank" rel="noopener">${S.escapeHtml(photo.credit)}</a>, <a href="${S.escapeHtml(photo.licenceUrl)}" target="_blank" rel="noopener">${S.escapeHtml(photo.licence)}</a>`;
-}
-
 export function seasonPageMeta() {
   return {
-    path: "/christmas-and-new-year/",
-    out: "christmas-and-new-year/index.html",
-    title: "Christmas and New Year in Indian real estate",
+    path: SEASON.pageHref,
+    out: "new-year-2027/index.html",
+    title: "New Year 2027 in Indian real estate",
     description:
-      "What the festive week does to Indian property: launches, site visits, the year in figures, and 2027 in Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.",
-    ogImage: SEASON.yearBlock.photo.srcWide
+      "The week that closes the year, the desk's year in figures, and what the five cities we cover are carrying into 2027: Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.",
+    ogImage: "/assets/img/og-default.png"
   };
 }
 
 export function seasonPageBody(S, { reports = 0, releases = 0, cities = CITIES.length, sections = 0, now = new Date() } = {}) {
-  const p = SEASON.yearBlock.photo;
   const st = SEASON_STORIES;
   return `<div class="np-wrap np-season-page">
   <header class="np-season-page-head">
-    <p class="np-kicker">${SEASON.eyebrow}</p>
-    <h1 class="np-season-page-title">Christmas and New Year 2026 in Indian real estate</h1>
-    <p class="np-season-page-dek">The holiday week, what the season does to launches and site visits, the desk&rsquo;s year in figures, and what the five cities we cover are carrying into 2027.</p>
-    <figure class="np-season-page-hero">
-      <img src="${S.escapeHtml(p.srcWide)}" srcset="${S.escapeHtml(p.srcWideSmall)} 800w, ${S.escapeHtml(p.srcWide)} 1600w" sizes="(max-width: 900px) 100vw, 1100px" width="${p.widthWide}" height="${p.heightWide}" alt="${S.escapeHtml(p.altWide)}" fetchpriority="high" decoding="async">
-      <figcaption class="image-credit">${photoCredit(S, p)}</figcaption>
-    </figure>
+    <p class="np-kicker">${SEASON.newYearEyebrow}</p>
+    <h1 class="np-season-page-title">New Year 2027 in Indian real estate</h1>
+    <p class="np-season-page-dek">The week that closes the year, the desk&rsquo;s year in figures, and what the five cities we cover are carrying into January.</p>
     ${seasonCountdown(S, now)}
   </header>
 
@@ -95,16 +82,16 @@ export function seasonPageBody(S, { reports = 0, releases = 0, cities = CITIES.l
       <section>
         <h2>The dates</h2>
         <ul class="np-season-dates">
-          <li><strong>Christmas Day</strong><span>Friday, 25 December 2026</span></li>
-          <li><strong>The working week</strong><span>Monday 28 to Thursday 31 December</span></li>
           <li><strong>New Year&rsquo;s Day</strong><span>Friday, 1 January 2027</span></li>
+          <li><strong>The working week</strong><span>Monday 28 to Thursday 31 December</span></li>
+          <li><strong>First working day of 2027</strong><span>Monday, 4 January 2027</span></li>
         </ul>
-        <p>Both dates land on a Friday this year, so the season runs as two long weekends with four working days between them. Christmas Day is a public holiday across India, and the days around it are when a year&rsquo;s last site visits, registrations and handovers crowd into a short window.</p>
-        <p>Everything the desk has put up for the season comes down on 2 January 2027, this page included.</p>
+        <p>The year turns on a Friday, so the last four working days of 2026 run from Monday 28 to Thursday 31 December, and the first working day of 2027 is Monday 4 January. Registrations, loan sanctions and site visits crowd into that short week, and a deal agreed in it often registers in January anyway.</p>
+        <p>Everything the desk has put up for the season comes down on 8 January 2027, this page included.</p>
       </section>
 
       <section>
-        <h2>What the festive season does to launches and site visits</h2>
+        <h2>What the festive season did to launches and site visits</h2>
         <p>The funnel into a booking is thin at the best of times. Six developer marketing heads told exchange4media that 70-80% of raw digital leads can fall away before a site visit, that no-shows run at 30-40%, and that lead to booking runs at 1-1.5%, even as digital spend grows 20-30% a year.</p>
         <p>Fresh supply slowed while value held. Nuvama Research found sales value in the top seven cities up 7% year on year in October, with new launches down nearly a quarter.</p>
         <p>What moved was what was priced and timed right. Max Estates sold all 131 homes in the first phase of The Bungalows in Sector 59, Gurugram, for Rs 2,319 crore, from a development that will hold 243 residences worth about Rs 4,000 crore. Hero Homes sold more than 700 flats across Mohali and Greater Noida for Rs 1,400 crore, out of 1,248 units. ORA Land sold out the first phase of BluBay in Karjat, 150 plots for Rs 145 crore.</p>
@@ -115,9 +102,8 @@ export function seasonPageBody(S, { reports = 0, releases = 0, cities = CITIES.l
       <section>
         <h2>The desk&rsquo;s year in figures</h2>
         <p>Everything on this page can be counted from the archive it sits in. Since January, the desk has filed ${reports} reports and published ${releases} client releases, across ${cities} city hubs and ${sections} sections, from RERA orders and launch prices to the rate decisions that set what a home loan costs.</p>
-        <p>None of it is a forecast. The figures below the countdown on the home page are read from the same archive at build time, so the two cannot disagree.</p>
+        <p>None of it is a forecast. The figures in the panel beside this page are read from the same archive at build time, so the two cannot disagree.</p>
         <p>The desk has also written a short note for the end of the year, on what it read for you and why. <a href="/from-the-desk/">A note from the desk, at the end of 2026</a>.</p>
-        ${deskSlides(S.escapeHtml, { size: "compact", heading: "Christmas 2026 at the desk" })}
         ${cite(S, [
           { href: "/news/", label: `All ${reports} reports` },
           { href: "/press-releases/", label: `All ${releases} press releases` },
@@ -151,15 +137,8 @@ export function seasonPageBody(S, { reports = 0, releases = 0, cities = CITIES.l
       </section>
 
       <section>
-        <h2>Christmas in India</h2>
-        <p>Christmas is a public holiday in India, though Christians are about 2.3% of the population, and millions of others keep the day as a secular one. Christian households put up cribs and trees and hang lit stars outside; Catholics attend Midnight Mass; sweets and cakes go round to neighbours. In north and north-west India the day is Bada Din, the big day.</p>
-        <p>For property the day matters less than the week around it. It is the last stretch before the year closes, when a developer&rsquo;s launches and a buyer&rsquo;s site visits get counted, and when the numbers in the section above are made.</p>
-        <p class="np-season-source">Source: <a href="${S.escapeHtml(CHRISTMAS_INDIA_SOURCE.href)}" target="_blank" rel="noopener">${S.escapeHtml(CHRISTMAS_INDIA_SOURCE.label)}</a></p>
-      </section>
-
-      <section>
         <h2>What comes down, and when</h2>
-        <p>The greeting in the masthead, the countdown and this page are one layer, kept in one place in the code. On 2 January 2027 the whole lot comes down in a single change, and the news goes back to being the first thing on every page. Until then, the countdown above runs to midnight on 31 December, Indian Standard Time.</p>
+        <p>The greeting in the masthead, the countdown and this page are one layer, kept in one place in the code. On 8 January 2027 the whole lot comes down in a single change, and the news goes back to being the first thing on every page. Until then, the countdown above runs to midnight on 31 December, Indian Standard Time.</p>
       </section>
     </article>
 

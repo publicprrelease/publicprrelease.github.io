@@ -8,7 +8,7 @@ import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
 import { buildAreaPages, loadAreas } from "./area-pages.mjs";
 import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, releasePath, LEGACY_RELEASE_SLUGS, ARROW, ARROW_BACK } from "./portal.mjs";
-import { seasonActive, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, seasonNotFoundMark, seasonNavMark, SEASON_YEAR } from "./seasonal.mjs";
+import { seasonActive, seasonBodyClass, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, seasonNotFoundMark, seasonNavMark, SEASON_YEAR } from "./seasonal.mjs";
 import { seasonPageMeta, seasonPageBody } from "./season-page.mjs";
 
 // Release bodies arrive from submitters. Strip the SEO furniture they paste in
@@ -793,7 +793,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ${seasonActive() ? seasonHeadTags() : ""}
   ${ldScripts}
 </head>
-<body data-page="${S.escapeHtml(pageAttr)}"${categoryAttr ? ` data-category="${S.escapeHtml(categoryAttr)}"` : ""}${seasonActive() ? ' class="season-active"' : ""}>
+<body data-page="${S.escapeHtml(pageAttr)}"${categoryAttr ? ` data-category="${S.escapeHtml(categoryAttr)}"` : ""}${seasonActive() ? ` class="${seasonBodyClass()}"` : ""}>
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-583VBCKZ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
@@ -3135,8 +3135,9 @@ window.PPR_CONFIG = ${JSON.stringify(
   // 8. Static, 404 & Traffic Guide Pages
   renderStaticPages(cfg, categoryCounts, activePromos);
 
-  // The season's own page: a real URL, its own hero photograph, and sections
-  // that only hold up while the season does. Not written once the window closes.
+  // The season's own page: a real URL and sections that only hold up while the
+  // season does. Not written once the window closes. The old Christmas address
+  // redirects here for as long as the layer is up.
   if (seasonActive()) {
     const meta = seasonPageMeta();
     const seasonYear = String(SEASON_YEAR);
@@ -3156,21 +3157,21 @@ window.PPR_CONFIG = ${JSON.stringify(
           buildBreadcrumbJsonLd(cfg.SITE_URL, crumbs),
           {
             "@type": "Article",
-            headline: "Christmas and New Year 2026 in Indian real estate",
+            headline: "New Year 2027 in Indian real estate",
             description: meta.description,
             image: [toAbsoluteUrl(cfg.SITE_URL, meta.ogImage)],
             datePublished: siteLastmod,
             dateModified: siteLastmod,
             inLanguage: "en-IN",
             keywords: [
-              "Christmas 2026 India",
               "New Year 2027",
+              "New year India",
               "Indian real estate",
               ...portal.cities.map((c) => c.name)
             ].join(", "),
             about: [
-              { "@type": "Thing", name: "Christmas" },
               { "@type": "Thing", name: "New Year" },
+              { "@type": "Thing", name: "2027" },
               { "@type": "Thing", name: "Real estate in India" }
             ],
             mentions: portal.cities.map((c) => ({ "@type": "Place", name: c.name })),
@@ -3199,6 +3200,11 @@ window.PPR_CONFIG = ${JSON.stringify(
       })
     );
     sitemapUrls.push({ path: meta.path, lastmod: siteLastmod });
+    // The Christmas address keeps working while the layer is up.
+    writeOut(
+      "christmas-and-new-year/index.html",
+      renderRedirectPage(cfg, meta.path, "New Year 2027 in Indian real estate")
+    );
   }
 
 
@@ -3456,7 +3462,7 @@ Sitemap: ${cfg.SITE_URL}/sitemap.xml
 
   const llmsCities = portal.cities.map((c) => `- [${c.name}](${cfg.SITE_URL}/category/${c.slug}/): ${c.description || ""}`);
   const llmsSeason = seasonActive()
-    ? `## Seasonal\n- [Christmas and New Year in Indian real estate](${cfg.SITE_URL}${seasonPageMeta().path}): the holiday week in Indian property, what the festive season does to launches and site visits, the desk's year in figures, and the year ahead in Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.\n\n`
+    ? `## Seasonal\n- [New Year 2027 in Indian real estate](${cfg.SITE_URL}${seasonPageMeta().path}): the week that closes the year, what the festive season did to launches and site visits, the desk's year in figures, and the year ahead in Gurgaon, Noida, Delhi NCR, Mumbai and Bengaluru.\n\n`
     : "";
   writeOut(
     "llms.txt",

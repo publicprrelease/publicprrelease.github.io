@@ -1,8 +1,8 @@
 // Extra site pages: blog index, author page, AI info, entity map (HTML + JSON), HTML sitemap.
 import { TRAFFIC_GUIDES } from "../src/content/guides.mjs";
 import { CONTRIBUTOR, contributorAiInfoSection, contributorEntityRecord, contributorEntityHtml, renderContributorDesk } from "../src/content/contributor.mjs";
-import { DESK_NOTE, deskSlides } from "../src/content/desk-note.mjs";
-import { seasonActive } from "./seasonal.mjs";
+import { DESK_NOTE } from "../src/content/desk-note.mjs";
+import { SEASON, seasonActive } from "./seasonal.mjs";
 
 const PAGE_LABELS = {
   "/": "Latest releases",
@@ -59,9 +59,8 @@ export function buildExtraPages(ctx) {
 <section class="section-block">
   <div class="section-head"><p class="cat-label">From the desk</p><h1 class="page-title">${esc(DESK_NOTE.title)}</h1></div>
   <p class="lead">${esc(DESK_NOTE.description)}</p>
-  ${deskSlides(esc)}
   ${DESK_NOTE.body.map((p) => `<p>${p}</p>`).join("\n  ")}
-  <p class="source-line">${esc(DESK_NOTE.signoff)} <a href="/christmas-and-new-year/">Christmas and New Year in Indian real estate</a></p>
+  <p class="source-line">${esc(DESK_NOTE.signoff)} <a href="${SEASON.pageHref}">${esc(SEASON.pageLabel)}</a></p>
 </section>`
       })
     );
