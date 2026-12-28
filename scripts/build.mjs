@@ -501,10 +501,11 @@ function copyAssets() {
 // and never leaving a preposition dangling. "at a Rs 1,200" with "crore" cut
 // off reads as an amount a hundred times smaller than the one written.
 const stripTail = (text) => String(text).replace(/[\s,;:.|/\\\-\u2013\u2014]+$/, "");
-const DANGLING = /\s+(?:at|of|to|with|worth|above|below|from|for|and|a|an|the|its|is|are|in|on|by)$/i;
-const FIGURE_AT_END = /(?:^|\s)(?:Rs\.?|INR|US\$|\$|\u20ac|\u00a3)?\s?[\d,]+(?:\.\d+)?$/;
+const DANGLING = /\s+(?:at|of|to|with|worth|above|below|from|for|and|a|an|the|its|is|are|in|on|by|as|per|via|than|outside|inside|across|after|before|during|despite|without|within|upon|over|under|between|among|against|about|into|onto|through|throughout|since|until|towards|toward|that|which|who|whom|whose|when|where|while|but|or|nor|so|yet|then|it|they|we|you|he|she|this|these|those|his|her|their|our|your|what|how|why|whether|if|because|although|though|unless|whereas)$/i;
+const FIGURE_AT_END = /(?:^|\s)(?:Rs\.?|INR|US\$|\$|\u20ac|\u00a3)?\s?[\d,]+(?:\.\d+)?%?$/;
 const CURRENCY_FIGURE_AT_END = /(?:^|\s)(?:Rs\.?|INR|US\$|\$|\u20ac|\u00a3)\s?[\d,]+(?:\.\d+)?$/;
-const UNIT_NEXT = /^(?:crores?|lakhs?|billions?|millions?|trillions?|thousands?|sq\.?\s?(?:ft|yd|m)\b|square\s+(?:feet|foot|metres?|meters?|yards?)|metres?|meters?|km\b|kilometres?|kilometers?|acres?|hectares?|per\s?cent|percent|bhk|storeys?|floors?|units?|homes?|plots?|flats?|guests?|stars?|points?|extensions?|plugins?|modules?|projects?|sites?|cities|city|developers?|keywords?|pages?|listings?|features?|apps?|themes?|stores?|merchants?|reports?|awards?|partners?|templates?|articles?|stories|stories|days?|months?|years?|weeks?|hours?|minutes?)/i;
+const PCT_AT_END = /\s(?:with|at|to|of|by|from|for|about|around|near|over|under|above|below|into|on|in|and|or)\s+[\d,.]+\s?%$/i;
+const UNIT_NEXT = /^(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|crores?|lakhs?|billions?|millions?|trillions?|thousands?|sq\.?\s?(?:ft|yd|m)\b|square\s+(?:feet|foot|metres?|meters?|yards?)|metres?|meters?|km\b|kilometres?|kilometers?|acres?|hectares?|per\s?cent|percent|bhk|storeys?|floors?|units?|homes?|plots?|flats?|guests?|stars?|points?|extensions?|plugins?|modules?|projects?|sites?|cities|city|developers?|keywords?|pages?|listings?|features?|apps?|themes?|stores?|merchants?|reports?|awards?|partners?|templates?|articles?|stories|stories|days?|months?|years?|weeks?|hours?|minutes?)/i;
 const RANGE_NEXT = /^(?:to|and|or|\u2013|-)\s*[\d$\u20ac\u00a3]/i;
 function clampAtWord(value, max) {
   const text = String(value || "").replace(/\s+/g, " ").trim();
@@ -519,7 +520,10 @@ function clampAtWord(value, max) {
     while (DANGLING.test(out)) out = stripTail(out.replace(DANGLING, ""));
     if (FIGURE_AT_END.test(out)) {
       const after = text.slice(out.length).replace(/^[\s,;:.\-\u2013\u2014]+/, "");
-      if (CURRENCY_FIGURE_AT_END.test(out) || UNIT_NEXT.test(after) || RANGE_NEXT.test(after)) {
+      // A decimal at the end is a value whose unit rarely made it into the
+      // headline: "Behind 4.5" is a rating with nothing to say what of.
+      const decimal = /\d\.\d/.test(out.slice(-8));
+      if (CURRENCY_FIGURE_AT_END.test(out) || UNIT_NEXT.test(after) || RANGE_NEXT.test(after) || (decimal && /^[a-z]/i.test(after)) || (PCT_AT_END.test(out) && /^[a-z]/i.test(after))) {
         out = stripTail(out.replace(FIGURE_AT_END, ""));
       }
     }
