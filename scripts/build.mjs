@@ -3363,62 +3363,16 @@ window.PPR_CONFIG = ${JSON.stringify(
     ) + "\n"
   );
 
+  // One wildcard block and two sitemap lines. A named User-agent block that says
+  // only "Allow: /" stops the wildcard's Disallow applying to that crawler, so
+  // naming Googlebot or Bingbot there would quietly reopen /admin/ to it. The
+  // wildcard covers every search and AI crawler that is not named.
   writeOut(
     "robots.txt",
-    `# Crawl policy: every public page is meant to be indexed and read, by search engines
-# and by AI answer engines. Only the admin screen is closed.
-
+    `# Public pages are open to search engines and AI crawlers; only the admin screen is closed.
 User-agent: *
 Allow: /
 Disallow: /admin/
-
-User-agent: Googlebot
-Allow: /
-
-User-agent: Googlebot-Image
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: DuckDuckBot
-Allow: /
-
-User-agent: Applebot
-Allow: /
-
-User-agent: GPTBot
-Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Claude-User
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: CCBot
-Allow: /
-
-User-agent: meta-externalagent
-Allow: /
-
-User-agent: cohere-ai
-Allow: /
 
 Sitemap: ${cfg.SITE_URL}/sitemap.xml
 Sitemap: ${cfg.SITE_URL}/news-sitemap.xml

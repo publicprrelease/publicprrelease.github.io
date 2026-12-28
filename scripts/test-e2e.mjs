@@ -506,18 +506,23 @@ function verifyAllDistLinksAndSeo() {
     }
   }
 
-  // Verify robots.txt
+  // Verify robots.txt: one wildcard block that allows the site and closes the
+  // admin screen, plus both sitemaps. Naming a crawler with only "Allow: /"
+  // would stop the wildcard's Disallow applying to it, so nothing is named.
   const robots = fs.readFileSync(path.join(DIST_DIR, "robots.txt"), "utf8");
   assert.ok(!robots.includes("Disallow: /release/"), "robots.txt must not disallow /release/ or /releases/");
-  for (const bot of ["GPTBot", "OAI-SearchBot", "PerplexityBot", "Google-Extended"]) {
-    assert.match(robots, new RegExp(`User-agent: ${bot}`));
-  }
+  assert.match(robots, /^User-agent: \*$/m, "robots.txt needs the wildcard block");
+  assert.match(robots, /^Allow: \/$/m, "robots.txt must allow the site");
+  assert.match(robots, /^Disallow: \/admin\/$/m, "robots.txt must close /admin/");
+  assert.match(robots, /^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m, "robots.txt needs the sitemap line");
+  assert.match(robots, /^Sitemap: https?:\/\/\S+\/news-sitemap\.xml$/m, "robots.txt needs the news sitemap line");
 
-  // Verify thin categories (< 5 releases) are noindex and excluded from sitemap
+  // A section page is indexable once it carries a story, and the sitemap lists
+  // exactly what is indexable, so a listed page must never be noindex.
   const techCatHtml = fs.readFileSync(path.join(DIST_DIR, "category/technology/index.html"), "utf8");
-  assert.match(techCatHtml, /<meta name="robots" content="noindex, follow">/);
+  assert.match(techCatHtml, /<meta name="robots" content="index, follow">/);
   const sitemap = fs.readFileSync(path.join(DIST_DIR, "sitemap.xml"), "utf8");
-  assert.ok(!sitemap.includes("/category/technology/"), "Thin/noindex category must be excluded from sitemap");
+  assert.ok(sitemap.includes("/category/technology/"), "An indexable section must be in the sitemap");
   assert.ok(!sitemap.includes("/category/business/"), "Empty category must be excluded from sitemap");
   assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
 
