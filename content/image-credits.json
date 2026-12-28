@@ -496,5 +496,14 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "crop": "centre 16:9, 1600x900"
+  },
+  "havana-bay": {
+    "file": "/assets/img/news/havana-bay.webp",
+    "title": "File:Atardecer en La Habana 2024.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Atardecer_en_La_Habana_2024.jpg",
+    "author": "Balaenicactus",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "crop": "resized 16:9, 1600x900"
   }
 }
