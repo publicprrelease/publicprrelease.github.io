@@ -14,7 +14,7 @@ window.PPR_CONFIG = {
   SITE_NAME: "NewsPRly", // Masthead, logo, title tags, schema and llms.txt
   SITE_TAGLINE: "Real Estate News & Free Press Release Distribution",
   SITE_DESCRIPTION:
-    "Real estate news, city guides and free press releases for Indian property markets: Gurgaon, Noida, Delhi NCR, Mumbai, Bengaluru, Pune, Jaipur and Ahmedabad.",
+    "Real estate news and city guides for Gurgaon, Noida, Delhi NCR, Mumbai, Bengaluru, Pune, Jaipur and Ahmedabad, with free press release distribution.",
   SITE_LOGO_URL: "", // Optional: /assets/img/logo.svg or an https URL; the built-in mark is used when empty
   EDITOR_NAME: "", // Editor for the footer and bylines. Falls back to "Editorial Desk"
   CONTACT_EMAIL: "deskpr@zohomail.in", // Editorial email address

@@ -539,7 +539,7 @@ export function createPortal(ctx) {
     // page still says what the site is. The publisher's name stays in the
     // Organization node: a brand is an identity, not a page title.
     const homeTitle = "Free press release submission, editor reviewed";
-    const homeDescription = "Free press release submission, read by an editor before it publishes. The desk reports property news in Gurgaon, Noida, Delhi NCR, Mumbai, Bengaluru, Pune, Jaipur and Ahmedabad.";
+    const homeDescription = "Free press release submission, read by an editor before it publishes. Property news and city guides for Indian real estate, across eight city hubs.";
     const webPageJsonLd = {
       "@context": "https://schema.org",
       "@type": "WebPage",
