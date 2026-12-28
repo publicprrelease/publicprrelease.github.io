@@ -2940,6 +2940,30 @@ window.PPR_CONFIG = ${JSON.stringify(
     }
   }
 
+  // 3b. Retired releases. The page is gone from the build, but the address was
+  // published and may still be linked or indexed, so both the canonical and the
+  // alias path point at the index instead of 404ing. Everything that lists
+  // releases (sitemap, news sitemap, RSS, llms.txt, search index, tags,
+  // sections) is built from the release records, so a retired slug leaves them
+  // all by itself.
+  const RETIRED_RELEASES = [
+    { slug: "meetanshi-trustpilot-recognition", label: "Meetanshi's Trustpilot Rating" }
+  ];
+  for (const gone of RETIRED_RELEASES) {
+    if (releases.some((r) => r.slug === gone.slug)) continue;
+    for (const gonePath of [`/press-release/${gone.slug}/`, `/releases/${gone.slug}/`]) {
+      writeOut(`${gonePath.replace(/^\//, "")}index.html`, renderRedirectPage(cfg, "/press-releases/", gone.label));
+    }
+  }
+
+  // A tag whose only release has been retired is not written at all, so its old
+  // address points at the tag index rather than 404ing.
+  const RETIRED_TAGS = [{ slug: "trustpilot", label: "Trustpilot" }, { slug: "reviews", label: "Reviews" }];
+  for (const gone of RETIRED_TAGS) {
+    const stillUsed = releases.some((r) => (r.tags || []).some((t) => S.slugify(t) === gone.slug));
+    if (!stillUsed) writeOut(`tag/${gone.slug}/index.html`, renderRedirectPage(cfg, "/tags/", gone.label));
+  }
+
   // 4. Sections: the portal taxonomy, the city guides, and any legacy release
   // category that still has releases (so old /category/ URLs keep working).
   const catsDirCrumbs = [{ name: "Home", path: "/" }, { name: "Sections", path: "/categories/" }];
