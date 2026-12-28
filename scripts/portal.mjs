@@ -61,6 +61,26 @@ export const LEGACY_RELEASE_SLUGS = new Set([
   "max-estate-360"
 ]);
 
+// Stories and releases that mention RERA get a link to the regulator page for
+// their city, or to the RERA index when the state is not one of the three we
+// cover. Nothing is added to a page that does not mention it.
+const RERA_STATE_PAGES = { gurgaon: "haryana-rera", noida: "up-rera", mumbai: "maharera" };
+const RERA_STATE_NAMES = { maharera: "MahaRERA", "haryana-rera": "HARERA", "up-rera": "UP-RERA" };
+
+export function reraLinkHtml({ city = "", text = "" } = {}) {
+  const blob = String(text || "").toLowerCase();
+  if (!/\brera\b|maharera|harera/.test(blob)) return "";
+  let slug = RERA_STATE_PAGES[city] || "";
+  if (!slug) {
+    if (/maharera/.test(blob)) slug = "maharera";
+    else if (/harera|haryana/.test(blob)) slug = "haryana-rera";
+    else if (/up-rera|uttar pradesh/.test(blob)) slug = "up-rera";
+  }
+  const href = slug ? `/rera/${slug}/` : "/rera/";
+  const label = slug ? `check a ${RERA_STATE_NAMES[slug]} registration` : "how to check a registration";
+  return `<p class="np-meta area-link-row">RERA: <a href="${href}">${label}</a> &middot; <a href="/rera/">all three regulators</a></p>`;
+}
+
 export function releasePath(r) {
   const slug = String((r && r.slug) || "");
   return LEGACY_RELEASE_SLUGS.has(slug)
@@ -460,6 +480,10 @@ export function createPortal(ctx) {
       : ""
   }
 
+  <div class="np-module-head"><h2>RERA registrations</h2><a class="np-module-link" href="/rera/">How to verify a registration ${ARROW}</a></div>
+  <p class="np-meta" style="margin:0 0 10px;">A project has to be registered with its state regulator before it can be advertised. How to check a number at the source, and the registrations we can trace to a release:</p>
+  <p class="np-meta" style="margin:0 0 1.25rem;"><a href="/rera/maharera/">MahaRERA</a> (Maharashtra) &middot; <a href="/rera/haryana-rera/">HARERA</a> (Haryana) &middot; <a href="/rera/up-rera/">UP-RERA</a> (Uttar Pradesh)</p>
+
   <div class="np-module-head"><h2>Developer Watch</h2><span class="np-meta">Reporting on developers we cover, not advertising</span></div>
   <div class="np-watch-grid">
     <div class="np-watch-item">
@@ -637,6 +661,7 @@ export function createPortal(ctx) {
       <div id="release-article-body" class="article-body">${S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false, siteUrl: cfg.SITE_URL })}</div>
       ${(a.tags || []).length ? `<div class="tag-row" aria-label="Topics">${a.tags.map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`).join("")}</div>` : ""}
       ${areaLinks}
+      ${reraLinkHtml({ city: a.category, text: `${a.title} ${a.dek || ""} ${(a.tags || []).join(" ")}` })}
       ${seasonArticleMark(S)}
       <div class="share-bar" aria-label="Share this article">
         <span class="share-label">Share:</span>
@@ -816,6 +841,14 @@ export function createPortal(ctx) {
     const hero = cat.image && S.isSafeAssetOrHttpUrl(cat.image)
       ? `<figure class="section-hero"><img src="${S.escapeHtml(cat.image)}" alt="${S.escapeHtml(cat.image_alt || cat.name)}" width="1600" height="900" fetchpriority="high">${cat.image_credit ? `<figcaption class="image-credit">${creditHtml(cat.image_credit, cat.image_credit_url)}</figcaption>` : ""}</figure>`
       : "";
+    // Policy and RERA is where a reader looks for the regulator, so the three
+    // state pages are linked from the section itself, not only from /rera/.
+    const reraBlock =
+      cat.slug === "policy-rera"
+        ? `<section class="section-block"><div class="section-head"><h2>RERA registrations</h2><a href="/rera/">All registrations ${ARROW}</a></div>
+<p class="np-meta">How to check a registration at the regulator, and the numbers we can trace to a release on this wire:</p>
+<p class="np-meta"><a href="/rera/maharera/">MahaRERA</a> (Maharashtra) &middot; <a href="/rera/haryana-rera/">HARERA</a> (Haryana) &middot; <a href="/rera/up-rera/">UP-RERA</a> (Uttar Pradesh)</p></section>`
+        : "";
     const body = `${ctx.renderBreadcrumbsHtml(crumbs)}
 <div class="two-col-layout">
   <div>
@@ -824,12 +857,18 @@ export function createPortal(ctx) {
     ${switchCity}
     <p class="lead">${S.escapeHtml(cat.description || "")}</p>
     ${main}
+    ${reraBlock}
     ${isCity && typeof areaBlock === "function" ? areaBlock(cat.slug) : ""}
   </div>
   ${sidebar()}
 </div>`;
 
-    const indexable = isReleases || items.length >= 5;
+    // A section or city page is indexable as soon as it carries one story. The
+    // five-story floor kept thin sections out of the index, but it also kept out
+    // the Bengaluru and Mumbai city hubs and the sections that now have real
+    // reporting in them, while the sitemap listed those pages anyway. What the
+    // sitemap lists is now exactly what is indexable.
+    const indexable = isReleases || items.length > 0;
     return ctx.renderLayout({
       cfg,
       title: cat.name,

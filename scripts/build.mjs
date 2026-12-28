@@ -7,7 +7,7 @@ import { buildExtraPages } from "./extra-pages.mjs";
 import { INDEXNOW_KEY } from "./indexnow-key.mjs";
 import { buildDataPages } from "./data-pages.mjs";
 import { buildAreaPages, loadAreas } from "./area-pages.mjs";
-import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, releasePath, LEGACY_RELEASE_SLUGS, ARROW, ARROW_BACK } from "./portal.mjs";
+import { loadPortalContent, createPortal, articleUrl, authorUrl, categoryUrl, releaseUrl, releasePath, reraLinkHtml, LEGACY_RELEASE_SLUGS, ARROW, ARROW_BACK } from "./portal.mjs";
 import { seasonActive, seasonBodyClass, seasonBand, seasonBar, seasonFooter, seasonHeadTags, seasonScriptTags, seasonNotFoundMark, seasonNavMark, SEASON_YEAR } from "./seasonal.mjs";
 import { seasonPageMeta, seasonPageBody } from "./season-page.mjs";
 
@@ -1315,6 +1315,7 @@ function renderReleasePage(cfg, r, allReleases, categoryCounts, activePromos, ar
       ${issuerSummaryHtml}
       ${tagsHtml ? `<div class="tag-row" aria-label="Topics">${tagsHtml}</div>` : ""}
       ${releaseAreaLinks}
+      ${reraLinkHtml({ text: `${r.title} ${(r.tags || []).join(" ")} ${S.stripHtml(r.body || "").slice(0, 4000)}` })}
       <p class="policy-note">Reviewed under our <a href="/editorial-policy/">Editorial Policy</a>${formattedUpdated !== formattedPublished ? `. Last updated <time datetime="${S.escapeHtml(modifiedIso)}">${S.escapeHtml(formattedUpdated)}</time>` : ""}. Statements remain the responsibility of the issuing organization.</p>
       <div class="share-bar" aria-label="Share this release">
         <span class="share-label">Share:</span>
@@ -3256,7 +3257,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     "/photo-credits/", "/contact/", "/editorial-policy/", "/disclaimer/", "/privacy/", "/terms/",
     "/rera/", "/fact-sheets/", "/corrections/", "/desks/",
     "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/", "/areas/",
-    "/categories/", "/tags/", "/newswire/",
+    "/categories/", "/tags/", "/newswire/", "/from-the-desk/",
     "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/",
     ...(seasonActive() ? [seasonPageMeta().path] : [])
   ]);
