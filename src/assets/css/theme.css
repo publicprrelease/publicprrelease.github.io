@@ -519,3 +519,99 @@ input[type="text"], input[type="email"], input[type="search"], textarea, select 
   .np-season-bar .np-season-clock-word { display: inline; }
   .np-season-bar-label { font-size: 8.5px; letter-spacing: .06em; }
 }
+
+/* ============ brand palette taken from the site logo ============
+   src/assets/img/newsprly-logo.svg: navy #0b2545, red #b3261e, white N on navy tile.
+   Navy carries ink and the dark bands, red is the single accent, warm paper behind. */
+:root {
+  --paper: #f7f4ee;
+  --paper-2: #efe9df;
+  --bg: #f7f4ee;
+  --canvas: #f7f4ee;
+  --surface: #efe9df;
+  --ink: #0b2545;
+  --ink-2: #122f57;
+  --navy: #0b2545;
+  --navy-soft: #122f57;
+  --mute: #5a6472;
+  --ink-muted: #5a6472;
+  --pink: #b3261e;
+  --accent: #b3261e;
+  --pink-text: #8f1d17;
+  --accent-hover: #8f1d17;
+  --line: rgba(11, 37, 69, .14);
+  --line-strong: rgba(11, 37, 69, .42);
+  --yellow: #b3261e;
+  --cyan: #0b2545;
+}
+body { background: var(--paper); color: var(--ink); }
+.btn-accent, .np-submit { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.btn-accent:hover, .np-submit:hover { background: #8f1d17; color: var(--paper); border-color: #8f1d17; }
+.btn-navy { background: var(--ink); color: var(--paper); }
+.btn-navy:hover { background: var(--ink-2); color: var(--paper); }
+.btn-outline:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn-outline-light:hover { background: var(--paper); color: var(--ink); }
+
+/* latest ticker: red band, paper type */
+.np-latest { background: var(--accent); color: var(--paper); }
+.np-latest-mark { background: var(--paper); color: var(--accent); }
+.np-latest-headline, .np-latest-headline:hover { color: var(--paper); }
+.np-latest-time { color: rgba(247, 244, 238, .74); }
+
+/* wordmark: the logo's navy tile with a white N, then navy text */
+.np-wordmark { color: var(--ink); }
+.np-wordmark .wm-dots, .footer-brand .wm-dots { gap: 0; }
+.np-wordmark .wm-dots i, .footer-brand .wm-dots i { display: none; }
+.np-wordmark .wm-dots i:first-child,
+.footer-brand .wm-dots i:first-child {
+  display: flex; align-items: center; justify-content: center;
+  width: clamp(26px, 2.5vw, 32px); height: clamp(26px, 2.5vw, 32px);
+  border-radius: 6px; background: var(--ink);
+}
+.np-wordmark .wm-dots i:first-child::before,
+.footer-brand .wm-dots i:first-child::before {
+  content: "N"; font-family: var(--display); font-weight: 800;
+  font-size: clamp(15px, 1.5vw, 19px); line-height: 1; color: var(--paper); letter-spacing: 0;
+}
+.footer-brand { color: var(--paper); }
+.footer-brand .wm-dots i:first-child { background: var(--paper); }
+.footer-brand .wm-dots i:first-child::before { color: var(--ink); }
+
+/* dark bands: navy ground, paper type, red used as a filled accent only */
+.np-season-band { background: var(--ink); color: var(--paper); }
+.np-season-band--ny { background: var(--ink); border-color: rgba(247, 244, 238, .16); }
+.np-season-band--ny .np-season-band-eyebrow { color: rgba(247, 244, 238, .78); }
+.np-season-band--ny .np-season-spark--crimson, .np-season-band .np-season-band-eyebrow svg { color: var(--accent); }
+.np-season-band--ny .np-season-band-greet { color: var(--paper); }
+.np-season-band--ny .np-season-band-greet::before { background: linear-gradient(90deg, rgba(179, 38, 30, .8), rgba(179, 38, 30, 0)); }
+.np-season-band a, .np-season-band .np-season-band-link { color: var(--paper); }
+.np-season-band-inner a[href*="new-year"], .np-season-band-inner a[href*="season"] {
+  background: var(--accent); color: var(--paper); border-color: var(--accent);
+}
+.np-season-band-clock-label, .np-season-band-label { color: rgba(247, 244, 238, .62); }
+.np-season-band-digits { color: var(--paper); }
+.np-season-foot a, .np-season-end-link { color: var(--paper); }
+.np-season-foot { background: var(--ink); }
+.np-season-end { border-top-color: var(--line); }
+
+/* inner-page season bar */
+.np-season-bar { background: var(--paper-2); border-top: 2px solid var(--accent); border-bottom: 1px solid var(--line); }
+.np-season-bar-label, .np-season-bar-label .np-season-clock-year { color: var(--ink); }
+.np-season-tiles--bar .np-season-tile-num { color: var(--ink); }
+
+/* accents elsewhere */
+.np-kicker, .np-kicker::before { color: var(--pink-text); }
+a:hover { color: var(--pink-text); }
+.article-body a { color: var(--pink-text); }
+.article-body blockquote { border-left-color: var(--accent); }
+.area-rate { background: var(--ink); color: var(--paper); }
+.area-rate-label { color: var(--accent); }
+.area-rate-source a, .closing-kicker, .np-module-link:hover { color: var(--accent); }
+::selection { background: var(--accent); color: var(--paper); }
+:focus-visible { outline-color: var(--accent); }
+
+/* contrast on navy: units and inline links go cream, not red */
+.np-season-band .np-season-unit, .np-season-foot .np-season-unit, .np-season-year-unit { color: rgba(247, 244, 238, .72); }
+.np-topbar-cities a:hover, .np-topbar a:hover, .np-condensed-nav a:hover { color: #e9aca6; }
+.np-season-band a:hover { color: #e9aca6; }
+.np-season-band-inner a[href*="new-year"]:hover, .np-season-band-inner a[href*="season"]:hover { background: #8f1d17; color: var(--paper); }
