@@ -860,7 +860,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="/assets/css/theme.css">
   ${ldScripts}
 </head>
-<body data-page="${S.escapeHtml(pageAttr)}"${categoryAttr ? ` data-category="${S.escapeHtml(categoryAttr)}"` : ""}${seasonActive() ? ` class="${seasonBodyClass()}"` : ""}>
+<body data-page="${S.escapeHtml(pageAttr)}"${categoryAttr ? ` data-category="${S.escapeHtml(categoryAttr)}"` : ""}${seasonActive() && (pageAttr === "home" || pageAttr === "season") ? ` class="${seasonBodyClass()}"` : ""}>
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-583VBCKZ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
@@ -914,7 +914,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     ${seasonActive() && pageAttr === "home" ? seasonBand(S) : ""}
 
     ${latestLineHtml}
-    ${seasonActive() && pageAttr !== "home" && pageAttr !== "season" ? seasonBar(S) : ""}
 
     <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
       <div class="np-wrap">
@@ -963,7 +962,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <footer class="site-footer">
-    ${seasonActive() ? seasonFooter(S, SEASON_FIGURES) : ""}
+    ${seasonActive() && (pageAttr === "home" || pageAttr === "season") ? seasonFooter(S, SEASON_FIGURES) : ""}
     <div class="np-wrap">
       <div class="footer-masthead">
         <a class="footer-brand" href="/" aria-label="${S.escapeHtml(cfg.SITE_NAME)}, home"><span class="wm-dots" aria-hidden="true"><i></i><i></i><i></i></span>${S.escapeHtml(cfg.SITE_NAME)}</a>
@@ -1044,7 +1043,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <script defer src="/assets/js/sanitize.js"></script>
   <script defer src="/assets/js/supabase-lite.js"></script>
   <script defer src="/assets/js/main.js"></script>
-  ${seasonActive() ? seasonScriptTags() : ""}
+  ${seasonActive() && (pageAttr === "home" || pageAttr === "season") ? seasonScriptTags() : ""}
   ${extraScriptsHtml}
 </body>
 </html>`;
