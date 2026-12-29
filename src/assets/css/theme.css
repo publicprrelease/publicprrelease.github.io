@@ -128,6 +128,9 @@ a:hover { color: var(--pink-text); }
 
 .np-condensed { background: var(--ink); color: var(--paper); border-bottom: 1px solid rgba(242, 241, 236, .15); }
 .np-condensed-inner { padding: 10px var(--gutter); gap: 20px; }
+/* The condensed bar is navy and the mark is the navy lockup, so the mark sits on
+   a paper plate to stay legible on scroll. */
+.np-condensed-mark { display: inline-flex; align-items: center; background: var(--paper); padding: 5px 9px; flex: 0 0 auto; }
 .np-condensed-mark img { height: 26px; width: auto; }
 .np-condensed-nav a { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--paper); text-decoration: none; }
 .np-condensed-nav a:hover { color: var(--pink); }
