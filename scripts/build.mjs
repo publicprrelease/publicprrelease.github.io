@@ -1025,6 +1025,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <a href="/sitemap.xml">Sitemap XML</a>
         <a href="/news-sitemap.xml">News sitemap</a>
         <a href="/llms.txt">llms.txt</a>
+        <a href="https://submitpr.org" rel="noopener">Press Release by SubmitPR Free</a>
       </nav>
 
       <div class="footer-bottom">
