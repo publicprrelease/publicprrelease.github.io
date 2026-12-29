@@ -90,7 +90,9 @@ a:hover { color: var(--pink-text); }
 .btn-sm { padding: 8px 14px; font-size: 13px; }
 
 /* ---------- header ---------- */
-.site-header { position: sticky; top: 0; z-index: 200; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
+/* The header scrolls away; the condensed bar is the one thing left on screen.
+   A pinned masthead would stack a second nav row under the condensed bar. */
+.site-header { position: static; z-index: 200; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
 .np-topbar { background: var(--ink); color: var(--paper); }
 .np-topbar-inner { min-height: 40px; padding: 8px var(--gutter); gap: 18px; }
 .np-topbar-date, .np-topbar-cities a, .np-topbar-cities-label, .np-topbar .np-season-navmark {
