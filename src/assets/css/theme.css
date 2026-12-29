@@ -620,3 +620,11 @@ a:hover { color: var(--pink-text); }
 :root { --mute: #4a5464; --ink-muted: #4a5464; }
 .np-season-band--ny .np-season-band-digits .np-season-unit,
 .np-season-band-digits .np-season-unit { color: rgba(247, 244, 238, .72); }
+
+/* the New Year layer keeps its places but drops the gold for brand red */
+.np-season-foot { border-top-color: var(--accent); }
+.np-season-page-main h2 { background-image: linear-gradient(var(--accent), var(--accent)); }
+.np-season-navmark { color: rgba(247, 244, 238, .82); }
+.np-season-navmark svg { color: var(--accent); }
+.np-season-navmark:hover { color: var(--paper); }
+.np-season-page-main h2::before, body.season-christmas .np-season-page-main h2::before { background: var(--accent); }
