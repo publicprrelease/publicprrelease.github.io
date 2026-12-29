@@ -628,3 +628,296 @@ a:hover { color: var(--pink-text); }
 .np-season-navmark svg { color: var(--accent); }
 .np-season-navmark:hover { color: var(--paper); }
 .np-season-page-main h2::before, body.season-christmas .np-season-page-main h2::before { background: var(--accent); }
+
+/* ============================================================
+   EDITORIAL GRID — Dec 2026
+   One family (Geist), one 12-column grid, one spacing scale.
+   Article, release and section templates all sit on this grid so
+   the masthead, breadcrumb, headline, body, related block, rail
+   and footer share the same left and right edges.
+   ============================================================ */
+
+:root {
+  --grid-gap: 24px;
+  --measure: 41.25rem;        /* 660px — about 68 characters at 19px */
+  --hair: 1px solid var(--line);
+  --s1: 8px;
+  --s2: 14px;
+  --s3: 22px;
+  --s4: 34px;
+  --s5: 52px;
+  --s6: 76px;
+  /* one family for display, text and labels; weight and size do the work */
+  --display: "Geist", system-ui, sans-serif;
+  --body: "Geist", system-ui, sans-serif;
+  --mono: "Geist", system-ui, sans-serif;
+}
+
+/* ---------- type ladder ---------- */
+h1, h2, h3, h4, h5, h6,
+.np-lead-title, .np-dispatch-title, .np-page-title, .page-title, .article-title,
+.card-title, .release-card-title, .np-wordmark, .footer-brand, .closing-cta h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -.022em;
+}
+
+.article-title, .np-article-title {
+  font-size: clamp(34px, 4.1vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -.032em;
+  font-weight: 600;
+  margin: var(--s2) 0 var(--s2);
+  text-wrap: balance;
+}
+
+.article-deck {
+  font-size: 21px;
+  line-height: 1.45;
+  color: #45443f;
+  max-width: 48ch;
+  margin: 0 0 var(--s3);
+  letter-spacing: -.006em;
+}
+
+.np-byline { font-size: 14px; font-weight: 500; margin: 0 0 4px; letter-spacing: 0; }
+.np-byline a { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+
+/* labels, captions, meta: same family, small size, open tracking */
+.np-kicker, .breadcrumbs, .np-meta, .share-label, .tag-pill,
+.sidebar-card h2, .sidebar-card h3, .section-head h2, .section-head a,
+.info-box h2, figcaption, .promo-title + .badge, .badge-sponsored {
+  font-family: var(--display);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.np-kicker { color: var(--pink-text); text-decoration: none; display: inline-block; }
+.np-meta { color: var(--mute); }
+
+/* ---------- page grid ---------- */
+.release-layout,
+.two-col-layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  align-items: start;
+  margin-top: var(--s4);
+}
+.release-layout > div:first-child,
+.two-col-layout > div:first-child { grid-column: 1 / 8; min-width: 0; }
+.release-layout > .sidebar,
+.two-col-layout > .sidebar { grid-column: 9 / 13; min-width: 0; }
+.two-col-layout > div:first-child { grid-column: 1 / 9; }
+.two-col-layout > .sidebar { grid-column: 10 / 13; }
+
+.breadcrumbs { padding: 0; margin: 0 0 var(--s3); color: var(--mute); }
+.breadcrumbs a { text-decoration: none; }
+.breadcrumbs a:hover { color: var(--ink); }
+
+/* ---------- article header ---------- */
+.article-header { border-top: 2px solid var(--ink); padding-top: var(--s2); }
+.article-header .np-meta { display: block; margin: 0; }
+.article-hero { margin: var(--s3) 0 var(--s4); }
+.article-hero img { border-radius: 0; aspect-ratio: 16 / 9; object-fit: cover; width: 100%; max-height: none; }
+.article-hero figcaption { color: var(--mute); margin-top: var(--s1); max-width: var(--measure); }
+
+/* ---------- article body ---------- */
+.article-body {
+  font-size: 19px;
+  line-height: 1.68;
+  max-width: var(--measure);
+  letter-spacing: -.002em;
+}
+.article-body > p { margin: 0 0 1.35em; }
+.article-body > p:last-child { margin-bottom: 0; }
+.article-body > p:first-child::first-letter {
+  float: none; font-size: inherit; line-height: inherit; font-weight: inherit; padding: 0;
+}
+.article-body h2 {
+  font-family: var(--display);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.018em;
+  margin: var(--s5) 0 var(--s2);
+  padding-top: var(--s2);
+  border-top: var(--hair);
+}
+.article-body h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.article-body h3 {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  margin: var(--s4) 0 var(--s1);
+}
+.article-body ul, .article-body ol { margin: 0 0 1.35em; padding-left: 1.15em; }
+.article-body li { margin: 0 0 .6em; padding-left: .2em; line-height: 1.62; }
+.article-body li:last-child { margin-bottom: 0; }
+.article-body li::marker { color: var(--pink-text); }
+.article-body strong { font-weight: 600; }
+.article-body blockquote {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.35;
+  letter-spacing: -.012em;
+  border-left: 2px solid var(--ink);
+  padding: 2px 0 2px 22px;
+  margin: var(--s4) 0;
+}
+.article-body figure { margin: var(--s4) 0; }
+.article-body figure img { border-radius: 0; }
+.article-body table { width: 100%; border-collapse: collapse; font-size: 16px; margin: 0 0 1.35em; }
+.article-body th, .article-body td { text-align: left; padding: 8px 12px 8px 0; border-bottom: var(--hair); }
+
+/* ---------- tags, share, author ---------- */
+.tag-row {
+  display: flex; flex-wrap: wrap; gap: var(--s3);
+  border-top: var(--hair); padding-top: var(--s2);
+  margin: var(--s5) 0 0;
+}
+.tag-pill {
+  background: none; border: 0; border-radius: 0; padding: 0;
+  color: var(--mute); text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.tag-pill:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+.area-link-row { margin: var(--s2) 0 0; }
+.area-link-row a { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+
+.share-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3);
+  border: 0; border-top: var(--hair); padding: var(--s2) 0;
+  margin-top: var(--s4);
+}
+.share-bar .btn {
+  background: none; border: 0; border-bottom: 1px solid var(--line-strong);
+  border-radius: 0; padding: 0 0 2px; color: var(--ink);
+  font-size: 11.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+}
+.share-bar .btn:hover { background: none; color: var(--pink-text); border-bottom-color: var(--pink-text); }
+.share-label { color: var(--mute); }
+
+.info-box.author-box {
+  border: 0; border-top: 2px solid var(--ink); border-radius: 0;
+  background: transparent; padding: var(--s3) 0 0; margin-top: var(--s5);
+}
+.author-box-inner { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s3); align-items: start; }
+.author-box h2 { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; margin: 0 0 6px; color: var(--ink); }
+.author-box p { font-size: 14.5px; line-height: 1.6; color: var(--mute); margin: 0 0 8px; max-width: 62ch; }
+.author-box .author-links a { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+.author-avatar { border-radius: 0; }
+
+/* ---------- sidebar: rules, labels, whitespace — no cards ---------- */
+.sidebar { display: block; }
+.sidebar > * + * { margin-top: var(--s4); }
+.sidebar-card, .sidebar .promo-block, .sidebar .newsletter-card {
+  background: transparent; border: 0; border-top: 2px solid var(--ink);
+  border-radius: 0; box-shadow: none; padding: var(--s2) 0 0;
+}
+.sidebar-card h2, .sidebar-card h3, .sidebar .promo-title {
+  color: var(--mute); margin: 0 0 var(--s2); font-size: 11.5px; letter-spacing: .12em;
+  text-transform: uppercase; font-weight: 500; border: 0; padding: 0;
+}
+.sidebar-card p, .sidebar .promo-block p { font-size: 14.5px; line-height: 1.6; color: var(--ink); margin: 0 0 var(--s2); }
+.sidebar-card ul { list-style: none; margin: 0; padding: 0; }
+.sidebar-card ul li { border-top: var(--hair); padding: 9px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.sidebar-card ul li:first-child { border-top: 0; padding-top: 0; }
+.sidebar-card ul li a { font-size: 14.5px; text-decoration: none; }
+.sidebar-card .btn, .sidebar .promo-block .btn { margin-top: var(--s2); }
+.sidebar .badge, .sidebar .badge-sponsored {
+  display: inline-block; background: none; color: var(--mute); padding: 0; border-radius: 0;
+}
+
+/* ---------- related block and section heads ---------- */
+.section-block { border-top: 2px solid var(--ink); padding-top: var(--s2); margin-top: var(--s6); }
+.section-head { border-bottom: 0; padding-bottom: 0; margin-bottom: var(--s3); }
+.section-head h2 { font-size: 11.5px; letter-spacing: .12em; font-weight: 500; color: var(--mute); }
+.section-head a { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+.cards-grid { gap: var(--s3) var(--grid-gap); }
+.cards-grid .release-card { border: 0; border-top: var(--hair); padding: var(--s2) 0 0; border-radius: 0; }
+.cards-grid .release-card:first-child { border-top: var(--hair); padding-top: var(--s2); }
+.release-card-title { font-size: 17px; line-height: 1.28; letter-spacing: -.012em; font-weight: 600; margin: var(--s1) 0 4px; }
+
+/* ---------- section hub ---------- */
+.section-block .card, .two-col-layout .card { border: 0; border-top: var(--hair); border-radius: 0; background: transparent; box-shadow: none; padding: var(--s2) 0 0; }
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 979px) {
+  .release-layout, .two-col-layout { display: block; }
+  .release-layout > .sidebar, .two-col-layout > .sidebar { margin-top: var(--s5); }
+  .article-body { max-width: none; }
+}
+@media (max-width: 640px) {
+  :root { --s5: 40px; --s6: 56px; }
+  .article-title, .np-article-title { font-size: clamp(28px, 8.4vw, 36px); letter-spacing: -.024em; }
+  .article-deck { font-size: 18px; max-width: none; }
+  .article-body { font-size: 17.5px; line-height: 1.62; }
+  .article-body h2 { font-size: 22px; }
+  .article-body h3 { font-size: 18.5px; }
+  .article-hero { margin: var(--s2) 0 var(--s3); }
+  .share-bar { gap: var(--s2); }
+  .author-box-inner { grid-template-columns: 48px minmax(0, 1fr); gap: var(--s2); }
+}
+
+/* ---------- second pass: press-release furniture and loose ends ---------- */
+.np-byline { text-transform: none; letter-spacing: 0; }
+
+.np-pr-band {
+  border: 0; border-top: 2px solid var(--ink); border-bottom: var(--hair);
+  background: transparent; padding: var(--s2) 0;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  font-family: var(--display); font-size: 11.5px; font-weight: 500;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--mute);
+}
+.np-pr-label { color: var(--pink-text); }
+.np-pr-time { color: var(--mute); }
+
+.np-issuer {
+  border: 0; border-bottom: var(--hair); background: transparent;
+  padding: var(--s2) 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s4);
+}
+.np-issuer-label, .np-issuer-codes {
+  font-family: var(--display); font-size: 11.5px; font-weight: 500;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--mute);
+}
+.np-issuer-name { font-size: 14px; font-weight: 600; letter-spacing: 0; }
+.article-card:has(.np-pr-band) .article-header { border-top: 0; padding-top: 0; }
+
+.np-notice {
+  border: 0; border-left: 2px solid var(--pink-text); background: transparent;
+  padding: 2px 0 2px 16px; margin: var(--s3) 0;
+  font-size: 13.5px; line-height: 1.55; color: var(--mute); border-radius: 0;
+}
+.article-byline {
+  font-family: var(--display); font-size: 11.5px; font-weight: 500;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--mute);
+}
+.article-byline .byline-dot { margin: 0 6px; }
+
+.promo-block-in-article {
+  border: 0; border-top: 2px solid var(--ink); background: transparent;
+  border-radius: 0; padding: var(--s2) 0 0; margin: var(--s4) 0;
+}
+.promo-block-in-article .badge, .promo-block .badge-sponsored {
+  background: none; color: var(--pink-text); padding: 0; border-radius: 0;
+  font-family: var(--display); font-size: 11.5px; font-weight: 500; letter-spacing: .12em;
+}
+.promo-title { font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; margin: var(--s1) 0 4px; color: var(--ink); }
+.promo-text { font-size: 14.5px; line-height: 1.6; color: var(--mute); }
+
+.news-row time, .news-row .np-meta time { white-space: nowrap; }
+.news-row .np-meta { letter-spacing: .06em; }
+
+/* the article card is a column, not a box */
+.release-layout > div > .article-card,
+.release-layout .article-card,
+.article-card {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
