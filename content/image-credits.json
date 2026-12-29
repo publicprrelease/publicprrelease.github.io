@@ -514,5 +514,23 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "crop": "centre 16:9, 1600x900"
+  },
+  "karjat-sahyadri-hills": {
+    "file": "/assets/img/news/karjat-sahyadri-hills.webp",
+    "title": "File:Karjat, Bhimashankar hill. 02.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Karjat,_Bhimashankar_hill._02.jpg",
+    "author": "Vivek Vishwakarma",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "crop": "centre 16:9, 1600x900"
+  },
+  "atal-setu-mumbai": {
+    "file": "/assets/img/news/atal-setu-mumbai.webp",
+    "title": "File:Atal Setu - Trans Harbour Link Mumbai.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Atal_Setu_-_Trans_Harbour_Link_Mumbai.jpg",
+    "author": "Amitbalani",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "crop": "centre 16:9, 1600x900"
   }
 }
