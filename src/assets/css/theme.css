@@ -615,3 +615,8 @@ a:hover { color: var(--pink-text); }
 .np-topbar-cities a:hover, .np-topbar a:hover, .np-condensed-nav a:hover { color: #e9aca6; }
 .np-season-band a:hover { color: #e9aca6; }
 .np-season-band-inner a[href*="new-year"]:hover, .np-season-band-inner a[href*="season"]:hover { background: #8f1d17; color: var(--paper); }
+
+/* countdown units on navy, and a touch more weight in secondary text */
+:root { --mute: #4a5464; --ink-muted: #4a5464; }
+.np-season-band--ny .np-season-band-digits .np-season-unit,
+.np-season-band-digits .np-season-unit { color: rgba(247, 244, 238, .72); }
