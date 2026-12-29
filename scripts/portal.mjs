@@ -661,7 +661,6 @@ export function createPortal(ctx) {
       ${(a.tags || []).length ? `<div class="tag-row" aria-label="Topics">${a.tags.map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`).join("")}</div>` : ""}
       ${areaLinks}
       ${reraLinkHtml({ city: a.category, text: `${a.title} ${a.dek || ""} ${(a.tags || []).join(" ")}` })}
-      ${seasonArticleMark(S)}
       <div class="share-bar" aria-label="Share this article">
         <span class="share-label">Share:</span>
         <button id="share-copy-btn" type="button" class="btn btn-outline btn-sm">Copy link</button>
