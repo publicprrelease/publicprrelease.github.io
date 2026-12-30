@@ -533,12 +533,12 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "crop": "centre 16:9, 1600x900"
   },
-  "mumbai-construction-aqi-display-board": {
-    "file": "/assets/img/news/mumbai-construction-aqi-display-board.webp",
-    "title": "Airveda BMC-compliant LED display for construction sites",
-    "source": "https://www.airveda.com/BMC-led-display",
-    "author": "Airveda",
-    "license": "Courtesy of Airveda",
-    "crop": "centre 16:9, 1600x900"
+  "mumbai-construction-aqi-ycled": {
+    "file": "/assets/img/news/mumbai-construction-aqi-ycled.webp",
+    "title": "AQI analyzer and display at the B G Shirke Constructions CPWD site, Mumbai",
+    "source": "https://www.ycledindia.com/post/yc-led-installs-aiq-analyzer-and-display-at-b-g-shirke-constructions-pvt-ltd-cpwd-site-mumbai",
+    "author": "YC LED",
+    "license": "Courtesy of YC LED",
+    "crop": "16:9, 1600x900"
   }
 }
