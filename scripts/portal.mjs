@@ -389,7 +389,7 @@ export function createPortal(ctx) {
 
     const brief = articles.filter((a) => !heroSlugs.has(a.slug)).slice(0, 3);
     const stampOf = (a) => fmtStamp(a.published_at);
-    const leadArticle = articles.find((a) => a.slug === lead) || articles[0];
+    const leadArticle = articles.find((a) => lead && a.slug === lead.slug) || articles[0];
     const leadImg = leadArticle && leadArticle.image_url && S.isSafeAssetOrHttpUrl(leadArticle.image_url) ? leadArticle.image_url : "";
     const dispatchItems = articles
       .filter((a) => a.slug !== leadArticle.slug)
@@ -1087,6 +1087,7 @@ export function createPortal(ctx) {
     releaseRow,
     sidebar,
     renderHomePage,
+    homeLead: () => homeFeatureSet().lead,
     renderArticlePage,
     renderAuthorPage,
     renderCategoryPage,

@@ -2796,7 +2796,7 @@ window.PPR_CONFIG = ${JSON.stringify(
     renderReleaseCard
   });
 
-  const newestReport = [...articles].sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")))[0];
+  const newestReport = portal.homeLead() || [...articles].sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")))[0];
   if (newestReport) {
     const p2 = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }).formatToParts(new Date(newestReport.published_at));
     const g2 = (t) => (p2.find((x) => x.type === t) || {}).value || "";
