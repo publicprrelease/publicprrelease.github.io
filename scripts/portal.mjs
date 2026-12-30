@@ -667,7 +667,7 @@ export function createPortal(ctx) {
         <p class="np-byline">By <a href="${authorUrl(author.slug)}">${S.escapeHtml(author.name)}</a>${/desk/i.test(author.name) ? "" : ` &middot; ${S.escapeHtml(cfg.SITE_NAME)} Desk`}</p>
         <p class="np-meta"><time datetime="${S.escapeHtml(published)}">${S.escapeHtml(fmtStamp(published))}</time>${fmtStamp(modified) !== fmtStamp(published) ? ` &middot; Updated <time datetime="${S.escapeHtml(modified)}">${S.escapeHtml(fmtStamp(modified))}</time>` : ""} &middot; ${readingTime(a.body, S)} min read</p>
       </header>
-      ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high"></figure>` : ""}
+      ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high">${a.image_credit_under_picture && a.image_credit ? `<figcaption class="image-credit">${creditHtml(a.image_credit, a.image_credit_url)}</figcaption>` : ""}</figure>` : ""}
       <div data-promo-slot="in_article" hidden></div>
       <div id="release-article-body" class="article-body">${articleBodyHtml(a)}</div>
       ${(a.tags || []).length ? `<div class="tag-row" aria-label="Topics">${a.tags.map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`).join("")}</div>` : ""}
