@@ -178,6 +178,18 @@ export function createPortal(ctx) {
     return a && a.is_breaking ? '<span class="np-flag-breaking">Breaking</span>' : "";
   }
 
+  // An article may name one client URL that is rendered without rel="nofollow",
+  // so a paid placement the publisher has agreed to can carry a followed link.
+  // Everything else keeps the sitewide nofollow sponsored policy.
+  function articleBodyHtml(a) {
+    const html = S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false, siteUrl: cfg.SITE_URL });
+    const target = String(a.dofollow_url || "").trim();
+    if (!target) return html;
+    const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp('(<a href="' + escaped + '"[^>]*?)rel="[^"]*"', "i");
+    return html.replace(re, '$1rel="noopener"');
+  }
+
   function articleCard(a, headingTag = "h3") {
     const author = authorBySlug.get(a.author) || authors[0] || { name: "NewsPRly Desk", slug: "newsprly-desk" };
     const img = a.image_url && S.isSafeAssetOrHttpUrl(a.image_url);
@@ -657,7 +669,7 @@ export function createPortal(ctx) {
       </header>
       ${img ? `<figure class="article-hero"><img src="${S.escapeHtml(a.image_url)}" alt="${S.escapeHtml(a.image_alt || a.title)}" width="1200" height="630" fetchpriority="high"></figure>` : ""}
       <div data-promo-slot="in_article" hidden></div>
-      <div id="release-article-body" class="article-body">${S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false, siteUrl: cfg.SITE_URL })}</div>
+      <div id="release-article-body" class="article-body">${articleBodyHtml(a)}</div>
       ${(a.tags || []).length ? `<div class="tag-row" aria-label="Topics">${a.tags.map((t) => `<a class="tag-pill" href="/tag/${encodeURIComponent(S.slugify(t))}/">${S.escapeHtml(t)}</a>`).join("")}</div>` : ""}
       ${areaLinks}
       ${reraLinkHtml({ city: a.category, text: `${a.title} ${a.dek || ""} ${(a.tags || []).join(" ")}` })}
