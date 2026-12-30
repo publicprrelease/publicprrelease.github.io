@@ -182,7 +182,7 @@ export function createPortal(ctx) {
   // so a paid placement the publisher has agreed to can carry a followed link.
   // Everything else keeps the sitewide nofollow sponsored policy.
   function articleBodyHtml(a) {
-    const html = S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false, siteUrl: cfg.SITE_URL });
+    const html = S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false, editorialSources: true, siteUrl: cfg.SITE_URL });
     const target = String(a.dofollow_url || "").trim();
     if (!target) return html;
     const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

@@ -103,6 +103,11 @@
     var opts = options || {};
     var allowDofollow = Boolean(opts.allowDofollow);
     var dofollowUsed = Boolean(opts.primaryLinkAlreadyGranted);
+    // Editorial bodies cite sources: a circular, a court order, a news report.
+    // Those are citations, not paid placements, so the caller can ask for plain
+    // nofollow without the sponsored token. Issuer-supplied release bodies leave
+    // this off and keep the sponsored label they have always carried.
+    var editorialSources = Boolean(opts.editorialSources);
     var siteUrl = opts.siteUrl || (root.PPR_CONFIG && root.PPR_CONFIG.SITE_URL) || "https://publicprrelease.github.io";
     var siteHost = "";
     try {
@@ -182,8 +187,9 @@
         }
         var isSameSite = Boolean(siteHost && linkHost === siteHost);
         // Outbound issuer and client links are sponsored placements, so they carry
-        // nofollow sponsored. A link back to the site itself is not a placement.
-        var rel = isSameSite ? "nofollow noopener" : "nofollow sponsored noopener";
+        // nofollow sponsored. A link back to the site itself is not a placement,
+        // and neither is a source cited in an editorial body.
+        var rel = isSameSite || editorialSources ? "nofollow noopener" : "nofollow sponsored noopener";
         if (allowDofollow && !dofollowUsed) {
           if (isSameSite) rel = "noopener";
           dofollowUsed = true;
