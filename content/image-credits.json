@@ -533,13 +533,12 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "crop": "centre 16:9, 1600x900"
   },
-  "mumbai-construction-aqi-board": {
-    "file": "/assets/img/news/mumbai-construction-aqi-board.webp",
-    "title": "File:Construction ongoing.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Construction_ongoing.jpg",
-    "author": "Sneha G Gupta",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "mumbai-construction-aqi-display-board": {
+    "file": "/assets/img/news/mumbai-construction-aqi-display-board.webp",
+    "title": "Airveda BMC-compliant LED display for construction sites",
+    "source": "https://www.airveda.com/BMC-led-display",
+    "author": "Airveda",
+    "license": "Courtesy of Airveda",
     "crop": "centre 16:9, 1600x900"
   }
 }
