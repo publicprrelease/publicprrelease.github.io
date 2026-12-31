@@ -183,11 +183,25 @@ export function createPortal(ctx) {
   // Everything else keeps the sitewide nofollow sponsored policy.
   function articleBodyHtml(a) {
     const html = S.sanitizeRichHtml(a.body, { allowDofollow: false, primaryLinkAlreadyGranted: false, editorialSources: true, siteUrl: cfg.SITE_URL });
-    const target = String(a.dofollow_url || "").trim();
-    if (!target) return html;
-    const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const re = new RegExp('(<a href="' + escaped + '"[^>]*?)rel="[^"]*"', "i");
-    return html.replace(re, '$1rel="noopener"');
+    // A story may carry one followed client link (dofollow_url) or several
+    // (dofollow_urls). Each named URL loses its nofollow; every other link,
+    // sources included, keeps it.
+    const targets = [];
+    const single = String(a.dofollow_url || "").trim();
+    if (single) targets.push(single);
+    if (Array.isArray(a.dofollow_urls)) {
+      for (const item of a.dofollow_urls) {
+        const url = String(item || "").trim();
+        if (url) targets.push(url);
+      }
+    }
+    let out = html;
+    for (const target of targets) {
+      const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp('(<a href="' + escaped + '"[^>]*?)rel="[^"]*"', "gi");
+      out = out.replace(re, '$1rel="noopener"');
+    }
+    return out;
   }
 
   function articleCard(a, headingTag = "h3") {
