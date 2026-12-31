@@ -576,5 +576,14 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "crop": "centre 16:9, 1600x900"
+  },
+  "select-citywalk-christmas-display": {
+    "file": "/assets/img/news/select-citywalk-christmas-display.webp",
+    "title": "File:Saket mall christmas decoration 01.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Saket_mall_christmas_decoration_01.JPG",
+    "author": "Nomu420",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "crop": "centre 16:9, 1600x900"
   }
 }
