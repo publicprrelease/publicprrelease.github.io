@@ -3,6 +3,7 @@
 // number the issuer published on this wire; nothing is inferred.
 import fs from "node:fs";
 import path from "node:path";
+import { MAX_FACT_SHEET } from "../src/content/max-fact-sheet.mjs";
 
 const REGULATORS = [
   {
@@ -155,13 +156,94 @@ ${
   <thead><tr><th>Project</th><th>Developer</th><th>RERA number</th><th>Location</th><th>Sizes</th><th>Status as stated</th><th>Source</th></tr></thead>
   <tbody>${sheetRows}</tbody>
 </table>
-<p class="muted" style="font-size:0.9rem;">Check any number on the regulator's own portal: <a href="/rera/">RERA registrations by regulator</a>.</p>`,
+<p class="muted" style="font-size:0.9rem;">Check any number on the regulator's own portal: <a href="/rera/">RERA registrations by regulator</a>.</p>
+<p>All the Max Estates projects in Delhi NCR are on one page: <a href="/max-estates-delhi-ncr-fact-sheet/">Max Estates projects in Delhi NCR: fact sheet</a>.</p>`,
     [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Project fact sheets", url: cfg.SITE_URL + "/fact-sheets/", isPartOf: { "@type": "WebSite", name: cfg.SITE_NAME, url: cfg.SITE_URL + "/" } }]
   );
 
+  // Max Estates projects in Delhi NCR, on one page, in the client's own words.
+  // Facts only: no prices, no possession dates, no awards, no claims.
+  const sheet = MAX_FACT_SHEET;
+  const outbound = (href, label) =>
+    `<a href="${S.escapeHtml(href)}" target="_blank" rel="nofollow sponsored noopener">${S.escapeHtml(label)}</a>`;
+  const residentialRows = sheet.residential
+    .map(
+      (p) => `<tr>
+      <td><strong>${S.escapeHtml(p.project)}</strong></td>
+      <td>${S.escapeHtml(p.location)}</td>
+      <td><code>${S.escapeHtml(p.rera)}</code></td>
+      <td>${outbound(p.page, `${p.project} on maxestates.in`)}</td>
+    </tr>`
+    )
+    .join("\n");
+  const officeRows = sheet.offices
+    .map(
+      (p) => `<tr>
+      <td><strong>${S.escapeHtml(p.project)}</strong></td>
+      <td>${S.escapeHtml(p.location)}</td>
+      <td>${outbound(p.page, `${p.project} on maxestates.in`)}</td>
+    </tr>`
+    )
+    .join("\n");
+  const stepRows = sheet.reraSteps
+    .map((step) =>
+      step.href
+        ? `<li>${S.escapeHtml(step.text)} ${outbound(step.href, step.label)}${step.tail || ""}</li>`
+        : `<li>${S.escapeHtml(step.text)}</li>`
+    )
+    .join("\n");
+  const faqHtml = sheet.faqs
+    .map((f) => `<h3>${S.escapeHtml(f.q)}</h3>
+<p>${S.escapeHtml(f.a)}</p>`)
+    .join("\n");
+
   write(
-    "/corrections/",
-    "Corrections",
+    sheet.path,
+    sheet.title,
+    sheet.description,
+    [{ name: "Home", path: "/" }, { name: "Fact sheets", path: "/fact-sheets/" }, { name: "Max Estates in Delhi NCR", path: sheet.path }],
+    `<h1 class="page-title">${S.escapeHtml(sheet.title)}</h1>
+<p class="lead">${sheet.intro.map((sentence) => S.escapeHtml(sentence)).join(" ")}</p>
+<h2>Residential projects</h2>
+<div class="table-scroll">
+<table class="credit-table">
+  <thead><tr><th>Project</th><th>Location</th><th>RERA number</th><th>Official page</th></tr></thead>
+  <tbody>${residentialRows}</tbody>
+</table>
+</div>
+<h2>Office projects</h2>
+<div class="table-scroll">
+<table class="credit-table">
+  <thead><tr><th>Project</th><th>Location</th><th>Official page</th></tr></thead>
+  <tbody>${officeRows}</tbody>
+</table>
+</div>
+<h2>How to check a RERA number</h2>
+<ol>${stepRows}</ol>
+<h2>FAQs</h2>
+${faqHtml}`,
+    [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: sheet.title,
+        url: cfg.SITE_URL + sheet.path,
+        isPartOf: { "@type": "WebSite", name: cfg.SITE_NAME, url: cfg.SITE_URL + "/" }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: sheet.faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a }
+        }))
+      }
+    ]
+  );
+
+  write(
+    "/corrections/",    "Corrections",
     "Every correction NewsPRly has made, what changed and when, and how to ask for one.",
     [{ name: "Home", path: "/" }, { name: "Corrections", path: "/corrections/" }],
     `<h1 class="page-title">Corrections</h1>

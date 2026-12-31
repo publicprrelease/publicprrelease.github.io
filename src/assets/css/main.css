@@ -1311,6 +1311,9 @@ a:hover { color: var(--accent); }
 .credit-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin: 1rem 0; }
 .credit-table th, .credit-table td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 .credit-table th { font-family: var(--font-sans); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll .credit-table { min-width: 36rem; }
+.table-scroll .credit-table code { white-space: nowrap; }
 
 /* Link arrows: inline SVG, so they stay legible where the → glyph shrinks to a dash */
 .arrow { width: 0.85em; height: 0.85em; display: inline-block; vertical-align: -0.06em; margin-left: 0.3em; flex: none; }

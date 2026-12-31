@@ -3383,7 +3383,7 @@ window.PPR_CONFIG = ${JSON.stringify(
   const SITEMAP_PAGES = new Set([
     "/", "/news/", "/press-releases/", "/submit/", "/about/", "/guidelines/",
     "/photo-credits/", "/contact/", "/editorial-policy/", "/disclaimer/", "/privacy/", "/terms/",
-    "/rera/", "/fact-sheets/", "/corrections/", "/desks/",
+    "/rera/", "/fact-sheets/", "/corrections/", "/desks/", "/max-estates-delhi-ncr-fact-sheet/",
     "/advertise/", "/ai-info/", "/entitymap/", "/authors/", "/author/editorial-desk/", "/blog/", "/areas/",
     "/categories/", "/tags/", "/newswire/", "/from-the-desk/",
     "/how-to-write-a-press-release/", "/real-estate-press-release/", "/free-vs-paid-press-release-distribution/",
@@ -3589,6 +3589,7 @@ ${llmsReleases.join("\n")}
 - [Photo credits](${cfg.SITE_URL}/photo-credits/): every photograph with its author, licence and source file.
 - [RERA registrations](${cfg.SITE_URL}/rera/): registration numbers by regulator (MahaRERA, HARERA, UP-RERA), with the release each one came from, and how to verify a number on the regulator's own portal.
 - [Project fact sheets](${cfg.SITE_URL}/fact-sheets/): one row per project, issuer-supplied, with the RERA number, location, sizes and status as stated.
+- [Max Estates projects in Delhi NCR](${cfg.SITE_URL}/max-estates-delhi-ncr-fact-sheet/): every Max Estates home and office project in Delhi NCR with its location, RERA number and official page, and how to check a RERA number.
 - [Corrections](${cfg.SITE_URL}/corrections/): every correction issued, with the date and what changed.
 - [AI information](${cfg.SITE_URL}/ai-info/): what this site is and how to cite it.
 
