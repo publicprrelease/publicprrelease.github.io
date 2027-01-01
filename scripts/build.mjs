@@ -1507,19 +1507,31 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
     "submit/index.html",
     renderLayout({
       cfg,
-      title: "Submit a PR free: press release submission",
-      description: "Submit a press release free and an editor reads it before it publishes. Three steps, no account, no fee, one release per company every 30 days.",
+      title: "Submit PR free: press release submission for India",
+      description: "Submit a press release free to an editor-reviewed Indian property wire. No account, no fee, one release per company every 30 days, read in a business day.",
       canonicalPath: "/submit/",
       robots: cfg.SUBMIT_ENDPOINT || (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) ? "index, follow" : "noindex, follow",
       navActive: "submit",
-      jsonLdBlocks: [buildBreadcrumbJsonLd(cfg.SITE_URL, submitCrumbs)],
+      jsonLdBlocks: [
+        buildBreadcrumbJsonLd(cfg.SITE_URL, submitCrumbs),
+        {
+          "@type": "FAQPage",
+          mainEntity: [
+            ["Is submitting a press release free?", "Yes. There is no fee, no account and no software. Each organization can publish one release every 30 days."],
+            ["How long does approval take?", "An editor reads every submission and normally publishes within one business day. A release sits as pending until it is approved, and nothing is published automatically."],
+            ["What does the editor check?", "That the release is legible, attributed to a named organization, carries a media contact who can answer the same day, and stays inside what we publish: Indian real estate, business, technology and finance."],
+            ["Do links in my release count for SEO?", "Outbound links are nofollow and marked sponsored unless an editor grants otherwise, with two in the body at most. The value of a release here is the published, attributed record, not a link."],
+            ["What if something is wrong after it publishes?", "Ask for a factual correction at any time. A published release shows its original date and the date of the last update, so a reader can see what changed."]
+          ].map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+        }
+      ],
       extraScripts: ["/assets/js/submit.js"],
       exitPromo,
       bodyHtml: `${renderBreadcrumbsHtml(submitCrumbs)}
 <header class="page-masthead">
   <div class="np-pagehead">
     <a class="np-kicker" href="/press-releases/">Client Wire Desk</a>
-    <h1 class="np-page-title">Submit a Press Release</h1>
+    <h1 class="np-page-title">Submit a Press Release Free</h1>
     <p class="np-meta">Every accepted release publishes under the PRESS RELEASE label with the issuing organisation named in the header.</p>
   </div>
   <hr class="np-rule np-rule--major" style="margin:0 0 16px;">
@@ -1737,6 +1749,14 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
         <li>Headlines state a factual milestone, land acquisition or financial close, without superlatives.</li>
         <li>Every published release carries the issuer's legal name and the permanent client-release label.</li>
       </ol>
+    </section>
+
+    <section class="np-faq" aria-labelledby="submit-faq-head" style="margin-top:2rem;">
+      <div class="np-module-head"><h2 id="submit-faq-head">How to submit a press release for free</h2></div>
+      <p>Filing is free and needs no account. Write the headline, the summary and the body, attach one wide image, name a media contact who can answer the same day, and send it. An editor reads every submission before it publishes, so the form asks for the things that review depends on rather than for a password.</p>
+      <p>What you get back is a permanent page on this site under the PRESS RELEASE label, with the issuing organisation named in the header and the media contact shown for journalists. The page goes into the sitemap and the RSS feed, and it stays up unless a correction or a removal request changes it.</p>
+      <p>What it is not: a guarantee of coverage, a paid placement, or a way to publish without review. Promotional blocks are separate, labelled <strong>Sponsored</strong>, and never mixed into the newsroom columns.</p>
+
     </section>
   </div>
   ${renderSidebar(categoryCounts, activePromos, { topHtml: submitRailHtml, showSubmitCard: false, showCategories: false })}
