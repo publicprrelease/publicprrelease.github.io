@@ -712,10 +712,10 @@ h1, h2, h3, h4, h5, h6,
   margin-top: var(--s4);
 }
 .release-layout > div:first-child,
-.two-col-layout > div:first-child { grid-column: 1 / 8; min-width: 0; }
+.two-col-layout > :first-child { grid-column: 1 / 8; min-width: 0; }
 .release-layout > .sidebar,
 .two-col-layout > .sidebar { grid-column: 9 / 13; min-width: 0; }
-.two-col-layout > div:first-child { grid-column: 1 / 9; }
+.two-col-layout > :first-child { grid-column: 1 / 9; }
 .two-col-layout > .sidebar { grid-column: 10 / 13; }
 
 .breadcrumbs { padding: 0; margin: 0 0 var(--s3); color: var(--mute); }
