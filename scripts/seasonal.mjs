@@ -15,7 +15,12 @@
 // so the build never has to guess a timezone.
 
 export const SEASON = {
-  enabled: true,
+  // Switched off on 1 January 2027, the day after the season ended. The
+  // band, the top-bar link, the stylesheet, the script and the season page
+  // all come out of the build together. Its two addresses now redirect to
+  // the home page from build.mjs. Set this back to true and restore the two
+  // asset files from git history to bring the layer back.
+  enabled: false,
   // Build-time window. Before startsAt and after endsAt nothing is rendered.
   startsAt: "2026-12-18T00:00:00+05:30",
   // Christmas comes down at midnight on Monday 28 December, the first working

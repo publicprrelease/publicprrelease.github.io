@@ -3334,6 +3334,12 @@ window.PPR_CONFIG = ${JSON.stringify(
       "christmas-and-new-year/index.html",
       renderRedirectPage(cfg, meta.path, "New Year 2027 in Indian real estate")
     );
+  } else {
+    // The season is over. Its two addresses were public, so they keep working
+    // by pointing at the home page rather than falling to a 404.
+    for (const retired of ["new-year-2027", "christmas-and-new-year"]) {
+      writeOut(retired + "/index.html", renderRedirectPage(cfg, "/", `${cfg.SITE_NAME} home`));
+    }
   }
 
 
