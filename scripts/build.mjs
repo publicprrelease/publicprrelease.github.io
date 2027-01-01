@@ -1532,7 +1532,7 @@ function renderStaticPages(cfg, categoryCounts, activePromos) {
   <div class="np-pagehead">
     <a class="np-kicker" href="/press-releases/">Client Wire Desk</a>
     <h1 class="np-page-title">Submit a Press Release Free</h1>
-    <p class="np-meta">Every accepted release publishes under the PRESS RELEASE label with the issuing organisation named in the header.</p>
+    <p class="np-meta">Free, editor-read press release distribution for Indian real estate. Every accepted release publishes under the PRESS RELEASE label with the issuing organisation named in the header.</p>
   </div>
   <hr class="np-rule np-rule--major" style="margin:0 0 16px;">
   <p class="lead">Free distribution on an editor-reviewed wire, open to organizations anywhere. Write the release, attach a lead image, and an editor reads it before it publishes. No account, no fee, no software.</p>

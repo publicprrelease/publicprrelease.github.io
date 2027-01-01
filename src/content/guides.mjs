@@ -2,9 +2,9 @@ export const TRAFFIC_GUIDES = [
   {
     slug: "how-to-write-a-press-release",
     path: "/how-to-write-a-press-release/",
-    title: "How to Write a Press Release (With Free Copy-Paste Template)",
+    title: "How to Write a Press Release: Format, Example, Template",
     description:
-      "A practical newsroom guide and fill-in-the-blank press release template covering headline length, datelines, quotes, and media contact formatting.",
+      "A press release format you can copy, a worked example, and the rules newsrooms apply: headline length, datelines, quotes and media contact formatting.",
     publishedAt: "2026-12-09",
     updatedAt: "2026-12-09",
     intro:
@@ -48,9 +48,9 @@ export const TRAFFIC_GUIDES = [
   {
     slug: "real-estate-press-release",
     path: "/real-estate-press-release/",
-    title: "Real Estate Press Release Guide & Project Launch Example",
+    title: "Real Estate Press Release: Format, Example, RERA Rules",
     description:
-      "How developers, brokerages, and proptech firms write credible real estate press releases for groundbreakings, leasing milestones, and acquisitions.",
+      "How developers, brokerages and proptech firms write a real estate press release that survives review: project format, a worked launch example, and the RERA number every launch needs.",
     publishedAt: "2026-12-09",
     updatedAt: "2026-12-09",
     intro:
@@ -89,7 +89,7 @@ export const TRAFFIC_GUIDES = [
   {
     slug: "free-vs-paid-press-release-distribution",
     path: "/free-vs-paid-press-release-distribution/",
-    title: "Free vs. Paid Press Release Distribution: Which Fits Your Announcement?",
+    title: "Free vs Paid Press Release Distribution in India",
     description:
       "An objective comparison of free editor-reviewed press release wires and paid distribution networks covering cost, indexing, link policies, and media reach.",
     publishedAt: "2026-12-09",
