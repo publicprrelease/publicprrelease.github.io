@@ -3017,6 +3017,13 @@ window.PPR_CONFIG = ${JSON.stringify(
   // 4. Sections: the portal taxonomy, the city guides, and any legacy release
   // category that still has releases (so old /category/ URLs keep working).
   const catsDirCrumbs = [{ name: "Home", path: "/" }, { name: "Sections", path: "/categories/" }];
+  // Every category the sitemap carries, so the index links all of them and no
+  // hub sits in sitemap.xml without a link from a page.
+  const portalSlugs = new Set([...portal.sections.map((s) => s.slug), ...portal.cities.map((c) => c.slug)]);
+  const legacyCategories = [...new Set(releases.map((r) => r.category))].filter(
+    (name) => name && !portalSlugs.has(S.slugify(name))
+  );
+
   const sectionTiles = [
     ...portal.sections.map((s) => ({ slug: s.slug, name: s.name, count: s.type === "releases" ? releases.length : articleCounts[s.slug] || 0, desc: s.description })),
     ...portal.cities.map((c) => ({ slug: c.slug, name: c.name, count: articleCounts[c.slug] || 0, desc: `Property coverage for ${c.name}.` }))
@@ -3037,7 +3044,19 @@ window.PPR_CONFIG = ${JSON.stringify(
         .map(
           (t) => `<a class="cat-tile" href="/category/${t.slug}/"><strong>${S.escapeHtml(t.name)}</strong><span>${t.count || ""}</span></a>`
         )
+        .join("")}</div>
+${
+  legacyCategories.length
+    ? `<div class="section-head" style="margin-top:2rem;"><h2>Release categories</h2><span>${legacyCategories.length} categories</span></div>
+<div class="cat-grid">${legacyCategories
+        .map((name) => {
+          const slug = S.slugify(name);
+          const count = releases.filter((r) => r.category === name).length;
+          return `<a class="cat-tile" href="/category/${slug}/"><strong>${S.escapeHtml(name)}</strong><span>${count || ""}</span></a>`;
+        })
         .join("")}</div>`
+    : ""
+}`
     })
   );
 
@@ -3059,10 +3078,6 @@ window.PPR_CONFIG = ${JSON.stringify(
     if (count > 0) sitemapUrls.push({ path: `/category/${cat.slug}/`, lastmod: newestInCategory(cat.slug) || siteLastmod });
   }
 
-  const portalSlugs = new Set([...portal.sections.map((s) => s.slug), ...portal.cities.map((c) => c.slug)]);
-  const legacyCategories = [...new Set(releases.map((r) => r.category))].filter(
-    (name) => name && !portalSlugs.has(S.slugify(name))
-  );
   for (const name of legacyCategories) {
     const slug = S.slugify(name);
     const items = releases.filter((r) => r.category === name);
